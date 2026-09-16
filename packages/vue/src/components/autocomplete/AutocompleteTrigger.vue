@@ -51,6 +51,19 @@ const handleClick = (event: MouseEvent) => {
   }
 }
 
+/**
+ * Radix toggles the popover on click, but a div with role="button" gets no
+ * native key activation, so Enter/Space did nothing. It stays a div (the clear
+ * button is nested inside, and a button cannot contain a button); synthesise the
+ * equivalent click so APG button keyboard behaviour works through the same path.
+ */
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  if (finalIsDisabled.value) return
+  event.preventDefault()
+  triggerRef.value?.click()
+}
+
 onMounted(() => {
   selectContext?.setTriggerElement(triggerRef.value)
 })
@@ -74,6 +87,7 @@ onBeforeUnmount(() => {
       data-slot="autocomplete-trigger"
       role="button"
       @click="handleClick"
+      @keydown="handleKeydown"
       v-on="interactionHandlers"
     >
       <slot :is-disabled="finalIsDisabled" :is-open="selectContext?.isOpen.value" />

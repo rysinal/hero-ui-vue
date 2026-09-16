@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, provide, ref, watch } from 'vue'
+import { computed, getCurrentInstance, provide, ref, useId, watch } from 'vue'
 import { numberFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { NUMBER_FIELD_CONTEXT_KEY } from './context'
@@ -68,7 +68,10 @@ const value = computed(() =>
       ? props.value
       : internalValue.value,
 )
-const id = computed(() => props.id || `number-field-${Math.random().toString(36).slice(2, 9)}`)
+// SSR-safe stable id; Math.random() produced a different value on server and
+// client, drifting the label/aria wiring.
+const generatedId = `heroui-number-field-${useId()}`
+const id = computed(() => props.id || generatedId)
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
 const finalIsInvalid = computed(() => props.isInvalid)
 const finalIsRequired = computed(() => props.required ?? props.isRequired)

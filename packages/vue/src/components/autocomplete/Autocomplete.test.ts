@@ -214,4 +214,36 @@ describe('Autocomplete', () => {
     // A custom indicator replaces the default chevron rather than adding to it.
     expect(document.querySelector('[data-slot="autocomplete-default-indicator"]')).toBeNull()
   })
+
+  const pressOnTrigger = async (wrapper: ReturnType<typeof mount>, key: string) => {
+    wrapper
+      .get('[data-test="trigger"]')
+      .element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    await flush()
+  }
+
+  it('opens the popover with Enter from the trigger', async () => {
+    const wrapper = mount(FilterableAutocomplete, { attachTo: document.body })
+    expect(document.querySelector('[data-slot="autocomplete-popover"]')).toBeNull()
+
+    await pressOnTrigger(wrapper, 'Enter')
+    expect(document.querySelector('[data-slot="autocomplete-popover"]')).not.toBeNull()
+  })
+
+  it('opens the popover with Space from the trigger', async () => {
+    const wrapper = mount(FilterableAutocomplete, { attachTo: document.body })
+
+    await pressOnTrigger(wrapper, ' ')
+    expect(document.querySelector('[data-slot="autocomplete-popover"]')).not.toBeNull()
+  })
+
+  it('does not respond to keyboard activation while disabled', async () => {
+    const wrapper = mount(FilterableAutocomplete, {
+      attachTo: document.body,
+      props: { disabled: true },
+    })
+
+    await pressOnTrigger(wrapper, 'Enter')
+    expect(document.querySelector('[data-slot="autocomplete-popover"]')).toBeNull()
+  })
 })

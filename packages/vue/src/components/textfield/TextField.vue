@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, useSlots, watch } from 'vue'
+import { computed, provide, ref, useId, useSlots, watch } from 'vue'
 import { textFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { TEXT_FIELD_CONTEXT_KEY, type TextFieldInputType } from './context'
@@ -61,7 +61,10 @@ const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
 const finalIsInvalid = computed(
   () => props.isInvalid ?? Boolean(props.error || slots.error || validationMessage.value),
 )
-const inputId = computed(() => props.id || `textfield-${Math.random().toString(36).substr(2, 9)}`)
+// SSR-safe stable id; Math.random() produced a different value on server and
+// client, drifting the label `for` wiring.
+const generatedInputId = `heroui-textfield-${useId()}`
+const inputId = computed(() => props.id || generatedInputId)
 
 /**
  * React's TextField is a pure container that renders whatever it is given.
