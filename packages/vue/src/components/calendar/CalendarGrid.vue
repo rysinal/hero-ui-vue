@@ -54,7 +54,7 @@ const weekdays = computed(() => {
 </script>
 
 <template>
-  <table :class="gridClass" :data-slot="slotName">
+  <table :class="gridClass" :data-slot="slotName" role="grid">
     <slot :month="month" :weekdays="weekdays" :weeks="weeks" />
   </table>
 </template>

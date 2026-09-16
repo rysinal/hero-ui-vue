@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { NUMBER_FIELD_CONTEXT_KEY } from './context'
+import { NUMBER_FIELD_CONTEXT_KEY, NUMBER_FIELD_LARGE_STEP_SCALE } from './context'
 
 interface NumberFieldInputProps {
   class?: string
@@ -46,14 +46,29 @@ const handleBlur = (event: FocusEvent) => {
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'ArrowUp') {
+  // APG Spinbutton pattern: arrows move one step; PageUp/PageDown and
+  // Shift+Arrow move ten steps; Home/End jump to the minimum/maximum.
+  const isLargeStep = event.key === 'PageUp' || event.key === 'PageDown' || event.shiftKey
+  const stepScale = isLargeStep ? NUMBER_FIELD_LARGE_STEP_SCALE : 1
+
+  if (event.key === 'ArrowUp' || event.key === 'PageUp') {
     event.preventDefault()
-    numberFieldContext?.increment()
+    numberFieldContext?.increment(stepScale)
   }
 
-  if (event.key === 'ArrowDown') {
+  if (event.key === 'ArrowDown' || event.key === 'PageDown') {
     event.preventDefault()
-    numberFieldContext?.decrement()
+    numberFieldContext?.decrement(stepScale)
+  }
+
+  if (event.key === 'Home') {
+    event.preventDefault()
+    numberFieldContext?.decrementToMin()
+  }
+
+  if (event.key === 'End') {
+    event.preventDefault()
+    numberFieldContext?.incrementToMax()
   }
 }
 </script>
@@ -67,6 +82,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     :aria-valuemax="numberFieldContext?.maxValue.value"
     :aria-valuemin="numberFieldContext?.minValue.value"
     :aria-valuenow="numberFieldContext?.value.value"
+    :aria-valuetext="numberFieldContext?.valueText.value"
     :class="inputClass"
     :data-disabled="dataAttr(numberFieldContext?.isDisabled.value)"
     :data-invalid="dataAttr(numberFieldContext?.isInvalid.value)"

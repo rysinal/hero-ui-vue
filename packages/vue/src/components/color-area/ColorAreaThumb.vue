@@ -24,8 +24,13 @@ const thumbStyle = computed(() => {
 
 <template>
   <div
-    :aria-label="context?.value.value.toString('css')"
-    :aria-valuetext="context?.value.value.toString('css')"
+    :aria-disabled="dataAttr(context?.isDisabled.value)"
+    :aria-label="context?.ariaLabel.value"
+    :aria-labelledby="context?.ariaLabelledby.value"
+    :aria-valuemax="context?.xChannelMeta.value.maxValue"
+    :aria-valuemin="context?.xChannelMeta.value.minValue"
+    :aria-valuenow="context?.xChannelMeta.value.value"
+    :aria-valuetext="context?.valueText.value"
     :class="thumbClass"
     :data-disabled="dataAttr(context?.isDisabled.value)"
     :data-dragging="dataAttr(context?.isDragging.value)"

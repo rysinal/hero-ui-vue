@@ -11,16 +11,34 @@ interface ColorSliderProps {
   defaultValue?: string | Color
   channel?: ColorChannel
   orientation?: 'horizontal' | 'vertical'
+  /** Accessible name for the channel slider; lands on the thumb. */
+  ariaLabel?: string
+  /** id of the element labelling the slider; forwarded to the thumb. */
+  ariaLabelledby?: string
   isDisabled?: boolean
 }
 
 const props = withDefaults(defineProps<ColorSliderProps>(), {
+  ariaLabel: undefined,
+  ariaLabelledby: undefined,
   channel: 'hue',
   defaultValue: 'hsl(0, 100%, 50%)',
   isDisabled: false,
   modelValue: undefined,
   orientation: 'horizontal',
 })
+
+// Default accessible name is the channel itself (Hue/Saturation/Alpha, ...).
+const CHANNEL_LABELS: Record<ColorChannel, string> = {
+  alpha: 'Alpha',
+  blue: 'Blue',
+  brightness: 'Brightness',
+  green: 'Green',
+  hue: 'Hue',
+  lightness: 'Lightness',
+  red: 'Red',
+  saturation: 'Saturation',
+}
 
 const emit = defineEmits<{
   'update:modelValue': [value: Color]
@@ -42,6 +60,19 @@ const percent = computed(() => {
   const current = value.value.getChannelValue(props.channel)
   return (current - range.minValue) / (range.maxValue - range.minValue)
 })
+
+/** Channel value formatted for AT, matching the Output: "210°", "80%", 0.5. */
+const channelValueText = computed(() => {
+  const current = value.value.getChannelValue(props.channel)
+  if (props.channel === 'red' || props.channel === 'green' || props.channel === 'blue') {
+    return String(current)
+  }
+  if (props.channel === 'alpha') return String(current)
+  if (props.channel === 'hue') return `${Math.round(current)}°`
+  return `${Math.round(current)}%`
+})
+
+const ariaName = computed(() => props.ariaLabel ?? CHANNEL_LABELS[props.channel])
 
 /** Samples the channel across its range so the track shows what it controls. */
 const trackBackground = computed(() => {
@@ -117,25 +148,48 @@ const handleKeydown = (event: KeyboardEvent) => {
   if (props.isDisabled) return
 
   const range = value.value.getChannelRange(props.channel)
-  const forward = props.orientation === 'vertical' ? 'ArrowUp' : 'ArrowRight'
-  const backward = props.orientation === 'vertical' ? 'ArrowDown' : 'ArrowLeft'
+  // Shift+arrow and PageUp/PageDown move a tenth of the channel at a time.
+  const largeStep = Math.max(range.step, (range.maxValue - range.minValue) / 10)
 
-  const nudge = (direction: number) => {
+  const nudge = (direction: number, amount = event.shiftKey ? largeStep : range.step) => {
     event.preventDefault()
     commit(
       value.value.withChannelValue(
         props.channel,
-        value.value.getChannelValue(props.channel) + direction * range.step,
+        value.value.getChannelValue(props.channel) + direction * amount,
       ),
     )
   }
 
-  if (event.key === forward) nudge(1)
-  else if (event.key === backward) nudge(-1)
+  const setEdge = (toMin: boolean) => {
+    event.preventDefault()
+    commit(
+      value.value.withChannelValue(
+        props.channel,
+        toMin ? range.minValue : range.maxValue,
+      ),
+    )
+  }
+
+  // APG Slider: the primary keys follow the orientation (horizontal:
+  // Left/Right, vertical: Up/Down), and the cross-axis arrows are accepted on
+  // both so every arrow key works regardless of orientation.
+  const isForwardKey = event.key === 'ArrowRight' || event.key === 'ArrowUp'
+  const isBackwardKey = event.key === 'ArrowLeft' || event.key === 'ArrowDown'
+
+  if (isForwardKey) nudge(1)
+  else if (isBackwardKey) nudge(-1)
+  else if (event.key === 'PageUp') nudge(1, largeStep)
+  else if (event.key === 'PageDown') nudge(-1, largeStep)
+  else if (event.key === 'Home') setEdge(true)
+  else if (event.key === 'End') setEdge(false)
 }
 
 provide(COLOR_SLIDER_CONTEXT_KEY, {
+  ariaLabel: ariaName,
+  ariaLabelledby: computed(() => props.ariaLabelledby),
   channel: computed(() => props.channel),
+  channelValueText,
   isDisabled: computed(() => props.isDisabled),
   isDragging: computed(() => isDragging.value),
   onKeydown: handleKeydown,

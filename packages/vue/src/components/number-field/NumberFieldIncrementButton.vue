@@ -21,6 +21,7 @@ const { interactionAttrs, interactionHandlers } = useInteractionStates(
 <template>
   <button
     slot="increment"
+    :aria-controls="numberFieldContext?.id.value"
     :aria-disabled="dataAttr(numberFieldContext?.isIncrementDisabled.value)"
     :class="buttonClass"
     :data-disabled="dataAttr(numberFieldContext?.isIncrementDisabled.value)"

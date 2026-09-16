@@ -1,0 +1,31 @@
+<script setup lang="ts">
+import { NumberField } from '../index'
+
+interface BasicNumberFieldProps {
+  defaultValue?: number
+  formatOptions?: Intl.NumberFormatOptions
+  isDisabled?: boolean
+  max?: number
+  min?: number
+  step?: number
+}
+
+defineProps<BasicNumberFieldProps>()
+</script>
+
+<template>
+  <NumberField
+    :default-value="defaultValue"
+    :format-options="formatOptions"
+    :is-disabled="isDisabled"
+    :max-value="max"
+    :min-value="min"
+    :step="step"
+  >
+    <NumberField.Group>
+      <NumberField.Input />
+      <NumberField.IncrementButton />
+      <NumberField.DecrementButton />
+    </NumberField.Group>
+  </NumberField>
+</template>

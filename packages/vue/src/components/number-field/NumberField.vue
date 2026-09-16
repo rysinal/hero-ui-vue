@@ -165,6 +165,10 @@ const inputText = computed(() => {
   return formatValue(value.value)
 })
 
+const valueText = computed(() =>
+  props.formatOptions ? formatValue(value.value) || undefined : undefined,
+)
+
 const isIncrementDisabled = computed(() =>
   Boolean(finalIsDisabled.value || (maxValue.value !== undefined && (value.value ?? 0) >= maxValue.value)),
 )
@@ -172,14 +176,25 @@ const isDecrementDisabled = computed(() =>
   Boolean(finalIsDisabled.value || (minValue.value !== undefined && (value.value ?? 0) <= minValue.value)),
 )
 
-const increment = () => {
+// APG spinbutton: PageUp/PageDown and Shift+Arrow move ten steps at a time.
+const increment = (stepScale = 1) => {
   if (isIncrementDisabled.value) return
-  setValue(clampValue(normalizeStepValue((value.value ?? 0) + step.value)))
+  setValue(clampValue(normalizeStepValue((value.value ?? 0) + step.value * stepScale)))
 }
 
-const decrement = () => {
+const decrement = (stepScale = 1) => {
   if (isDecrementDisabled.value) return
-  setValue(clampValue(normalizeStepValue((value.value ?? 0) - step.value)))
+  setValue(clampValue(normalizeStepValue((value.value ?? 0) - step.value * stepScale)))
+}
+
+const incrementToMax = () => {
+  if (isIncrementDisabled.value || maxValue.value === undefined) return
+  setValue(maxValue.value)
+}
+
+const decrementToMin = () => {
+  if (isDecrementDisabled.value || minValue.value === undefined) return
+  setValue(minValue.value)
 }
 
 const setFocused = (focused: boolean) => {
@@ -198,9 +213,11 @@ watch(
 
 provide(NUMBER_FIELD_CONTEXT_KEY, {
   decrement,
+  decrementToMin,
   formatValue,
   id,
   increment,
+  incrementToMax,
   inputRef,
   inputText,
   isDecrementDisabled,
@@ -217,6 +234,7 @@ provide(NUMBER_FIELD_CONTEXT_KEY, {
   slots,
   step,
   value,
+  valueText,
 })
 </script>
 

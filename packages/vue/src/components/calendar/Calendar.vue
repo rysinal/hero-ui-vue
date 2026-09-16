@@ -11,6 +11,7 @@ import {
 import { calendarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, getGregorianYearOffset } from '../../utils'
 import { YEAR_PICKER_CONTEXT_KEY } from '../calendar-year-picker/context'
+import { createCalendarKeyboard } from './calendarKeyboard'
 import { CALENDAR_CONTEXT_KEY, DATE_SELECTION_HOST_KEY, type DayOfWeek } from './context'
 
 interface CalendarProps {
@@ -122,6 +123,18 @@ const select = (date: CalendarDate) => {
   setFocusedDate(date)
 }
 
+const isSelectableDay = (date: CalendarDate) =>
+  !props.isDisabled && !isDateOutOfRange(date) && !isDateUnavailable(date)
+
+// APG date-grid keys; visible months roll over automatically with focus.
+const moveFocusedDate = createCalendarKeyboard({
+  locale: props.locale,
+  firstDayOfWeek: props.firstDayOfWeek,
+  isSelectable: isSelectableDay,
+  isOutOfRange: isDateOutOfRange,
+  setFocusedDate,
+})
+
 // A month is reachable only if any of its days falls inside min/max.
 const canGoPrevious = computed(() => {
   if (!props.minValue) return true
@@ -151,6 +164,7 @@ provide(CALENDAR_CONTEXT_KEY, {
   isReadOnly: computed(() => props.isReadOnly),
   isSelected: (date: DateValue) => (value.value ? isSameDay(date, value.value) : false),
   locale: computed(() => props.locale),
+  moveFocusedDate,
   select,
   setFocusedDate,
   slots,

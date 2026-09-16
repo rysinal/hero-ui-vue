@@ -1,10 +1,15 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
+// APG spinbutton pattern: PageUp/PageDown and Shift+Arrow move ten steps.
+export const NUMBER_FIELD_LARGE_STEP_SCALE = 10
+
 export interface NumberFieldContext {
-  decrement: () => void
+  decrement: (stepScale?: number) => void
+  decrementToMin: () => void
   formatValue: (value: number | undefined) => string
   id: ComputedRef<string>
-  increment: () => void
+  increment: (stepScale?: number) => void
+  incrementToMax: () => void
   inputRef: Ref<HTMLInputElement | null>
   inputText: ComputedRef<string>
   isDecrementDisabled: ComputedRef<boolean>
@@ -27,6 +32,7 @@ export interface NumberFieldContext {
   }>
   step: ComputedRef<number>
   value: ComputedRef<number | undefined>
+  valueText: ComputedRef<string | undefined>
 }
 
 export const NUMBER_FIELD_CONTEXT_KEY: InjectionKey<NumberFieldContext> =

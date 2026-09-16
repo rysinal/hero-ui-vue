@@ -5,6 +5,7 @@ import { composeTwClasses, dataAttr } from '../../utils'
 import { INPUT_OTP_CONTEXT_KEY } from './context'
 
 interface InputOTPProps {
+  ariaLabel?: string
   class?: string
   defaultValue?: string
   disabled?: boolean
@@ -20,6 +21,7 @@ interface InputOTPProps {
 }
 
 const props = withDefaults(defineProps<InputOTPProps>(), {
+  ariaLabel: 'One-time password',
   defaultValue: '',
   disabled: undefined,
   isDisabled: undefined,
@@ -140,6 +142,16 @@ const handleKeydown = (event: KeyboardEvent) => {
     event.preventDefault()
     focusAt(activeIndex.value + 1)
   }
+
+  if (event.key === 'Home') {
+    event.preventDefault()
+    focusAt(0)
+  }
+
+  if (event.key === 'End') {
+    event.preventDefault()
+    focusAt(maxLength.value - 1)
+  }
 }
 
 const setInputRef = (element: Element | ComponentPublicInstance | null) => {
@@ -174,11 +186,13 @@ provide(INPUT_OTP_CONTEXT_KEY, {
   <div
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-invalid="dataAttr(finalIsInvalid)"
+    :aria-label="props.ariaLabel"
     :class="inputOTPClass"
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-focus-within="dataAttr(isFocused)"
     :data-invalid="dataAttr(finalIsInvalid)"
     data-slot="input-otp"
+    role="group"
     @click="focusAt(value.length)"
   >
     <input

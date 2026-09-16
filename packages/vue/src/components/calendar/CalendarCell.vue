@@ -61,16 +61,48 @@ const choose = () => {
   context?.select(props.date)
 }
 
+/** Roving tabindex: only the focused date is a tab stop within the grid. */
+const isFocused = computed(() =>
+  context?.focusedDate.value ? isSameDay(props.date, context.focusedDate.value) : false,
+)
+
+const fullDateLabel = computed(() =>
+  new Intl.DateTimeFormat(context?.locale.value ?? 'en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(props.date.toDate('UTC')),
+)
+
 const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key !== 'Enter' && event.key !== ' ') return
-  event.preventDefault()
-  choose()
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    choose()
+    return
+  }
+
+  const navigationKeys = [
+    'ArrowRight',
+    'ArrowLeft',
+    'ArrowUp',
+    'ArrowDown',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+  ]
+  if (navigationKeys.includes(event.key)) {
+    event.preventDefault()
+    context?.moveFocusedDate(event.key, props.date, event.shiftKey)
+  }
 }
 </script>
 
 <template>
   <td
     :aria-disabled="dataAttr(isDisabled)"
+    :aria-label="fullDateLabel"
     :aria-selected="isSelected"
     :class="cellClass"
     :data-disabled="dataAttr(isDisabled)"
@@ -80,7 +112,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     :data-selected="dataAttr(isSelected || isInRange)"
     :data-today="dataAttr(isToday)"
     :data-unavailable="dataAttr(isUnavailable)"
-    :tabindex="isDisabled ? undefined : 0"
+    :tabindex="isDisabled || !isFocused ? -1 : 0"
     :data-slot="slotName"
     role="gridcell"
     v-bind="interactionAttrs"

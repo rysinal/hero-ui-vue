@@ -11,6 +11,7 @@ import {
 import { rangeCalendarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, getGregorianYearOffset } from '../../utils'
 import { YEAR_PICKER_CONTEXT_KEY } from '../calendar-year-picker/context'
+import { createCalendarKeyboard } from '../calendar/calendarKeyboard'
 import { CALENDAR_CONTEXT_KEY, type DayOfWeek } from '../calendar/context'
 import { RANGE_SELECTION_HOST_KEY } from './context'
 
@@ -115,6 +116,18 @@ const setFocusedDate = (date: CalendarDate) => {
   emit('update:focusedValue', date)
 }
 
+const isSelectableDay = (date: CalendarDate) =>
+  !props.isDisabled && !isDateOutOfRange(date) && !isDateUnavailable(date)
+
+// APG date-grid keys, shared with Calendar.
+const moveFocusedDate = createCalendarKeyboard({
+  locale: props.locale,
+  firstDayOfWeek: props.firstDayOfWeek,
+  isSelectable: isSelectableDay,
+  isOutOfRange: isDateOutOfRange,
+  setFocusedDate,
+})
+
 const commit = (range: DateRange) => {
   if (host) {
     host.select(range)
@@ -201,6 +214,7 @@ provide(CALENDAR_CONTEXT_KEY, {
     return inRange(date)
   },
   locale: computed(() => props.locale),
+  moveFocusedDate,
   select,
   setFocusedDate,
   slotPrefix: computed(() => 'range-calendar' as const),

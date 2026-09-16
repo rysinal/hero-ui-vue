@@ -6,6 +6,8 @@ import HueSlider from './__fixtures__/HueSlider.vue'
 
 enableAutoUnmount(afterEach)
 
+const thumb = () => '[data-slot="color-slider-thumb"]'
+
 describe('ColorSlider', () => {
   it('renders every part and resolves the dotted names', async () => {
     const wrapper = mount(HueSlider, { attachTo: document.body })
@@ -13,7 +15,7 @@ describe('ColorSlider', () => {
 
     expect(wrapper.html()).not.toMatch(/<colorslider\.[a-z]+/i)
     expect(wrapper.find('[data-slot="color-slider-track"]').exists()).toBe(true)
-    expect(wrapper.find('[data-slot="color-slider-thumb"]').exists()).toBe(true)
+    expect(wrapper.find(thumb()).exists()).toBe(true)
   })
 
   it('shows the channel value rather than the whole colour', async () => {
@@ -31,28 +33,127 @@ describe('ColorSlider', () => {
     expect(style).toContain('linear-gradient')
   })
 
-  it('moves the channel with the arrow keys', async () => {
+  it('exposes the channel range and value text to assistive tech', async () => {
     const wrapper = mount(HueSlider, { attachTo: document.body })
     await nextTick()
 
-    const thumb = wrapper.get('[data-slot="color-slider-thumb"]')
-    expect(thumb.attributes('aria-valuenow')).toBe('0')
-
-    await thumb.trigger('keydown', { key: 'ArrowRight' })
-    expect(wrapper.get('[data-slot="color-slider-thumb"]').attributes('aria-valuenow')).toBe('1')
-
-    await wrapper.get('[data-slot="color-slider-thumb"]').trigger('keydown', { key: 'ArrowLeft' })
-    expect(wrapper.get('[data-slot="color-slider-thumb"]').attributes('aria-valuenow')).toBe('0')
+    const el = wrapper.get(thumb())
+    expect(el.attributes('aria-valuemin')).toBe('0')
+    expect(el.attributes('aria-valuemax')).toBe('360')
+    expect(el.attributes('aria-valuenow')).toBe('0')
+    expect(el.attributes('aria-valuetext')).toBe('0°')
+    expect(el.attributes('role')).toBe('slider')
   })
 
-  it('exposes the channel range to assistive tech', async () => {
+  it('names the channel on the slider by default', async () => {
     const wrapper = mount(HueSlider, { attachTo: document.body })
     await nextTick()
 
-    const thumb = wrapper.get('[data-slot="color-slider-thumb"]')
-    expect(thumb.attributes('aria-valuemin')).toBe('0')
-    expect(thumb.attributes('aria-valuemax')).toBe('360')
-    expect(thumb.attributes('role')).toBe('slider')
+    expect(wrapper.get(thumb()).attributes('aria-label')).toBe('Hue')
+  })
+
+  it('forwards aria-label and aria-labelledby from the root onto the slider', async () => {
+    const wrapper = mount(HueSlider, {
+      attachTo: document.body,
+      props: { ariaLabel: 'Custom hue', ariaLabelledby: 'hue-label' },
+    })
+    await nextTick()
+
+    const el = wrapper.get(thumb())
+    expect(el.attributes('aria-label')).toBe('Custom hue')
+    expect(el.attributes('aria-labelledby')).toBe('hue-label')
+  })
+
+  it('omits aria-orientation while horizontal and sets it vertical', async () => {
+    const horizontal = mount(HueSlider, { attachTo: document.body })
+    await nextTick()
+    expect(horizontal.get(thumb()).attributes('aria-orientation')).toBeUndefined()
+
+    const vertical = mount(HueSlider, {
+      attachTo: document.body,
+      props: { orientation: 'vertical' },
+    })
+    await nextTick()
+    expect(vertical.get(thumb()).attributes('aria-orientation')).toBe('vertical')
+  })
+
+  it('moves the channel with the horizontal arrow keys', async () => {
+    const wrapper = mount(HueSlider, { attachTo: document.body })
+    await nextTick()
+
+    const el = () => wrapper.get(thumb())
+    expect(el().attributes('aria-valuenow')).toBe('0')
+
+    await el().trigger('keydown', { key: 'ArrowRight' })
+    expect(el().attributes('aria-valuenow')).toBe('1')
+
+    await el().trigger('keydown', { key: 'ArrowLeft' })
+    expect(el().attributes('aria-valuenow')).toBe('0')
+
+    // The cross-axis arrows are accepted on a horizontal slider too.
+    await el().trigger('keydown', { key: 'ArrowUp' })
+    expect(el().attributes('aria-valuenow')).toBe('1')
+    await el().trigger('keydown', { key: 'ArrowDown' })
+    expect(el().attributes('aria-valuenow')).toBe('0')
+  })
+
+  it('drives a vertical slider with Up/Down and accepts Left/Right', async () => {
+    const wrapper = mount(HueSlider, {
+      attachTo: document.body,
+      props: { orientation: 'vertical' },
+    })
+    await nextTick()
+
+    const el = () => wrapper.get(thumb())
+    await el().trigger('keydown', { key: 'ArrowUp' })
+    expect(el().attributes('aria-valuenow')).toBe('1')
+    await el().trigger('keydown', { key: 'ArrowDown' })
+    expect(el().attributes('aria-valuenow')).toBe('0')
+
+    await el().trigger('keydown', { key: 'ArrowRight' })
+    expect(el().attributes('aria-valuenow')).toBe('1')
+    await el().trigger('keydown', { key: 'ArrowLeft' })
+    expect(el().attributes('aria-valuenow')).toBe('0')
+  })
+
+  it('jumps a tenth of the range with Shift+arrow and PageUp/PageDown', async () => {
+    const wrapper = mount(HueSlider, { attachTo: document.body })
+    await nextTick()
+
+    const el = () => wrapper.get(thumb())
+    await el().trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+    expect(el().attributes('aria-valuenow')).toBe('36')
+    expect(el().attributes('aria-valuetext')).toBe('36°')
+
+    await el().trigger('keydown', { key: 'PageDown' })
+    expect(el().attributes('aria-valuenow')).toBe('0')
+    await el().trigger('keydown', { key: 'PageUp' })
+    expect(el().attributes('aria-valuenow')).toBe('36')
+  })
+
+  it('sends the channel to its edges with Home and End', async () => {
+    const wrapper = mount(HueSlider, { attachTo: document.body })
+    await nextTick()
+
+    const el = () => wrapper.get(thumb())
+    await el().trigger('keydown', { key: 'End' })
+    expect(el().attributes('aria-valuenow')).toBe('360')
+    expect(el().attributes('aria-valuetext')).toBe('360°')
+
+    await el().trigger('keydown', { key: 'Home' })
+    expect(el().attributes('aria-valuenow')).toBe('0')
+  })
+
+  it('ignores keyboard input while disabled', async () => {
+    const wrapper = mount(HueSlider, {
+      attachTo: document.body,
+      props: { isDisabled: true },
+    })
+    await nextTick()
+
+    await wrapper.get(thumb()).trigger('keydown', { key: 'ArrowRight' })
+    await wrapper.get(thumb()).trigger('keydown', { key: 'End' })
+    expect(wrapper.get(thumb()).attributes('aria-valuenow')).toBe('0')
   })
 
   // color-slider.css only switches the thumb to a grabbing cursor from
@@ -61,15 +162,15 @@ describe('ColorSlider', () => {
     const wrapper = mount(HueSlider, { attachTo: document.body })
     await nextTick()
 
-    const thumb = wrapper.get('[data-slot="color-slider-thumb"]')
-    expect(thumb.attributes('data-dragging')).toBeUndefined()
+    const el = wrapper.get(thumb())
+    expect(el.attributes('data-dragging')).toBeUndefined()
 
     await wrapper.get('[data-slot="color-slider-track"]').trigger('pointerdown')
-    expect(thumb.attributes('data-dragging')).toBe('true')
+    expect(wrapper.get(thumb()).attributes('data-dragging')).toBe('true')
 
     document.dispatchEvent(new PointerEvent('pointerup'))
     await nextTick()
-    expect(thumb.attributes('data-dragging')).toBeUndefined()
+    expect(wrapper.get(thumb()).attributes('data-dragging')).toBeUndefined()
   })
 
   it('stops tracking the drag once unmounted', async () => {

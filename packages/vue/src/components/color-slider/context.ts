@@ -6,8 +6,14 @@ export interface ColorSliderContextValue {
   slots: ComputedRef<ReturnType<typeof colorSliderVariants>>
   value: ComputedRef<Color>
   channel: ComputedRef<ColorChannel>
+  /** Channel value formatted for AT, e.g. "210°" or "80%". */
+  channelValueText: ComputedRef<string>
   orientation: ComputedRef<'horizontal' | 'vertical'>
   isDisabled: ComputedRef<boolean>
+  /** Accessible name passed to the root; the thumb renders it on the slider. */
+  ariaLabel: ComputedRef<string | undefined>
+  /** ID of the element labelling the slider; forwarded onto the thumb. */
+  ariaLabelledby: ComputedRef<string | undefined>
   /** True while the thumb is being dragged; color-slider.css changes the cursor. */
   isDragging: ComputedRef<boolean>
   /** Thumb position along the track, 0 to 1. */

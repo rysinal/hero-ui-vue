@@ -27,10 +27,13 @@ const range = computed(() => context?.value.value.getChannelRange(context.channe
 <template>
   <div
     :aria-disabled="dataAttr(context?.isDisabled.value)"
+    :aria-label="context?.ariaLabel.value"
+    :aria-labelledby="context?.ariaLabelledby.value"
+    :aria-orientation="context?.orientation.value === 'vertical' ? 'vertical' : undefined"
     :aria-valuemax="range?.maxValue"
     :aria-valuemin="range?.minValue"
     :aria-valuenow="context?.value.value.getChannelValue(context.channel.value)"
-    :aria-valuetext="context?.value.value.toString('css')"
+    :aria-valuetext="context?.channelValueText.value"
     :class="thumbClass"
     :data-disabled="dataAttr(context?.isDisabled.value)"
     :data-dragging="dataAttr(context?.isDragging.value)"

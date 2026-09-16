@@ -27,6 +27,12 @@ export interface CalendarContextValue {
   isDateUnavailable: (date: DateValue) => boolean
   isDateOutOfRange: (date: DateValue) => boolean
   select: (date: CalendarDate) => void
+  /**
+   * APG date-grid keyboard movement from a cell: arrows step day/week and roll
+   * across months, Home/End jump to week start/end, PageUp/Down change month
+   * (Shift+Page changes year), skipping unavailable/out-of-range dates.
+   */
+  moveFocusedDate: (key: string, from: CalendarDate, shiftKey?: boolean) => void
   goToPreviousMonth: () => void
   goToNextMonth: () => void
   canGoPrevious: ComputedRef<boolean>

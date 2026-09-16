@@ -11,11 +11,17 @@ interface ColorAreaProps {
   defaultValue?: string | Color
   xChannel?: ColorChannel
   yChannel?: ColorChannel
+  /** Accessible name for the two-channel slider; lands on the thumb. */
+  ariaLabel?: string
+  /** id of the element labelling the slider; forwarded to the thumb. */
+  ariaLabelledby?: string
   isDisabled?: boolean
   showDots?: boolean
 }
 
 const props = withDefaults(defineProps<ColorAreaProps>(), {
+  ariaLabel: undefined,
+  ariaLabelledby: undefined,
   defaultValue: 'rgb(255, 0, 0)',
   isDisabled: false,
   modelValue: undefined,
@@ -23,6 +29,18 @@ const props = withDefaults(defineProps<ColorAreaProps>(), {
   xChannel: 'saturation',
   yChannel: 'brightness',
 })
+
+// Human names for the accessible name/value; React Aria localises the same set.
+const CHANNEL_LABELS: Record<ColorChannel, string> = {
+  alpha: 'Alpha',
+  blue: 'Blue',
+  brightness: 'Brightness',
+  green: 'Green',
+  hue: 'Hue',
+  lightness: 'Lightness',
+  red: 'Red',
+  saturation: 'Saturation',
+}
 
 const emit = defineEmits<{
   'update:modelValue': [value: Color]
@@ -50,6 +68,46 @@ const position = computed(() => ({
   x: fraction(props.xChannel),
   y: 1 - fraction(props.yChannel),
 }))
+
+// One focusable thumb drives two channels. The x axis is exposed numerically
+// (aria-valuemin/max/now, matching the default horizontal slider orientation)
+// while aria-valuetext announces both channels with their names and units.
+const channelRange = (channel: ColorChannel) => value.value.getChannelRange(channel)
+
+const channelValueText = (channel: ColorChannel) => {
+  const current = value.value.getChannelValue(channel)
+  if (channel === 'hue') return `${Math.round(current)}°`
+  if (channel === 'alpha' || channel === 'red' || channel === 'green' || channel === 'blue') {
+    return String(current)
+  }
+  return `${Math.round(current)}%`
+}
+
+const channelMeta = (channel: ColorChannel) => {
+  const range = channelRange(channel)
+  return {
+    label: CHANNEL_LABELS[channel],
+    maxValue: range.maxValue,
+    minValue: range.minValue,
+    step: range.step,
+    value: value.value.getChannelValue(channel),
+    valueText: channelValueText(channel),
+  }
+}
+
+const xChannelMeta = computed(() => channelMeta(props.xChannel))
+const yChannelMeta = computed(() => channelMeta(props.yChannel))
+
+const valueText = computed(
+  () =>
+    `${xChannelMeta.value.label} ${xChannelMeta.value.valueText}, ` +
+    `${yChannelMeta.value.label} ${yChannelMeta.value.valueText}`,
+)
+
+/** Default accessible name ("Saturation and Brightness") unless overridden. */
+const ariaName = computed(
+  () => props.ariaLabel ?? `${xChannelMeta.value.label} and ${yChannelMeta.value.label}`,
+)
 
 /**
  * React Aria hands the gradient down as a style; build the equivalent here —
@@ -121,31 +179,89 @@ const handlePointerDown = (event: PointerEvent) => {
 const handleKeydown = (event: KeyboardEvent) => {
   if (props.isDisabled) return
 
-  const stepFor = (channel: ColorChannel) => value.value.getChannelRange(channel).step
+  const rangeOf = (channel: ColorChannel) => value.value.getChannelRange(channel)
+  // Shift+arrow and PageUp/PageDown move a tenth of the range at a time.
+  const largeStep = (channel: ColorChannel) => {
+    const range = rangeOf(channel)
+    return Math.max(range.step, (range.maxValue - range.minValue) / 10)
+  }
+
   const nudge = (channel: ColorChannel, direction: number) => {
     event.preventDefault()
+    const amount = event.shiftKey ? largeStep(channel) : rangeOf(channel).step
+    commit(value.value.withChannelValue(channel, value.value.getChannelValue(channel) + direction * amount))
+  }
+
+  // One focusable thumb drives both axes, so the page keys move both, matching
+  // Home/End which send both channels to their shared edge.
+  const nudgeBoth = (direction: number) => {
+    event.preventDefault()
+    const next = value.value.withChannelValue(
+      props.xChannel,
+      value.value.getChannelValue(props.xChannel) + direction * largeStep(props.xChannel),
+    )
     commit(
-      value.value.withChannelValue(
-        channel,
-        value.value.getChannelValue(channel) + direction * stepFor(channel),
+      next.withChannelValue(
+        props.yChannel,
+        next.getChannelValue(props.yChannel) + direction * largeStep(props.yChannel),
       ),
     )
   }
 
-  if (event.key === 'ArrowRight') nudge(props.xChannel, 1)
-  else if (event.key === 'ArrowLeft') nudge(props.xChannel, -1)
-  else if (event.key === 'ArrowUp') nudge(props.yChannel, 1)
-  else if (event.key === 'ArrowDown') nudge(props.yChannel, -1)
+  const setEdges = (toMin: boolean) => {
+    event.preventDefault()
+    const xRange = rangeOf(props.xChannel)
+    const yRange = rangeOf(props.yChannel)
+    commit(
+      value.value
+        .withChannelValue(props.xChannel, toMin ? xRange.minValue : xRange.maxValue)
+        .withChannelValue(props.yChannel, toMin ? yRange.minValue : yRange.maxValue),
+    )
+  }
+
+  switch (event.key) {
+    case 'ArrowRight':
+      nudge(props.xChannel, 1)
+      break
+    case 'ArrowLeft':
+      nudge(props.xChannel, -1)
+      break
+    case 'ArrowUp':
+      nudge(props.yChannel, 1)
+      break
+    case 'ArrowDown':
+      nudge(props.yChannel, -1)
+      break
+    case 'PageUp':
+      nudgeBoth(1)
+      break
+    case 'PageDown':
+      nudgeBoth(-1)
+      break
+    case 'Home':
+      setEdges(true)
+      break
+    case 'End':
+      setEdges(false)
+      break
+    default:
+      break
+  }
 }
 
 provide(COLOR_AREA_CONTEXT_KEY, {
+  ariaLabel: ariaName,
+  ariaLabelledby: computed(() => props.ariaLabelledby),
   isDisabled: computed(() => props.isDisabled),
   isDragging: computed(() => isDragging.value),
   position,
   slots,
   value,
+  valueText,
   xChannel: computed(() => props.xChannel),
+  xChannelMeta,
   yChannel: computed(() => props.yChannel),
+  yChannelMeta,
 })
 </script>
 
