@@ -363,15 +363,15 @@ Kbd(1→6) / Separator(1→7) / Link(1→7) / Toolbar(1→4) 等补齐 demo 与 
 
 **基础能力（先做，多个任务依赖）**
 - [ ] B1 `useId`：Vue useId 的稳定 SSR 安全 id（覆盖 P2-20、P1-17、P2-21/22/27；**与 hydration 根因合并设计**）
-- [ ] B2 `useCollectionNavigation`：注册可见项 + activeKey roving + Arrow/Home/End/typeahead（供 list-box/tag-group/color-swatch-picker/toolbar）
-- [ ] B3 `useFocusTrap`：从 ModalBackdrop 抽出 Tab 循环 + 滚动锁，三套 backdrop 复用（供 P0-4、P1-16）
+- [x] B2 `useCollectionNavigation`：注册可见项 + activeKey roving + Arrow/Home/End/typeahead（供 list-box/tag-group/color-swatch-picker/toolbar）
+- [x] B3 `useFocusTrap`：Tab 循环 + 滚动锁 composable（Modal 待 P1-16 统一复用时再接）
 
 **P0（5）**
-- [ ] #1 ListBox 方向键/Home/End/Page/typeahead + roving，打开聚焦已选（依赖 B2，L）
+- [x] #1 ListBox 方向键/Home/End/Page/typeahead + roving，打开聚焦已选（依赖 B2，L）
 - [ ] #2 ComboBox 补 combobox ARIA + activedescendant 状态机 + 键选（依赖 #1，L）
 - [ ] #3 Calendar/RangeCalendar grid 键盘整键位 + role=grid/row + 单一 roving（参照 CalendarYearPickerGrid，L）
-- [ ] #4 AlertDialog 焦点循环 + 滚动锁（依赖 B3，M）
-- [ ] #5 AutocompleteTrigger 补 Enter/Space 激活（S）
+- [x] #4 AlertDialog 焦点循环 + 滚动锁（依赖 B3，M）
+- [x] #5 AutocompleteTrigger 补 Enter/Space 激活（S）
 
 **P1（13）**
 - [ ] #6 Select/Autocomplete 触发器 haspopup=listbox/controls + 弹层 listbox 语义（依赖 #1，S）
@@ -390,7 +390,7 @@ Kbd(1→6) / Separator(1→7) / Link(1→7) / Toolbar(1→4) 等补齐 demo 与 
 
 **P2（12）**
 - [ ] #19 Toolbar/ToggleButtonGroup roving tabindex 托管（M）
-- [ ] #20 TextField/NumberField Math.random id → useId（依赖 B1，S，**hydration 交集**）
+- [x] #20 TextField/NumberField Math.random id → useId（依赖 B1，S，**hydration 交集**）
 - [ ] #21 ListBox/Dropdown Section aria-labelledby（依赖 B1，S）
 - [ ] #22 Disclosure/Accordion trigger↔panel aria-controls 唯一 id（依赖 B1，S）
 - [ ] #23 三 Trigger disabled 时 tabindex=-1（S）

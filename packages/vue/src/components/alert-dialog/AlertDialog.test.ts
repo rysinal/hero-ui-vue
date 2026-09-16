@@ -83,4 +83,67 @@ describe('AlertDialog animation state', () => {
     expect(heading?.id).toBeTruthy()
     expect(dialog?.getAttribute('aria-labelledby')).toBe(heading?.id)
   })
+
+  it('locks background scroll while open', async () => {
+    const wrapper = createAlertDialog()
+    await wrapper.get('[data-test="trigger"]').trigger('click')
+    await flush()
+    expect(document.body.style.overflow).toBe('hidden')
+  })
+
+  it('traps Tab focus inside the dialog', async () => {
+    const wrapper = mount(
+      {
+        components: {
+          AlertDialog,
+          AlertDialogBackdrop,
+          AlertDialogBody,
+          AlertDialogContainer,
+          AlertDialogDialog,
+          AlertDialogHeader,
+          AlertDialogHeading,
+          AlertDialogTrigger,
+        },
+        template: `
+          <AlertDialog>
+            <AlertDialogTrigger data-test="trigger">Delete</AlertDialogTrigger>
+            <AlertDialogBackdrop>
+              <AlertDialogContainer>
+                <AlertDialogDialog>
+                  <AlertDialogHeader><AlertDialogHeading>Sure?</AlertDialogHeading></AlertDialogHeader>
+                  <AlertDialogBody>
+                    <button data-test="choice-a" type="button">A</button>
+                    <button data-test="choice-b" type="button">B</button>
+                  </AlertDialogBody>
+                </AlertDialogDialog>
+              </AlertDialogContainer>
+            </AlertDialogBackdrop>
+          </AlertDialog>
+        `,
+      },
+      { attachTo: document.body },
+    )
+    await wrapper.get('[data-test="trigger"]').trigger('click')
+    await flush()
+
+    const backdrop = document.querySelector<HTMLElement>('[data-slot="alert-dialog-backdrop"]')
+    const a = backdrop!.querySelector<HTMLElement>('[data-test="choice-a"]')
+    const b = backdrop!.querySelector<HTMLElement>('[data-test="choice-b"]')
+    expect(backdrop).not.toBeNull()
+
+    // Forward Tab on the last control wraps to the first; without the trap it
+    // would leave the dialog (the trigger/body is after it in tab order).
+    b!.focus()
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
+    )
+    expect(document.activeElement).toBe(a)
+
+    // Shift-Tab on the first wraps back to the last.
+    a!.focus()
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
+    )
+    expect(document.activeElement).toBe(b)
+  })
 })

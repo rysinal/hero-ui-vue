@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { alertDialogVariants } from '@rysinal/heroui-vue-styles'
+import { useFocusTrap } from '../../composables'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { ALERT_DIALOG_CONTEXT_KEY, type AlertDialogBackdropVariant } from './context'
 
@@ -35,7 +36,14 @@ let animationRunId = 0
 /** Element focused before the dialog opened, so focus can go back on close. */
 let triggerElement: HTMLElement | null = null
 
+/**
+ * Alertdialogs are application-modal: Tab must stay inside and the page behind
+ * must not scroll. The existing Modal had this inline; AlertDialog did neither.
+ */
+const focusTrap = useFocusTrap({ container: overlayRef })
+
 const onKeydown = (event: KeyboardEvent) => {
+  focusTrap.onKeydown(event)
   if (event.key !== 'Escape' || props.isKeyboardDismissDisabled) return
   context?.close()
 }
@@ -89,13 +97,6 @@ const restoreTriggerFocus = () => {
   })
 }
 
-const focusDialog = async () => {
-  await nextTick()
-  overlayRef.value
-    ?.querySelector<HTMLElement>('[data-slot="alert-dialog-dialog"]')
-    ?.focus({ preventScroll: true })
-}
-
 watch(
   () => context?.isOpen.value,
   (open) => {
@@ -116,7 +117,9 @@ watch(
       isExiting.value = false
       document.addEventListener('keydown', onKeydown)
 
-      void focusDialog()
+      void focusTrap.activate(
+        overlayRef.value?.querySelector<HTMLElement>('[data-slot="alert-dialog-dialog"]'),
+      )
       void waitForActiveAnimations(runId).then((settled) => {
         if (settled) isEntering.value = false
       })
@@ -132,6 +135,7 @@ watch(
         isRendered.value = false
         isExiting.value = false
       })
+      focusTrap.deactivate()
       restoreTriggerFocus()
     }
   },
@@ -140,6 +144,7 @@ watch(
 
 onBeforeUnmount(() => {
   if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
+  focusTrap.deactivate()
   animationRunId += 1
 })
 
