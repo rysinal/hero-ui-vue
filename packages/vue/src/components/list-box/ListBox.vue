@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject, provide, ref, watch } from 'vue'
+import { computed, getCurrentInstance, inject, nextTick, onMounted, provide, ref, watch } from 'vue'
 import { listboxVariants } from '@rysinal/heroui-vue-styles'
+import { useCollectionNavigation } from '../../composables'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { SELECT_CONTEXT_KEY, type SelectKey } from '../select/context'
 import { LIST_BOX_CONTEXT_KEY } from './context'
@@ -114,10 +115,50 @@ watch(
   },
 )
 
+/**
+ * One tab stop for the whole listbox, with arrow/Home/End/type-ahead moving a
+ * roving spotlight that skips disabled options. Initial spotlight prefers the
+ * current selection, otherwise the first enabled item (APG listbox).
+ */
+const navigation = useCollectionNavigation({
+  loop: true,
+  defaultActiveKey: () => {
+    const selected = selectedKeySet.value
+    return [...selected][0]
+  },
+})
+
+// Inside a Select the listbox only mounts when the popover opens, so place the
+// spotlight after items register; a standalone listbox does the same on mount.
+onMounted(() => {
+  nextTick(() => navigation.reset())
+})
+
+if (selectContext) {
+  watch(
+    () => selectContext.isOpen.value,
+    (open) => {
+      if (!open) return
+      // Items mount with the popover; wait a tick for registration, then
+      // spotlight the selected option (or the first enabled) and focus it.
+      nextTick(() => {
+        navigation.reset()
+        navigation.focusActive()
+      })
+    },
+  )
+}
+
+const handleContainerKeydown = (event: KeyboardEvent) => {
+  // The collection model owns navigation keys; Enter/Space stay on the option.
+  navigation.onKeydown(event)
+}
+
 provide(LIST_BOX_CONTEXT_KEY, {
   actionKey,
   disabledKeySet,
   isDisabled: finalIsDisabled,
+  navigation,
   selectedKeySet,
   selectionMode,
   toggleKey,
@@ -134,6 +175,7 @@ provide(LIST_BOX_CONTEXT_KEY, {
     :data-disabled="dataAttr(finalIsDisabled)"
     data-slot="list-box"
     role="listbox"
+    @keydown="handleContainerKeydown"
   >
     <slot :selected-keys="selectedKeys" />
   </div>

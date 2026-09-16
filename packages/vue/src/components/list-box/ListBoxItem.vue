@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, provide, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { listboxItemVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { SELECT_CONTEXT_KEY } from '../select/context'
@@ -90,6 +90,31 @@ provide(LIST_BOX_ITEM_CONTEXT_KEY, {
   isSelected: finalIsSelected,
 })
 
+// Register for roving keyboard navigation while the option is rendered (it is
+// v-if'd out by filtering, so unmount naturally drops it from the order).
+const itemRef = ref<HTMLElement | null>(null)
+const textKey = computed(() => props.textValue ?? (itemKey.value != null ? String(itemKey.value) : ''))
+const navigationKey = computed(() => itemKey.value ?? textKey.value)
+const isActive = computed(
+  () => navigationKey.value != null && listBoxContext?.navigation.isActive(navigationKey.value) === true,
+)
+
+onMounted(() => {
+  const key = navigationKey.value
+  const el = itemRef.value
+  if (key == null || !el || !listBoxContext) return
+  listBoxContext.navigation.register(key, {
+    el,
+    isDisabled: () => finalIsDisabled.value === true,
+    textValue: () => props.textValue ?? String(key),
+  })
+})
+
+onBeforeUnmount(() => {
+  const key = navigationKey.value
+  if (key != null) listBoxContext?.navigation.unregister(key)
+})
+
 /**
  * A ComboBox filters the list as the user types; Select does not set a filter,
  * so every item stays visible there.
@@ -104,15 +129,17 @@ const matchesFilter = computed(() => {
 <template>
   <div
     v-if="matchesFilter"
+    ref="itemRef"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-label="props.textValue"
     :aria-selected="finalIsSelected == null ? undefined : dataAttr(finalIsSelected)"
     :class="itemClass"
     :data-disabled="dataAttr(finalIsDisabled)"
+    :data-focus="dataAttr(isActive)"
     :data-selected="dataAttr(finalIsSelected)"
     data-slot="list-box-item"
     role="option"
-    :tabindex="finalIsDisabled ? undefined : 0"
+    :tabindex="finalIsDisabled || !isActive ? -1 : 0"
     v-bind="interactionAttrs"
     @click="handleAction"
     @keydown="handleKeydown"
