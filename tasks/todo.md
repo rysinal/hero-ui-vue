@@ -345,10 +345,61 @@ Kbd(1→6) / Separator(1→7) / Link(1→7) / Toolbar(1→4) 等补齐 demo 与 
 - 注：6 个 utils 文件 prettier --check 报警在 HEAD 上本就存在（含未触碰的 color.ts），
   仓库不以 prettier 为门禁，本次不 reformat 以免无关 churn。
 
-### ② 预渲染 hydration mismatch
-- [ ] 子代理调研根因（进行中）
-- [ ] 据报告分类、定方案、修复、验证
+### ② 预渲染 hydration mismatch ✅ 完成（76/76 → 0）
+- [x] 子代理定位 4 类独立根因（真实 Chrome 复现，/tmp 副本先验）
+- [x] **根因1（主因，76页）** docs 壳层：preview 块组件被 markdown 段落包成 `<p><section>`，
+      浏览器 hydration 前重组。config.ts 加 markdown-it 段落解包规则（仅对 `demo-preview=` 标记）
+- [x] **根因2（4 日期族）** `segments.ts` literal：Node 全量 ICU 输出窄不换行空格 U+202F、
+      Chrome 输出 U+0020。两处 literal 统一 `normalizeLiteral`（`[  ]→空格`）
+- [x] **根因3（separator）** 动态 void 元素 `<hr>` 仍渲染 slot。**注意：`<slot v-if="false">`
+      仍会留空注释节点成为 hr 子节点，必须 v-if/v-else 双分支让 void 分支零 children**
+- [x] **根因4（time-field demo）** 模块级 `now()` SSR 时刻≠客户端；改 ref + onMounted
+- [x] 验证：`AUDIT_HYDRATION=1` 放行警告审计 **76/76 clean**（连无 demo 的 guide 页也干净）；
+      新增 Separator.test.ts 3 例锁 void 行为；329 测试 / typecheck / lint 0 / build 全绿
 
-### ③ 键盘交互 / a11y 深审
-- [ ] 子代理审计真实差距（进行中）
-- [ ] 按 P0/P1/P2 分批修复，每条配验证
+### ③ 键盘交互 / a11y 深审（30 条，已逐条复验 P0 属实）
+路线（用户拍板）：**自研共享 composable**，不迁 radix Listbox/Combobox 原语。范围：P0–P2 全做。
+每条纪律：先写失败测试/浏览器复现 → 修 → 复验；子代理结论一律先复验。
+
+**基础能力（先做，多个任务依赖）**
+- [ ] B1 `useId`：Vue useId 的稳定 SSR 安全 id（覆盖 P2-20、P1-17、P2-21/22/27；**与 hydration 根因合并设计**）
+- [ ] B2 `useCollectionNavigation`：注册可见项 + activeKey roving + Arrow/Home/End/typeahead（供 list-box/tag-group/color-swatch-picker/toolbar）
+- [ ] B3 `useFocusTrap`：从 ModalBackdrop 抽出 Tab 循环 + 滚动锁，三套 backdrop 复用（供 P0-4、P1-16）
+
+**P0（5）**
+- [ ] #1 ListBox 方向键/Home/End/Page/typeahead + roving，打开聚焦已选（依赖 B2，L）
+- [ ] #2 ComboBox 补 combobox ARIA + activedescendant 状态机 + 键选（依赖 #1，L）
+- [ ] #3 Calendar/RangeCalendar grid 键盘整键位 + role=grid/row + 单一 roving（参照 CalendarYearPickerGrid，L）
+- [ ] #4 AlertDialog 焦点循环 + 滚动锁（依赖 B3，M）
+- [ ] #5 AutocompleteTrigger 补 Enter/Space 激活（S）
+
+**P1（13）**
+- [ ] #6 Select/Autocomplete 触发器 haspopup=listbox/controls + 弹层 listbox 语义（依赖 #1，S）
+- [ ] #7 TagGroup 方向键/roving + Delete 移除还焦 + label 关联（依赖 B2，M）
+- [ ] #8 ColorSwatchPicker 二维方向键 + roving（依赖 B2，M）
+- [ ] #9 ColorArea 双轴 aria-value* + 通道名 + 大步进键（S-M）
+- [ ] #10 ColorSlider aria-label/orientation + 完整键位（S）
+- [ ] #11 DateInputGroup 段间左右/Home/End/roving/自动跳焦 + valuetext/本地段名（M）
+- [ ] #12 NumberField Page/Home/End/Shift + valuetext + 步进按钮 controls（S）
+- [ ] #13 Table 排序头内嵌 button + 可选行键盘途径（M，排序 S）
+- [ ] #14 TableColumnResizer 可聚焦 separator + aria-value* + 方向键调宽（M）
+- [ ] #15 Toast region aria-live=polite/additions + 普通 toast role=status（S）
+- [ ] #16 三弹层打开时对外部节点 inert（依赖 B3，M）
+- [ ] #17 表单 FieldError/Description 用 useId 接 aria-describedby（横切，依赖 B1，M）
+- [ ] #18 DatePicker/RangePicker 弹层初始焦点落选中日/今天（依赖 #3，S）
+
+**P2（12）**
+- [ ] #19 Toolbar/ToggleButtonGroup roving tabindex 托管（M）
+- [ ] #20 TextField/NumberField Math.random id → useId（依赖 B1，S，**hydration 交集**）
+- [ ] #21 ListBox/Dropdown Section aria-labelledby（依赖 B1，S）
+- [ ] #22 Disclosure/Accordion trigger↔panel aria-controls 唯一 id（依赖 B1，S）
+- [ ] #23 三 Trigger disabled 时 tabindex=-1（S）
+- [ ] #24 Popover 去除嵌套双 role=dialog（S）
+- [ ] #25 Dropdown 选择项 menuitemcheckbox/radio + aria-checked（S）
+- [ ] #26 InputOTP 组 group+aria-label + Home/End（S）
+- [ ] #27 Meter/ProgressBar/Circle label 关联 + circle valuetext（依赖 B1，S）
+- [ ] #28 CalendarYearPicker 关闭态 inert（S）
+- [ ] #29 Toast 堆叠隐藏项 inert（S）
+- [ ] #30 Alert 移除硬编码 role=alert（对齐 React，S）
+
+落地顺序：B1/B2/B3 基础 → P0 → P1 → P2；同批独立项可并行子代理。

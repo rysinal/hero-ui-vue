@@ -13,6 +13,14 @@ export type DateGranularity = 'day' | 'hour' | 'minute' | 'second'
 /** TimeField only ever edits the clock parts, so it has its own granularity. */
 export type TimeGranularity = 'hour' | 'minute' | 'second'
 
+/**
+ * Normalize the whitespace inside date/time separators. Node (full ICU) emits a
+ * narrow no-break space (U+202F) where a browser emits a plain space (U+0020) for
+ * the same locale, so the server-rendered literal text differs from the client's
+ * and hydration fails. react-aria renders these with fixed spaces too.
+ */
+const normalizeLiteral = (value: string) => value.replace(/[\u202f\u00a0]/g, ' ')
+
 const PLACEHOLDERS: Partial<Record<DateSegmentType, string>> = {
   day: 'dd',
   dayPeriod: 'AM',
@@ -115,7 +123,7 @@ export function buildSegments(
       const type = part.type as DateSegmentType
 
       if (type === 'literal') {
-        return { isEditable: false, isPlaceholder: false, text: part.value, type }
+        return { isEditable: false, isPlaceholder: false, text: normalizeLiteral(part.value), type }
       }
 
       if (type === 'dayPeriod') {
@@ -214,7 +222,7 @@ export function buildTimeSegments(
       const type = part.type as DateSegmentType
 
       if (type === 'literal') {
-        return { isEditable: false, isPlaceholder: false, text: part.value, type }
+        return { isEditable: false, isPlaceholder: false, text: normalizeLiteral(part.value), type }
       }
 
       if (type === 'dayPeriod') {

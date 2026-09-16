@@ -22,9 +22,16 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { Description, Label, TimeField } from '@rysinal/heroui-vue'
 import { getLocalTimeZone, now, Time } from '@internationalized/date'
 
-const currentTime = now(getLocalTimeZone())
-const timeValue = new Time(currentTime.hour, currentTime.minute, currentTime.second)
+// Read the clock only after mount: the value differs between the SSR build
+// instant and the client's, which would hydrate-mismatch. Both render empty
+// initially, then this fills in on the client.
+const timeValue = ref<Time>()
+onMounted(() => {
+  const currentTime = now(getLocalTimeZone())
+  timeValue.value = new Time(currentTime.hour, currentTime.minute, currentTime.second)
+})
 </script>

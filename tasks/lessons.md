@@ -460,3 +460,50 @@ radix-vue 1.9.17 无拖拽状态的字段级枚举、pointer-capture 假通过�
 - 子代理报告"检测到并发修改"时，第一件事是**核对是不是我自己**，而不是去找 peer
 - 不要依赖 `ListAgents` 的行数判断身份 —— 同一会话可能显示为多行
 - 任务被抢先完成时，把子代理转向**独立验证/反证**是高价值收尾，不是安慰性工作
+
+---
+
+## L27 · Vue 模板里的 HTML 注释是真实根节点；v-if=false 的 slot 仍留注释子节点
+
+修 Separator void 元素 hydration 时连踩两坑，都是"以为注释/条件不渲染=不存在"：
+
+1. **`<template>` 内的多行 `<!-- … -->` 会编译成真实注释 vnode 并成为根节点**。
+   我把一段说明注释放在双分支 v-if 之前，导致组件变成 fragment、`wrapper.element`
+   落到注释节点而非真实元素，单测全挂。**说明性注释放 `<script>`，模板保持纯净。**
+
+2. **`<slot v-if="false" />` 不等于"无 children"** —— Vue 仍插入一个空注释占位
+   （`<!---->`）。SSR 对 void 标签 `<hr>` 输出 0 子节点，客户端却有 1 个注释子节点 →
+   hydration mismatch。**要让 void 元素彻底无子节点，只能 v-if/v-else 两棵子树**，
+   其中 void 分支自闭合、不挂任何东西。false 分支自身的注释是兄弟节点，不影响。
+
+**通用判据**：hydration 比的是 vnode，不是你"逻辑上要不要渲染"。注释、v-if 占位、
+Teleport/Transition 的占位都可能在 vnode 层存在。
+
+**How to apply**：
+- SSR 组件遇到"明明 v-if 关掉了还 mismatch"，先 `[...el.childNodes].map(n=>n.nodeType)`
+  看有没有 `nodeType===8`（注释）
+- void 元素（hr/br/img/input…）动态渲染时用双分支，别在内部放条件 slot
+- 排查 hydration 用真实浏览器 + `AUDIT_HYDRATION=1`；生产 Vue 只报一句话，
+  要元素级差异需 patch 失配点（子代理本轮验证过此手段）
+
+---
+
+## L28 · markdown 容器注入块级组件会被 `<p>` 包，是 VitePress hydration 主因
+
+`:::preview` + `demo-preview=x.vue` 经插件注入的是**块级** `<demo-preview><section>`，
+但它作为普通段落内容被 markdown-it 包进 `<p>`：`<p><section>…`。
+`<p>` 不能含 section，浏览器在 hydration 前强制重组 DOM，与 SSR vnode 不符 ——
+**76/76 组件页全报 mismatch 的头号根因**。
+
+修法是在插件之后覆写 `paragraph_open/close`，对内容以 `demo-preview=` 开头的段落
+渲染返回 `''`（保留 inline 规则渲染块本身）。
+
+**同类隐患清单（SSR 不一致的四个层次）**：
+- 结构：markdown `<p>` 包块级（本条）
+- 文本：`Intl.DateTimeFormat` 的空格在 Node 全量 ICU（U+202F）与 Chrome（U+0020）不同
+- 节点：void 元素的条件 slot 注释（见 L27）
+- 值：setup 模块级 `now()/Math.random()/Date.now()` 在 SSR 构建时刻与客户端时刻不同，
+  改 `ref + onMounted`；id 用 Vue `useId()` 而非 `Math.random()`
+
+**How to apply**：任何"SSR 套第三方 markdown/MDX 注入组件"都先查产物 HTML 有没有
+`<p><div/section`；跨运行时文本先怀疑 ICU/空白规范化，而不是逻辑。

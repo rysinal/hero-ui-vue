@@ -137,6 +137,30 @@ export default defineConfig({
     config(md) {
       md.use(containerPreview)
       md.use(componentPreview)
+
+      // The preview container leaves each demo's injected block component
+      // wrapped in a markdown paragraph: `<p><demo-preview><section>…`. A
+      // paragraph cannot contain a section, so the browser unwraps it before Vue
+      // hydrates and the live DOM no longer matches the SSR vnode tree — this
+      // alone mismatched all 76 component pages. Drop the paragraph around the
+      // `demo-preview=` marker; the inline rule still renders the block itself.
+      const isPreviewBody = (content: string | undefined) =>
+        !!content && /^demo-preview=/.test(content.trim())
+
+      const defaultParagraphOpen = md.renderer.rules.paragraph_open
+      const defaultParagraphClose = md.renderer.rules.paragraph_close
+      md.renderer.rules.paragraph_open = (tokens, idx, options, env, self) => {
+        if (isPreviewBody(tokens[idx + 1]?.content)) return ''
+        return defaultParagraphOpen
+          ? defaultParagraphOpen(tokens, idx, options, env, self)
+          : self.renderToken(tokens, idx, options)
+      }
+      md.renderer.rules.paragraph_close = (tokens, idx, options, env, self) => {
+        if (isPreviewBody(tokens[idx - 1]?.content)) return ''
+        return defaultParagraphClose
+          ? defaultParagraphClose(tokens, idx, options, env, self)
+          : self.renderToken(tokens, idx, options)
+      }
     }
   },
 
