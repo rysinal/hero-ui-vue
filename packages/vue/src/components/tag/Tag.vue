@@ -80,9 +80,9 @@ const handleKeydown = (event: KeyboardEvent) => {
     :role="isGroupInteractive ? 'option' : undefined"
     :tabindex="isGroupInteractive && !finalIsDisabled ? 0 : undefined"
     data-slot="tag"
+    v-bind="interactionAttrs"
     @click="handlePress"
     @keydown="handleKeydown"
-    v-bind="interactionAttrs"
     v-on="interactionHandlers"
   >
     <slot />

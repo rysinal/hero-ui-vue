@@ -41,7 +41,6 @@
 </template>
 
 <script setup lang="ts">
-/* global window */
 import { computed, ref, shallowRef } from 'vue'
 import { Button, DateField, Description, FieldError, Form, Label } from '@rysinal/heroui-vue'
 import { getLocalTimeZone, today, type DateValue } from '@internationalized/date'

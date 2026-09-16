@@ -20,13 +20,13 @@ const { interactionAttrs, interactionHandlers } = useInteractionStates(
 
 <template>
   <button
+    slot="increment"
     :aria-disabled="dataAttr(numberFieldContext?.isIncrementDisabled.value)"
     :class="buttonClass"
     :data-disabled="dataAttr(numberFieldContext?.isIncrementDisabled.value)"
     :disabled="numberFieldContext?.isIncrementDisabled.value"
     aria-label="Increase value"
     data-slot="number-field-increment-button"
-    slot="increment"
     type="button"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"

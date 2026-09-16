@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement, KeyboardEvent, window, requestAnimationFrame */
 import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue'
 import {
   CalendarDate,

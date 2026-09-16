@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global KeyboardEvent, MouseEvent */
 import { computed, inject } from 'vue'
 import { PopoverTrigger } from 'radix-vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'

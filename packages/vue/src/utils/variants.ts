@@ -1,15 +1,15 @@
-export const mapPropsVariants = <T extends Record<string, any>, K extends keyof T>(
+export const mapPropsVariants = <T extends Record<string, unknown>, K extends keyof T>(
   props: T,
   variantKeys?: K[],
   removeVariantProps = true,
-): readonly [Omit<T, K> | T, Pick<T, K> | {}] => {
+): readonly [Omit<T, K> | T, Partial<Pick<T, K>>] => {
   if (!variantKeys) {
     return [props, {}]
   }
 
   const picked = variantKeys.reduce(
     (acc, key) => (key in props ? { ...acc, [key]: props[key] } : { ...acc }),
-    {} as Pick<T, K>,
+    {} as Partial<Pick<T, K>>,
   )
 
   if (removeVariantProps) {
@@ -17,13 +17,13 @@ export const mapPropsVariants = <T extends Record<string, any>, K extends keyof 
       .filter((key) => !variantKeys.includes(key as K))
       .reduce((acc, key) => ({ ...acc, [key]: props[key as keyof T] }), {} as Omit<T, K>)
 
-    return [omitted, picked] as [Omit<T, K>, Pick<T, K>]
+    return [omitted, picked]
   } else {
-    return [props, picked] as [T, Pick<T, K>]
+    return [props, picked]
   }
 }
 
-export type VariantConfig<T extends Record<string, any>> = {
+export type VariantConfig<T extends Record<string, unknown>> = {
   base: string
   variants?: T
   modifiers?: Record<string, boolean | undefined>

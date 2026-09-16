@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement */
 import { computed, inject, onMounted, ref } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { COLOR_SLIDER_CONTEXT_KEY } from './context'

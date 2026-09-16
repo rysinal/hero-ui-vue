@@ -1,5 +1,4 @@
 <script lang="ts">
-/* global document, Element, EventTarget, HTMLElement, KeyboardEvent, MouseEvent, TouchEvent, WheelEvent, window */
 let drawerScrollLockCount = 0
 let restoreDrawerScrollLock: (() => void) | undefined
 let lockedScrollPosition: { x: number; y: number } | undefined

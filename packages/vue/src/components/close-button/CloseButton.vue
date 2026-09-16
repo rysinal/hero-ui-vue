@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Slot } from 'vue'
 import { closeButtonVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 
@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<CloseButtonProps>(), {
 })
 
 const slots = defineSlots<{
-  default?: () => any
+  default?: Slot
 }>()
 
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)

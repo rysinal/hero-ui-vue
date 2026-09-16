@@ -1,5 +1,4 @@
 <script lang="ts">
-/* global document, Element, EventTarget, HTMLElement, KeyboardEvent, MouseEvent, TouchEvent, WheelEvent, window */
 let modalScrollLockCount = 0
 let restoreScrollLock: (() => void) | undefined
 let lockedScrollPosition: { x: number; y: number } | undefined

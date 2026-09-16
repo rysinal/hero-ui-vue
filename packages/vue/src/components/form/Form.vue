@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global Event, HTMLFormElement */
 interface FormProps {
   class?: string
   /** Skips native browser validation, as React Aria's Form does. */

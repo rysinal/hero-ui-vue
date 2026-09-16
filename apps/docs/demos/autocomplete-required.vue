@@ -89,7 +89,6 @@
 </template>
 
 <script setup lang="ts">
-/* global window */
 import { computed, ref } from 'vue'
 import {
   Autocomplete,

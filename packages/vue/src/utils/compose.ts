@@ -1,6 +1,6 @@
 import { cx } from 'tailwind-variants'
 
-export function composeTwClassName<T extends Record<string, any>>(
+export function composeTwClassName<T extends Record<string, unknown>>(
   className: string | ((v: T) => string) | undefined,
   tailwind?: string | ((v: T) => string | undefined),
 ): string | ((v: T) => string) {
@@ -21,9 +21,9 @@ export function composeTwClassName<T extends Record<string, any>>(
 }
 
 export const composeSlotClassName = (
-  slotFn: ((args?: { className?: string; [key: string]: any }) => string) | undefined,
+  slotFn: ((args?: { className?: string; [key: string]: unknown }) => string) | undefined,
   className?: string,
-  variants?: Record<string, any>,
+  variants?: Record<string, unknown>,
 ): string | undefined => {
   return typeof slotFn === 'function' ? slotFn({ ...(variants ?? {}), className }) : className
 }

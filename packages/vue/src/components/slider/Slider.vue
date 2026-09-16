@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global document */
 import { computed, onBeforeUnmount, provide, ref } from 'vue'
 import { SliderRoot as RadixSliderRoot } from 'radix-vue'
 import { sliderVariants } from '@rysinal/heroui-vue-styles'

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement, KeyboardEvent, PointerEvent, document */
 import { computed, onBeforeUnmount, provide, ref, shallowRef } from 'vue'
 import { colorSliderVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, toColor, type Color, type ColorChannel } from '../../utils'

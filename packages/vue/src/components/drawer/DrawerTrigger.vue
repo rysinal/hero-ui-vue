@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement */
 import { computed, inject, ref } from 'vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { DRAWER_CONTEXT_KEY } from './context'

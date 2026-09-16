@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global KeyboardEvent */
 import { computed, inject } from 'vue'
 import { getLocalTimeZone, isSameDay, isSameMonth, today, type CalendarDate } from '@internationalized/date'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'

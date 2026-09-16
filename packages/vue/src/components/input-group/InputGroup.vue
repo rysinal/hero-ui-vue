@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global FocusEvent, HTMLElement, HTMLInputElement, HTMLTextAreaElement, MouseEvent, Node */
 import { computed, provide, ref } from 'vue'
 import { inputGroupVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'

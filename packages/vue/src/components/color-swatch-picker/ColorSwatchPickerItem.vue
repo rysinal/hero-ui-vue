@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global KeyboardEvent */
 import { computed, inject, provide } from 'vue'
 import { composeTwClasses, dataAttr, toColor, type Color } from '../../utils'
 import { COLOR_SWATCH_PICKER_ITEM_KEY, COLOR_SWATCH_PICKER_KEY } from './context'

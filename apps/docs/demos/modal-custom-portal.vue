@@ -39,7 +39,6 @@
 </template>
 
 <script setup lang="ts">
-/* global HTMLElement */
 import { useTemplateRef } from 'vue'
 import {
   Button,

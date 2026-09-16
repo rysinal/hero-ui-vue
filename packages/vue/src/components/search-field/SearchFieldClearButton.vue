@@ -32,8 +32,8 @@ const { interactionAttrs, interactionHandlers } = useInteractionStates(() => isD
     :disabled="isDisabled"
     data-slot="search-field-clear-button"
     type="button"
-    @click="searchFieldContext?.clear()"
     v-bind="interactionAttrs"
+    @click="searchFieldContext?.clear()"
     v-on="interactionHandlers"
   >
     <slot>

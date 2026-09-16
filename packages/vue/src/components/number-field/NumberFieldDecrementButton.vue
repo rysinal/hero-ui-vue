@@ -20,13 +20,13 @@ const { interactionAttrs, interactionHandlers } = useInteractionStates(
 
 <template>
   <button
+    slot="decrement"
     :aria-disabled="dataAttr(numberFieldContext?.isDecrementDisabled.value)"
     :class="buttonClass"
     :data-disabled="dataAttr(numberFieldContext?.isDecrementDisabled.value)"
     :disabled="numberFieldContext?.isDecrementDisabled.value"
     aria-label="Decrease value"
     data-slot="number-field-decrement-button"
-    slot="decrement"
     type="button"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"

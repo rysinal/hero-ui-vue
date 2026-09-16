@@ -39,11 +39,11 @@ const iconSlotName = computed(() => calendarSlotName(context, 'nav-button-icon')
 
 <template>
   <button
+    :slot="props.slot"
     :aria-label="isPrevious ? 'Previous month' : 'Next month'"
     :class="buttonClass"
     :data-disabled="dataAttr(isDisabled)"
     :disabled="isDisabled"
-    :slot="props.slot"
     :data-slot="slotName"
     type="button"
     v-bind="interactionAttrs"

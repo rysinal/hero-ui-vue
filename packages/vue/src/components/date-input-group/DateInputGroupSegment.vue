@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global KeyboardEvent */
 import { computed, inject, ref } from 'vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { DATE_INPUT_GROUP_KEY, type DateSegment } from './context'

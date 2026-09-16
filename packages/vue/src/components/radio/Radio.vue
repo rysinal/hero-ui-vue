@@ -77,6 +77,7 @@ const { interactionAttrs, interactionHandlers } = useInteractionStates(
 
 <template>
   <RadioGroupItem
+    :id="id"
     :class="baseClass"
     :value="value"
     :aria-disabled="dataAttr(finalIsDisabled)"
@@ -88,7 +89,6 @@ const { interactionAttrs, interactionHandlers } = useInteractionStates(
     :data-selected="dataAttr(isSelected)"
     :disabled="finalIsDisabled"
     :required="required ?? isRequired"
-    :id="id"
     data-slot="radio"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"

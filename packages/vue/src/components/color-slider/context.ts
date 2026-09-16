@@ -1,4 +1,3 @@
-/* global HTMLElement, KeyboardEvent, PointerEvent */
 import type { ComputedRef, InjectionKey } from 'vue'
 import type { colorSliderVariants } from '@rysinal/heroui-vue-styles'
 import type { Color, ColorChannel } from '../../utils'

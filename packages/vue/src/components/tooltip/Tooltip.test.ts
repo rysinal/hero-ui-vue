@@ -1,4 +1,3 @@
-/* global document, setTimeout */
 import { mount } from '@vue/test-utils'
 import { beforeAll, describe, expect, it } from 'vitest'
 import BasicTooltip from './__fixtures__/BasicTooltip.vue'

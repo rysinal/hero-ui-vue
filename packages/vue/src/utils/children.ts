@@ -1,4 +1,4 @@
-import type { VNode } from 'vue'
+import type { VNode, VNodeTypes } from 'vue'
 import { Comment, Fragment, Text, isVNode } from 'vue'
 
 export function getValidChildren(children: VNode[]): VNode[] {
@@ -14,7 +14,7 @@ export function getValidChildren(children: VNode[]): VNode[] {
 
 export function pickChildren<T extends VNode>(
   children: VNode[] | undefined,
-  targetType: any,
+  targetType: VNodeTypes,
 ): [VNode[] | undefined, T[] | undefined] {
   if (!children) return [undefined, undefined]
 

@@ -1,4 +1,3 @@
-/* global document, Event, HTMLElement, HTMLInputElement, MouseEvent, ResizeObserver */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'

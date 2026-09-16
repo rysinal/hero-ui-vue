@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement, PointerEvent, document */
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { TABLE_CONTEXT_KEY } from './context'

@@ -1,4 +1,3 @@
-/* global document */
 import { CalendarDate } from '@internationalized/date'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'

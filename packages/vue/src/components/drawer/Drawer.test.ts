@@ -1,4 +1,3 @@
-/* global Animation, document, HTMLElement, HTMLButtonElement, KeyboardEvent, MouseEvent, WheelEvent, setTimeout, window */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'

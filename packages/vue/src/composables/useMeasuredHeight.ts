@@ -1,4 +1,3 @@
-/* global HTMLElement, MutationObserver, ResizeObserver */
 import { onScopeDispose, readonly, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 
 export interface UseMeasuredHeightReturn {

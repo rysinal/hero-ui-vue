@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLDivElement, ResizeObserver, cancelAnimationFrame, requestAnimationFrame */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { scrollShadowVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses } from '../../utils'

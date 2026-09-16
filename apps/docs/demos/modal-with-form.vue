@@ -40,7 +40,6 @@
 </template>
 
 <script setup>
-/* global document, HTMLFormElement */
 import {
   Button,
   Modal,

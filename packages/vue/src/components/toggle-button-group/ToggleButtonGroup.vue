@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement, KeyboardEvent */
 import { computed, provide, ref } from 'vue'
 import { toggleButtonGroupVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'

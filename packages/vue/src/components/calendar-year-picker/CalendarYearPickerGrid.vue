@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement, KeyboardEvent, requestAnimationFrame, cancelAnimationFrame */
 import { computed, inject, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue'
 import { calendarYearPickerVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, getYearRange } from '../../utils'

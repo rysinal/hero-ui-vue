@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global KeyboardEvent */
 import { computed, inject, onBeforeUnmount, provide, watch } from 'vue'
 import { listboxItemVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'

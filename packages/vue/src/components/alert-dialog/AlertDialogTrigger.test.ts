@@ -1,4 +1,3 @@
-/* global document, setTimeout */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import BareTriggerDialog from './__fixtures__/BareTriggerDialog.vue'

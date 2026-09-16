@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement */
 import { computed, inject, onMounted, provide, ref, watch } from 'vue'
 import { DropdownMenuItem, DropdownMenuSubTrigger } from 'radix-vue'
 import { menuItemVariants } from '@rysinal/heroui-vue-styles'
@@ -79,6 +78,7 @@ const handleSelect = (event: Event) => {
 <template>
   <component
     :is="hasSubmenu ? DropdownMenuSubTrigger : DropdownMenuItem"
+    ref="itemRef"
     :class="itemClass"
     :data-has-submenu="dataAttr(hasSubmenu)"
     :data-selected="dataAttr(isSelected)"
@@ -86,7 +86,6 @@ const handleSelect = (event: Event) => {
     :disabled="props.isDisabled"
     :text-value="props.textValue"
     data-slot="menu-item"
-    ref="itemRef"
     @select="handleSelect"
   >
     <slot :has-submenu="hasSubmenu" :is-selected="isSelected" />

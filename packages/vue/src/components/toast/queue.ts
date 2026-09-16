@@ -1,4 +1,3 @@
-/* global clearTimeout, setTimeout */
 import { shallowReactive, shallowRef, triggerRef } from 'vue'
 import { DEFAULT_TOAST_TIMEOUT } from './constants'
 

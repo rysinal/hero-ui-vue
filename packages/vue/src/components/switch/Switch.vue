@@ -134,9 +134,10 @@ const rootChecked = computed({
 
 <template>
   <SwitchRoot
+    :id="id"
+    v-model:checked="rootChecked"
     :as="props.as"
     :class="baseClass"
-    v-model:checked="rootChecked"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-invalid="dataAttr(isInvalid)"
     :data-disabled="dataAttr(finalIsDisabled)"
@@ -147,7 +148,6 @@ const rootChecked = computed({
     :required="required ?? isRequired"
     :name="name"
     :value="value"
-    :id="id"
     data-slot="switch"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"

@@ -184,8 +184,8 @@ const handleCheckedChange = (checked: CheckedState) => {
 
 <template>
   <CheckboxRoot
-    :as="props.as"
     :id="props.id"
+    :as="props.as"
     :class="baseClass"
     :checked="rootChecked"
     :aria-disabled="dataAttr(finalIsDisabled)"

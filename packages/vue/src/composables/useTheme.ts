@@ -1,4 +1,3 @@
-/* global MediaQueryList, MediaQueryListEvent, localStorage */
 import { onMounted, onScopeDispose, readonly, ref, type Ref } from 'vue'
 
 const THEME_STORAGE_KEY = 'heroui-theme'

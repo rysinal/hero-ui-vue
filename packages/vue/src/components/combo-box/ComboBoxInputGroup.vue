@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global Event, HTMLElement, HTMLInputElement, KeyboardEvent */
 import { computed, inject, ref, watch } from 'vue'
 import { PopoverAnchor } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'

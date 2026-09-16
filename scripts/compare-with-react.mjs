@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 /**
  * Compares every Vue component against its React counterpart and against the
  * CSS that ships with it, then prints what does not line up.

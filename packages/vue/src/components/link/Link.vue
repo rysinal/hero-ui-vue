@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global MouseEvent */
 import { computed, provide } from 'vue'
 import { linkVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'

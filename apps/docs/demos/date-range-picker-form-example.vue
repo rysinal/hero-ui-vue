@@ -63,7 +63,6 @@
 </template>
 
 <script setup lang="ts">
-/* global window */
 import { computed, ref, shallowRef } from 'vue'
 import {
   Button,

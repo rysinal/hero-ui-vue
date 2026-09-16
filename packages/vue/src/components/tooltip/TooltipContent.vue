@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement */
 import { computed, inject } from 'vue'
 import { TooltipContent as RadixTooltipContent, TooltipPortal } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'

@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 // Walks every component docs page in a real browser and reports demos whose
 // rendered geometry has collapsed, plus any console errors. Demos render on the
 // client, so the built HTML cannot show this — only a live page can.

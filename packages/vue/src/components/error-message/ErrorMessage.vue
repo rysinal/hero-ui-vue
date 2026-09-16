@@ -12,7 +12,7 @@ const errorMessageClass = computed(() => composeTwClasses(props.class, errorMess
 </script>
 
 <template>
-  <div :class="errorMessageClass" data-slot="error-message" slot="errorMessage">
+  <div slot="errorMessage" :class="errorMessageClass" data-slot="error-message">
     <slot />
   </div>
 </template>

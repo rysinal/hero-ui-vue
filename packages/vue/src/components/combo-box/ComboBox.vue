@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement */
 import { computed, provide, ref, watch } from 'vue'
 import { PopoverRoot } from 'radix-vue'
 import { comboBoxVariants } from '@rysinal/heroui-vue-styles'

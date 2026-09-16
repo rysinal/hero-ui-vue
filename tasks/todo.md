@@ -322,3 +322,33 @@ Kbd(1→6) / Separator(1→7) / Link(1→7) / Toolbar(1→4) 等补齐 demo 与 
     第一次探针失败**先怀疑驱动方式，再怀疑实现**——这几次全是驱动方式的问题。
 12. **别用"标题的下一个兄弟节点"定位 demo**。多次因此拿到空结果，
     改用触发器文案等内容特征定位才稳定。
+
+---
+
+## Phase 7 · 历史清理三件套（2026-09-16）
+
+目标：清掉 191 个历史 lint、排查 76 页 hydration mismatch、逐组件键盘/a11y 深审。
+
+### ① Lint：191 → 0
+- [x] **根因修复，非逐文件打补丁**：共享 eslint 配置从未声明任何环境 globals，
+      157 个 no-undef 全是 browser DOM 全局（HTMLElement/window/document/Event…）
+      误报 + 3 个 node 配置文件的 `__dirname`。在根 `eslint.config.js` 按文件类型
+      集中声明（ts/vue→browser，config/scripts→node，playwright 驱动→两者）。
+      新增根 devDependency `globals`。
+- [x] 连带删除 108 个文件里因此变成 no-redeclare 的旧 `/* global … */` 补丁注释，
+      以及 2 个脚本里失效的 `/* eslint-disable no-undef */`。
+- [x] 修 `variants.ts` 的空对象类型 `Pick<T,K> | {}` → `Partial<Pick<T,K>>`（唯一 error）。
+- [x] 20 个 no-explicit-any 收紧：类型守卫入参 `any`→`unknown`、console rest→`unknown[]`、
+      泛型约束 `Record<string,unknown>`、VNode type→`VNodeTypes`、defineSlots→Vue `Slot`。
+- [x] 13 个 vue/attributes-order（--fix + 2 处手动）。
+- 验证：`pnpm lint` **0 problems**；typecheck 4/4；vitest 326 全绿；compare 81 无差异。
+- 注：6 个 utils 文件 prettier --check 报警在 HEAD 上本就存在（含未触碰的 color.ts），
+  仓库不以 prettier 为门禁，本次不 reformat 以免无关 churn。
+
+### ② 预渲染 hydration mismatch
+- [ ] 子代理调研根因（进行中）
+- [ ] 据报告分类、定方案、修复、验证
+
+### ③ 键盘交互 / a11y 深审
+- [ ] 子代理审计真实差距（进行中）
+- [ ] 按 P0/P1/P2 分批修复，每条配验证

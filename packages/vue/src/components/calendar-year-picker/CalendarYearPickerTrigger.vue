@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global KeyboardEvent */
 import { computed, inject, provide } from 'vue'
 import { calendarYearPickerVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'

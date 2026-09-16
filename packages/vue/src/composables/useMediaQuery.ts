@@ -1,4 +1,3 @@
-/* global MediaQueryList, MediaQueryListEvent */
 import { onScopeDispose, readonly, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 
 export interface UseMediaQueryOptions {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global MouseEvent */
 import { computed, inject } from 'vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { SELECT_CONTEXT_KEY } from '../select/context'

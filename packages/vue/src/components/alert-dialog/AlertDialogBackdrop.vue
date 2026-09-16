@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global Animation, HTMLElement, KeyboardEvent, MouseEvent, document, requestAnimationFrame */
 import { computed, inject, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { alertDialogVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'

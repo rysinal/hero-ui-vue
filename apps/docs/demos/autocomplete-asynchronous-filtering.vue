@@ -39,7 +39,6 @@
 </template>
 
 <script setup lang="ts">
-/* global AbortController, fetch, setTimeout, clearTimeout */
 import { onBeforeUnmount, ref } from 'vue'
 import {
   Autocomplete,

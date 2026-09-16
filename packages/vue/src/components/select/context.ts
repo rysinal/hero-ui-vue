@@ -1,4 +1,3 @@
-/* global HTMLElement */
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { selectVariants } from '@rysinal/heroui-vue-styles'
 

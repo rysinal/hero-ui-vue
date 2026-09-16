@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement, HTMLInputElement */
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { composeTwClasses } from '../../utils'
 import { AUTOCOMPLETE_CONTEXT_KEY, type AutocompleteFilterFn } from './context'

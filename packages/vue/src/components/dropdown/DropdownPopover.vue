@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement */
 import { computed, inject } from 'vue'
 import { DropdownMenuContent, DropdownMenuPortal } from 'radix-vue'
 import { composeTwClasses } from '../../utils'

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement */
 import { computed, inject, useAttrs } from 'vue'
 import { PopoverContent, PopoverPortal } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'

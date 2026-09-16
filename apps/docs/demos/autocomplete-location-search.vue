@@ -40,7 +40,6 @@
 </template>
 
 <script setup lang="ts">
-/* global setTimeout, clearTimeout */
 import { onBeforeUnmount, ref } from 'vue'
 import {
   Autocomplete,

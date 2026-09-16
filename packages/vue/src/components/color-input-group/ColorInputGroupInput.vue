@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global Event, HTMLInputElement */
 import { computed, inject } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { COLOR_FIELD_CONTEXT_KEY } from '../color-field/context'

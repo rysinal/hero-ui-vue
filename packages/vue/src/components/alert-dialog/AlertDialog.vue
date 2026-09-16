@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global HTMLElement, MouseEvent */
 import { computed, provide, ref, watch } from 'vue'
 import { alertDialogVariants } from '@rysinal/heroui-vue-styles'
 import { ALERT_DIALOG_CONTEXT_KEY, type AlertDialogPlacement } from './context'

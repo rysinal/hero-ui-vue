@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* global Element, MouseEvent */
 import { computed, inject } from 'vue'
 import { composeTwClasses } from '../../utils'
 import { MODAL_CONTEXT_KEY } from './context'

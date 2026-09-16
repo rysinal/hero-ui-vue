@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, type Slot } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { LINK_CONTEXT_KEY, type LinkContext } from './context'
 import ExternalLinkIcon from '../icons/ExternalLinkIcon.vue'
@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<LinkIconProps>(), {
 })
 
 const slots = defineSlots<{
-  default?: () => any
+  default?: Slot
 }>()
 
 const linkContext = inject<LinkContext>(LINK_CONTEXT_KEY, {})

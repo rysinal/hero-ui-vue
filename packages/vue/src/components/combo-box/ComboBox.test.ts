@@ -1,4 +1,3 @@
-/* global document, setTimeout */
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import BasicComboBox from './__fixtures__/BasicComboBox.vue'
