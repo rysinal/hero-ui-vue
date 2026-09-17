@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useSlots } from 'vue'
+import { computed, provide, useId, useSlots } from 'vue'
 import { progressBarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import ProgressBarTrack from './ProgressBarTrack.vue'
@@ -33,6 +33,7 @@ const props = withDefaults(defineProps<ProgressBarProps>(), {
   showValueLabel: true,
 })
 
+const labelId = `heroui-progress-bar-label-${useId()}`
 const slots = computed(() => progressBarVariants({ color: props.color, size: props.size }))
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
 const isIndeterminate = computed(() => props.isIndeterminate ?? props.value === undefined)
@@ -51,6 +52,7 @@ const valueText = computed(() => {
   return `${Math.round(percentage.value)}%`
 })
 const slotContent = useSlots()
+const hasLabel = computed(() => Boolean(props.label) || Boolean(slotContent.label))
 
 /** True when the caller composed ProgressBar.Track themselves. */
 const hasComposedParts = computed(() => {
@@ -86,6 +88,7 @@ provide(PROGRESS_BAR_CONTEXT_KEY, {
     :aria-valuetext="valueText"
     :class="progressClass"
     :data-disabled="dataAttr(finalIsDisabled)"
+    :aria-labelledby="hasLabel ? labelId : undefined"
     data-slot="progress-bar"
     role="progressbar"
   >
@@ -93,7 +96,7 @@ provide(PROGRESS_BAR_CONTEXT_KEY, {
          label / output / track shorthand. -->
     <slot v-if="hasComposedParts" />
     <template v-else>
-      <span v-if="props.label || $slots.label" data-slot="label">
+      <span v-if="hasLabel" :id="labelId" data-slot="label">
         <slot name="label">{{ props.label }}</slot>
       </span>
       <span

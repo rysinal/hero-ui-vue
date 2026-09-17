@@ -64,3 +64,26 @@ describe('ProgressCircle geometry parity with React', () => {
     wrapper.unmount()
   })
 })
+
+describe('ProgressCircle accessible value', () => {
+  it('exposes aria-valuetext from valueLabel', () => {
+    const wrapper = mount(ProgressCircle, { props: { value: 50, valueLabel: 'Half done' } })
+    expect(wrapper.attributes('aria-valuetext')).toBe('Half done')
+    wrapper.unmount()
+  })
+
+  it('formats aria-valuetext from formatOptions', () => {
+    const wrapper = mount(ProgressCircle, {
+      props: { value: 0.5, maxValue: 1, formatOptions: { style: 'percent' } },
+    })
+    expect(wrapper.attributes('aria-valuetext')).toBe('50%')
+    wrapper.unmount()
+  })
+
+  it('omits aria-valuetext and aria-valuenow while indeterminate', () => {
+    const wrapper = mount(ProgressCircle, { props: { isIndeterminate: true } })
+    expect(wrapper.attributes('aria-valuetext')).toBeUndefined()
+    expect(wrapper.attributes('aria-valuenow')).toBeUndefined()
+    wrapper.unmount()
+  })
+})

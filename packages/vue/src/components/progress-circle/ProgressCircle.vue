@@ -46,6 +46,14 @@ const percentage = computed(() => {
   if (range <= 0) return 0
   return Math.min(100, Math.max(0, ((props.value! - props.minValue) / range) * 100))
 })
+
+// A bare percentage aria-valuenow on a circle gives AT nothing readable when a
+// custom format is in play; mirror the value text the way linear progress does.
+const valueText = computed(() => {
+  if (isIndeterminate.value || props.value === undefined) return undefined
+  if (props.valueLabel !== undefined) return props.valueLabel
+  return new Intl.NumberFormat(undefined, props.formatOptions).format(props.value)
+})
 const dashOffset = computed(() =>
   percentage.value === undefined
     ? CIRCUMFERENCE * 0.75
@@ -89,6 +97,7 @@ provide(PROGRESS_CIRCLE_CONTEXT_KEY, {
     :aria-valuemax="props.maxValue"
     :aria-valuemin="props.minValue"
     :aria-valuenow="isIndeterminate ? undefined : props.value"
+    :aria-valuetext="valueText"
     :class="circleClass"
     :data-disabled="dataAttr(finalIsDisabled)"
     data-slot="progress-circle"

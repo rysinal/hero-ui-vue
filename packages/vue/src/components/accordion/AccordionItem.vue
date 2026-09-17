@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, provide, toRef } from 'vue'
+import { computed, inject, provide, toRef, useId } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { ACCORDION_CONTEXT_KEY, ACCORDION_ITEM_CONTEXT_KEY } from './context'
 
@@ -20,8 +20,11 @@ const expanded = computed(() => accordionContext?.isExpanded(props.value) ?? fal
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled ?? accordionContext?.disabled.value)
 const itemClass = computed(() => composeTwClasses(props.class, accordionContext?.slots.item()))
 const normalizedValue = computed(() => props.value.replace(/[^a-zA-Z0-9_-]/g, '-'))
-const triggerId = `accordion-trigger-${normalizedValue.value}`
-const panelId = `accordion-panel-${normalizedValue.value}`
+// useId keeps ids unique even when two accordions on the page share an item
+// value; the value suffix keeps the markup readable in devtools.
+const itemUid = useId()
+const triggerId = `accordion-trigger-${normalizedValue.value}-${itemUid}`
+const panelId = `accordion-panel-${normalizedValue.value}-${itemUid}`
 
 provide(ACCORDION_ITEM_CONTEXT_KEY, {
   disabled: finalIsDisabled,

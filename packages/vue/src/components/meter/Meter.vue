@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useSlots } from 'vue'
+import { computed, provide, useId, useSlots } from 'vue'
 import { meterVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import MeterTrack from './MeterTrack.vue'
@@ -31,6 +31,7 @@ const props = withDefaults(defineProps<MeterProps>(), {
   value: 0,
 })
 
+const labelId = `heroui-meter-label-${useId()}`
 const slots = computed(() => meterVariants({ color: props.color, size: props.size }))
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
 const percentage = computed(() => {
@@ -46,6 +47,7 @@ const valueText = computed(() => {
   return `${Math.round(percentage.value)}%`
 })
 const slotContent = useSlots()
+const hasLabel = computed(() => Boolean(props.label) || Boolean(slotContent.label))
 
 /** True when the caller composed Meter.Track themselves. */
 const hasComposedParts = computed(() => {
@@ -81,6 +83,7 @@ provide(METER_CONTEXT_KEY, {
     :aria-valuetext="valueText"
     :class="meterClass"
     :data-disabled="dataAttr(finalIsDisabled)"
+    :aria-labelledby="hasLabel ? labelId : undefined"
     data-slot="meter"
     role="meter"
   >
@@ -88,7 +91,7 @@ provide(METER_CONTEXT_KEY, {
          label / output / track shorthand. -->
     <slot v-if="hasComposedParts" />
     <template v-else>
-      <span v-if="props.label || $slots.label" data-slot="label">
+      <span v-if="hasLabel" :id="labelId" data-slot="label">
         <slot name="label">{{ props.label }}</slot>
       </span>
       <span v-if="props.showValueLabel" :class="slots.output()" data-slot="meter-output">

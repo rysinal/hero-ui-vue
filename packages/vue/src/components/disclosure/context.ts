@@ -8,6 +8,8 @@ export interface DisclosureContext {
   isExpanded: ComputedRef<boolean>
   slots: ComputedRef<DisclosureSlots>
   toggle: () => void
+  /** Stable id of the panel, so the trigger can wire aria-controls to it. */
+  contentId: string
 }
 
 export const DISCLOSURE_CONTEXT_KEY: InjectionKey<DisclosureContext> = Symbol('DisclosureContext')

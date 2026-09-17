@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId, useSlots } from 'vue'
 import { DropdownMenuGroup, DropdownMenuLabel } from 'radix-vue'
 import { menuSectionVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses } from '../../utils'
@@ -11,13 +11,23 @@ interface DropdownSectionProps {
 }
 
 const props = defineProps<DropdownSectionProps>()
+const slots = useSlots()
 
 const sectionClass = computed(() => composeTwClasses(props.class, menuSectionVariants()))
+
+// Name the group after its heading explicitly so the relationship does not
+// depend on a particular radix version wiring it up for us.
+const headingId = `heroui-menu-section-${useId()}`
+const hasHeading = computed(() => Boolean(props.title) || Boolean(slots.title))
 </script>
 
 <template>
-  <DropdownMenuGroup :class="sectionClass" data-slot="menu-section">
-    <DropdownMenuLabel v-if="props.title || $slots.title" data-slot="menu-section-heading">
+  <DropdownMenuGroup :aria-labelledby="hasHeading ? headingId : undefined" :class="sectionClass" data-slot="menu-section">
+    <DropdownMenuLabel
+      v-if="hasHeading"
+      :id="headingId"
+      data-slot="menu-section-heading"
+    >
       <slot name="title">{{ props.title }}</slot>
     </DropdownMenuLabel>
     <slot />

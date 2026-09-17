@@ -34,6 +34,7 @@ const onClick = () => {
 <template>
   <component
     :is="props.as"
+    :aria-controls="disclosureContext?.contentId"
     :aria-disabled="dataAttr(isDisabled)"
     :aria-expanded="disclosureContext?.isExpanded.value ? 'true' : 'false'"
     :class="triggerClass"

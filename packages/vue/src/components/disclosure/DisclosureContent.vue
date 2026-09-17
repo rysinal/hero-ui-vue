@@ -48,6 +48,7 @@ watch(() => disclosureContext?.isExpanded.value, updateHeight)
 <template>
   <component
     :is="props.as"
+    :id="disclosureContext?.contentId"
     :aria-hidden="disclosureContext?.isExpanded.value ? 'false' : 'true'"
     :class="contentClass"
     :data-expanded="dataAttr(disclosureContext?.isExpanded.value)"

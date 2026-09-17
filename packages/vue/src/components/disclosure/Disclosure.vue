@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject, provide, ref, watch } from 'vue'
+import { computed, getCurrentInstance, inject, provide, ref, useId, watch } from 'vue'
 import { disclosureVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { DISCLOSURE_GROUP_CONTEXT_KEY, type DisclosureGroupKey } from '../disclosure-group/context'
@@ -87,7 +87,10 @@ watch(
   },
 )
 
+const contentId = `heroui-disclosure-panel-${useId()}`
+
 provide(DISCLOSURE_CONTEXT_KEY, {
+  contentId,
   isDisabled,
   isExpanded,
   slots,
