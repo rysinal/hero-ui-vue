@@ -13,6 +13,12 @@ export interface ComboBoxContextValue {
   isRequired: ComputedRef<boolean | undefined>
   isInvalid: ComputedRef<boolean | undefined>
   placeholder: ComputedRef<string | undefined>
+  /** Stable ids wiring the input to the popup (aria-controls/activedescendant). */
+  listboxId: string
+  /** id of the currently highlighted option, while open. */
+  activeDescendantId: ComputedRef<string | undefined>
+  /** Combobox keyboard handler bound on the text input. */
+  onInputKeydown: (event: KeyboardEvent) => void
 }
 
 export const COMBO_BOX_CONTEXT_KEY: InjectionKey<ComboBoxContextValue> =

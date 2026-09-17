@@ -368,22 +368,22 @@ Kbd(1→6) / Separator(1→7) / Link(1→7) / Toolbar(1→4) 等补齐 demo 与 
 
 **P0（5）**
 - [x] #1 ListBox 方向键/Home/End/Page/typeahead + roving，打开聚焦已选（依赖 B2，L）
-- [ ] #2 ComboBox 补 combobox ARIA + activedescendant 状态机 + 键选（依赖 #1，L）
+- [x] #2 ComboBox 补 combobox ARIA + activedescendant 状态机 + 键选
 - [x] #3 Calendar/RangeCalendar grid 键盘整键位 + role=grid + 单一 roving（共享 calendarKeyboard）
 - [x] #4 AlertDialog 焦点循环 + 滚动锁（依赖 B3，M）
 - [x] #5 AutocompleteTrigger 补 Enter/Space 激活（S）
 
 **P1（13）**
 - [ ] #6 Select/Autocomplete 触发器 haspopup=listbox/controls + 弹层 listbox 语义（依赖 #1，S）
-- [ ] #7 TagGroup 方向键/roving + Delete 移除还焦 + label 关联（依赖 B2，M）
-- [ ] #8 ColorSwatchPicker 二维方向键 + roving（依赖 B2，M）
+- [x] #7 TagGroup 方向键/roving + Delete 移除还焦 + label 关联
+- [x] #8 ColorSwatchPicker 二维方向键 + roving
 - [x] #9 ColorArea 双轴 aria-value* + 通道名 + 大步进键
 - [x] #10 ColorSlider aria-label/orientation + 完整键位
 - [ ] #11 DateInputGroup 段间左右/Home/End/roving/自动跳焦 + valuetext/本地段名（M）
 - [x] #12 NumberField Page/Home/End/Shift + valuetext + 步进按钮 controls
 - [ ] #13 Table 排序头内嵌 button + 可选行键盘途径（M，排序 S）
 - [ ] #14 TableColumnResizer 可聚焦 separator + aria-value* + 方向键调宽（M）
-- [ ] #15 Toast region aria-live=polite/additions + 普通 toast role=status（S）
+- [x] #15 Toast region aria-live=polite/additions + 普通 toast 按变体角色
 - [ ] #16 三弹层打开时对外部节点 inert（依赖 B3，M）
 - [ ] #17 表单 FieldError/Description 用 useId 接 aria-describedby（横切，依赖 B1，M）
 - [ ] #18 DatePicker/RangePicker 弹层初始焦点落选中日/今天（依赖 #3，S）
@@ -393,13 +393,13 @@ Kbd(1→6) / Separator(1→7) / Link(1→7) / Toolbar(1→4) 等补齐 demo 与 
 - [x] #20 TextField/NumberField Math.random id → useId（依赖 B1，S，**hydration 交集**）
 - [ ] #21 ListBox/Dropdown Section aria-labelledby（依赖 B1，S）
 - [ ] #22 Disclosure/Accordion trigger↔panel aria-controls 唯一 id（依赖 B1，S）
-- [ ] #23 三 Trigger disabled 时 tabindex=-1（S）
-- [ ] #24 Popover 去除嵌套双 role=dialog（S）
-- [ ] #25 Dropdown 选择项 menuitemcheckbox/radio + aria-checked（S）
+- [x] #23 三 Trigger disabled 时 tabindex=-1
+- [x] #24 Popover 去除嵌套双 role=dialog
+- [x] #25 Dropdown 选择项 menuitemcheckbox/radio + aria-checked
 - [x] #26 InputOTP 组 group+aria-label + Home/End
 - [ ] #27 Meter/ProgressBar/Circle label 关联 + circle valuetext（依赖 B1，S）
-- [ ] #28 CalendarYearPicker 关闭态 inert（S）
-- [ ] #29 Toast 堆叠隐藏项 inert（S）
-- [ ] #30 Alert 移除硬编码 role=alert（对齐 React，S）
+- [x] #28 CalendarYearPicker 关闭态 inert
+- [x] #29 Toast 堆叠隐藏项 inert
+- [x] #30 Alert 移除硬编码 role=alert（可选 prop）
 
 落地顺序：B1/B2/B3 基础 → P0 → P1 → P2；同批独立项可并行子代理。

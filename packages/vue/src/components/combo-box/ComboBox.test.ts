@@ -78,3 +78,4 @@ describe('ComboBox', () => {
     expect(document.querySelector('[data-slot="combo-box-popover"]')).toBeNull()
   })
 })
+

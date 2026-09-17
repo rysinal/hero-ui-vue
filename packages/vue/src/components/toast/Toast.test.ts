@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import ToastHarness from './__fixtures__/ToastHarness.vue'
 import CustomIndicatorToast from './__fixtures__/CustomIndicatorToast.vue'
+import StackedToasts from './__fixtures__/StackedToasts.vue'
 import { ToastNamespace as Toast } from './namespace'
 import { ToastQueue, createToast } from './queue'
 import { DEFAULT_TOAST_WIDTH } from './constants'
@@ -194,6 +195,64 @@ describe('ToastProvider', () => {
 
     const toasts = wrapper.findAll('[data-slot="toast"]')
     expect(toasts.map((toast) => toast.attributes('data-index'))).toEqual(['0', '1'])
+
+    wrapper.unmount()
+  })
+
+  it('announces new toasts through a polite live region', async () => {
+    const wrapper = mount(ToastHarness, { attachTo: document.body })
+    await flush()
+
+    const region = wrapper.get('[data-slot="toast-region"]')
+    expect(region.attributes('role')).toBe('region')
+    expect(region.attributes('aria-live')).toBe('polite')
+    // Only newly added toasts should be announced, not removals/timer ticks.
+    expect(region.attributes('aria-relevant')).toBe('additions')
+    expect(region.attributes('aria-label')).toBe('Notifications')
+
+    wrapper.unmount()
+  })
+
+  it('uses the polite status role for ordinary toasts', async () => {
+    const wrapper = mount(ToastHarness, { attachTo: document.body })
+    await flush()
+
+    const toasts = wrapper.findAll('[data-slot="toast"]')
+    expect(toasts.map((toast) => toast.attributes('role'))).toEqual(['status', 'status'])
+
+    wrapper.unmount()
+  })
+
+  it('escalates danger toasts to an assertive alertdialog', async () => {
+    const wrapper = mount(StackedToasts, { attachTo: document.body })
+    await flush()
+
+    const danger = wrapper.get('[data-variant="danger"]')
+    expect(danger.attributes('role')).toBe('alertdialog')
+    // Non-danger variants stay polite even within the same stack.
+    expect(wrapper.get('[data-variant="success"]').attributes('role')).toBe('status')
+    expect(wrapper.findAll('[data-variant="default"]')[0]!.attributes('role')).toBe('status')
+
+    wrapper.unmount()
+  })
+
+  it('hides toasts stacked past the visibility limit from AT and tab order', async () => {
+    const wrapper = mount(StackedToasts, { attachTo: document.body })
+    await flush()
+
+    const toasts = wrapper.findAll('[data-slot="toast"]')
+    expect(toasts).toHaveLength(4)
+
+    // Newest first: the first three stay interactive, the oldest is inert.
+    const [first, second, third, oldest] = toasts
+    for (const toast of [first, second, third]) {
+      expect(toast!.attributes('inert')).toBeUndefined()
+      expect(toast!.attributes('aria-hidden')).toBeUndefined()
+      expect(toast!.attributes('data-hidden')).toBeUndefined()
+    }
+    expect(oldest!.attributes('inert')).toBeDefined()
+    expect(oldest!.attributes('aria-hidden')).toBe('true')
+    expect(oldest!.attributes('data-hidden')).toBe('true')
 
     wrapper.unmount()
   })

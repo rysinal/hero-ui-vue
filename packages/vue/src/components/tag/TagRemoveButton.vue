@@ -1,21 +1,34 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted } from 'vue'
 import { composeTwClasses } from '../../utils'
 import { TAG_CONTEXT_KEY } from './context'
+import { TAG_GROUP_CONTEXT_KEY } from '../tag-group/context'
 
 interface TagRemoveButtonProps {
+  /** Override the accessible label; defaults to `Remove <tag text>`. */
   ariaLabel?: string
   class?: string
 }
 
-const props = withDefaults(defineProps<TagRemoveButtonProps>(), {
-  ariaLabel: 'Remove',
-})
+const props = defineProps<TagRemoveButtonProps>()
 
 const tagContext = inject(TAG_CONTEXT_KEY, null)
+const tagGroupContext = inject(TAG_GROUP_CONTEXT_KEY, null)
+
+const resolvedAriaLabel = computed(() => props.ariaLabel ?? `Remove ${tagContext?.textValue.value ?? ''}`.trim())
 const removeButtonClass = computed(() =>
   composeTwClasses(props.class, tagContext?.slots.removeButton()),
 )
+
+onMounted(() => {
+  const key = tagContext?.navigationKey.value
+  if (key != null) tagGroupContext?.addRemovable(String(key))
+})
+
+onBeforeUnmount(() => {
+  const key = tagContext?.navigationKey.value
+  if (key != null) tagGroupContext?.removeRemovable(String(key))
+})
 
 const handleClick = () => {
   tagContext?.remove?.()
@@ -24,7 +37,7 @@ const handleClick = () => {
 
 <template>
   <button
-    :aria-label="props.ariaLabel"
+    :aria-label="resolvedAriaLabel"
     :class="removeButtonClass"
     data-slot="tag-remove-button"
     type="button"

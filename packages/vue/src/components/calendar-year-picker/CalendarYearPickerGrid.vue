@@ -165,8 +165,10 @@ provide(YEAR_PICKER_GRID_CONTEXT_KEY, {
 <template>
   <div
     ref="gridRef"
+    :aria-hidden="isOpen ? undefined : 'true'"
     :class="gridClass"
     :data-open="dataAttr(isOpen)"
+    :inert="!isOpen || undefined"
     data-slot="calendar-year-picker-grid"
     role="grid"
     @keydown="handleKeydown"

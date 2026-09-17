@@ -97,6 +97,21 @@ describe('Modal trigger semantics', () => {
     expect(isDialogVisible()).toBe(true)
     wrapper.unmount()
   })
+
+  it('removes a disabled trigger from the tab sequence', () => {
+    const disabled = mount(ModalTrigger, {
+      attrs: { 'data-test': 'trigger' },
+      props: { isDisabled: true },
+      slots: { default: 'open' },
+    })
+    const enabled = mount(ModalTrigger, {
+      attrs: { 'data-test': 'trigger' },
+      slots: { default: 'open' },
+    })
+
+    expect(disabled.get('[data-slot="modal-trigger"]').attributes('tabindex')).toBe('-1')
+    expect(enabled.get('[data-slot="modal-trigger"]').attributes('tabindex')).toBe('0')
+  })
 })
 
 describe('ModalBackdrop used without a Modal root', () => {

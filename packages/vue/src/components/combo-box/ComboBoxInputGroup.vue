@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { PopoverAnchor } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { COMBO_BOX_CONTEXT_KEY } from './context'
@@ -10,6 +10,7 @@ interface ComboBoxInputGroupProps {
 
 const props = defineProps<ComboBoxInputGroupProps>()
 const context = inject(COMBO_BOX_CONTEXT_KEY, null)
+const groupRef = ref<HTMLElement | null>(null)
 
 const groupClass = computed(() =>
   composeTwClasses(props.class, context?.slots.value.inputGroup()),
@@ -25,11 +26,45 @@ const handleInput = (event: Event) => {
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') context?.setOpen(false)
-  else if (event.key === 'ArrowDown' && !context?.isOpen.value) context?.setOpen(true)
+  // Arrows/Enter/Escape/Tab are all part of the combobox key model.
+  context?.onInputKeydown(event)
 }
 
-const groupRef = ref<HTMLElement | null>(null)
+/**
+ * APG combobox roles: the text input is role="combobox", controls the listbox
+ * and names the highlighted option through aria-activedescendant. Applied to
+ * whichever input the caller renders inside the group.
+ */
+const applyComboboxSemantics = (input: HTMLInputElement) => {
+  const ctx = context
+  input.setAttribute('role', 'combobox')
+  input.setAttribute('aria-autocomplete', 'list')
+  input.setAttribute('aria-expanded', String(Boolean(ctx?.isOpen.value)))
+  input.setAttribute('aria-haspopup', 'listbox')
+  if (ctx?.listboxId) input.setAttribute('aria-controls', ctx.listboxId)
+}
+
+const syncActiveDescendant = () => {
+  const input = groupRef.value?.querySelector<HTMLInputElement>('input')
+  if (!input || !context) return
+  const id = context.activeDescendantId.value
+  if (id) input.setAttribute('aria-activedescendant', id)
+  else input.removeAttribute('aria-activedescendant')
+  input.setAttribute('aria-expanded', String(Boolean(context.isOpen.value)))
+}
+
+onMounted(() => {
+  const input = groupRef.value?.querySelector<HTMLInputElement>('input')
+  if (input) applyComboboxSemantics(input)
+  nextTick(syncActiveDescendant)
+})
+
+// The highlight and the expanded state both live on the input, so mirror them
+// whenever the popup opens, the filtered highlight moves, or the query changes.
+watch(
+  () => [context?.isOpen.value, context?.activeDescendantId.value, context?.inputValue.value],
+  () => nextTick(syncActiveDescendant),
+)
 
 /**
  * The input belongs to the caller, so push the ComboBox value into it whenever

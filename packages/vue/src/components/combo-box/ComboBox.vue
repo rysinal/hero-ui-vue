@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
+import { computed, nextTick, provide, ref, useId, watch } from 'vue'
 import { PopoverRoot } from 'radix-vue'
 import { comboBoxVariants } from '@rysinal/heroui-vue-styles'
+import { useCollectionNavigation } from '../../composables'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { SELECT_CONTEXT_KEY, type SelectItemRecord, type SelectKey } from '../select/context'
 import { COMBO_BOX_CONTEXT_KEY, type ComboBoxKey } from './context'
@@ -111,29 +112,110 @@ const matches = (textValue: string) => {
   return (props.filter ?? defaultFilter)(textValue, inputValue.value)
 }
 
+const triggerElement = ref<HTMLElement | null>(null)
+
+/**
+ * APG combobox: focus stays on the input and a highlighted option is announced
+ * through aria-activedescendant. The listbox registers its options into this
+ * same model; typing filters, arrows move the highlight (no DOM focus moves),
+ * Enter commits the highlighted option and Esc closes/clears.
+ */
+const listboxId = `heroui-combobox-listbox-${useId()}`
+const disabledKeySet = computed(() => new Set(props.disabledKeys))
+const navigation = useCollectionNavigation({
+  loop: true,
+  activedescendant: true,
+  enableTypeahead: false,
+  defaultActiveKey: () => selectedKey.value ?? undefined,
+})
+const activeDescendantId = computed(() => {
+  const el = navigation.activeElement()
+  return isOpen.value && el ? el.id : undefined
+})
+
+const resetHighlightWhenOpen = () => {
+  nextTick(() => {
+    navigation.reset()
+  })
+}
+
+// Keep the highlight valid as filtering shows/hides options.
+watch(
+  () => inputValue.value,
+  () => {
+    if (isOpen.value) nextTick(() => navigation.reset())
+  },
+)
+watch(
+  () => isOpen.value,
+  (open) => {
+    if (open) resetHighlightWhenOpen()
+    else navigation.clear()
+  },
+)
+
+const commitActive = () => {
+  const key = navigation.activeKey.value
+  if (key != null && !disabledKeySet.value.has(key)) selectKey(key as ComboBoxKey)
+}
+
+const onInputKeydown = (event: KeyboardEvent) => {
+  switch (event.key) {
+    case 'ArrowDown':
+    case 'ArrowUp':
+    case 'Home':
+    case 'End':
+    case 'PageDown':
+    case 'PageUp':
+      if (!isOpen.value) {
+        setOpen(true)
+        nextTick(() => navigation.reset())
+      } else {
+        navigation.onKeydown(event)
+      }
+      break
+    case 'Enter':
+      if (isOpen.value) {
+        event.preventDefault()
+        commitActive()
+      }
+      break
+    case 'Escape':
+      if (isOpen.value) setOpen(false)
+      break
+    case 'Tab':
+      if (isOpen.value) commitActive()
+      break
+    default:
+  }
+}
+
 provide(COMBO_BOX_CONTEXT_KEY, {
+  activeDescendantId,
   inputValue,
   isDisabled: computed(() => props.isDisabled),
   isInvalid: computed(() => props.isInvalid),
   isOpen,
   isRequired: computed(() => props.isRequired),
+  listboxId,
+  onInputKeydown,
   placeholder: computed(() => props.placeholder),
   setInputValue,
   setOpen,
   slots,
 })
 
-const triggerElement = ref<HTMLElement | null>(null)
-
 // Reuse the Select contract so ListBox items register and select as-is.
 provide(SELECT_CONTEXT_KEY, {
   close: () => setOpen(false),
-  disabledKeySet: computed(() => new Set(props.disabledKeys)),
+  collectionNavigation: navigation,
+  disabledKeySet,
   hasSelection: computed(() => selectedKey.value !== null),
   isDisabled: computed(() => props.isDisabled),
   isInvalid: computed(() => props.isInvalid),
   isOpen,
   isRequired: computed(() => props.isRequired),
+  listboxId,
   matchesFilter: (textValue: string) => matches(textValue),
   placeholder: computed(() => props.placeholder ?? ''),
   registerItem: (item: SelectItemRecord) => {

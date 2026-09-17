@@ -29,6 +29,15 @@ export interface UseCollectionNavigationOptions {
   loop?: MaybeRefOrGetter<boolean>
   /** The key to place the roving spotlight on when reset() is called. */
   defaultActiveKey?: () => CollectionKey | undefined
+  /**
+   * Combobox/activedescendant mode: movement updates the spotlight but never
+   * moves DOM focus — focus stays on the owning input and it points at the
+   * active option via aria-activedescendant. Type-ahead is also off there,
+   * because typing filters the list rather than jumping.
+   */
+  activedescendant?: boolean
+  /** When false (combobox) printable characters do not run type-ahead. */
+  enableTypeahead?: boolean
 }
 
 export interface UseCollectionNavigationReturn {
@@ -38,6 +47,8 @@ export interface UseCollectionNavigationReturn {
   unregister: (key: CollectionKey) => void
   /** Roving tabindex predicate: only the active item is in the tab order. */
   isActive: (key: CollectionKey) => boolean
+  /** The active option's registered element (for aria-activedescendant). */
+  activeElement: () => HTMLElement | null
   /** Move the spotlight to a key (skips disabled), focusing its element. */
   setActive: (key: CollectionKey | undefined) => void
   /**
@@ -49,6 +60,8 @@ export interface UseCollectionNavigationReturn {
   reset: () => void
   /** Move DOM focus onto whichever item currently holds the spotlight. */
   focusActive: () => void
+  /** Clear the spotlight (e.g. when the popup closes). */
+  clear: () => void
 }
 
 const TYPEAHEAD_TIMEOUT = 500
@@ -83,7 +96,8 @@ export function useCollectionNavigation(
     const item = items.value.get(key)
     if (item && !item.isDisabled()) {
       activeKey.value = key
-      item.el.focus()
+      // In activedescendant mode DOM focus must stay on the owning input.
+      if (!options.activedescendant) item.el.focus()
     }
   }
 
@@ -175,7 +189,14 @@ export function useCollectionNavigation(
         page(PAGE_STEP)
         break
       default:
-        if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        // Type-ahead is off in a combobox, where typing filters the list.
+        if (
+          options.enableTypeahead !== false &&
+          event.key.length === 1 &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey
+        ) {
           event.preventDefault()
           runTypeahead(event.key)
         }
@@ -196,6 +217,15 @@ export function useCollectionNavigation(
 
   const focusActive = () => focusKey(activeKey.value)
 
+  const activeElement = () => {
+    const key = activeKey.value
+    return key == null ? null : (items.value.get(key)?.el ?? null)
+  }
+
+  const clear = () => {
+    activeKey.value = undefined
+  }
+
   const register = (key: CollectionKey, item: RegisteredItem) => {
     const next = new Map(items.value)
     next.set(key, item)
@@ -215,7 +245,9 @@ export function useCollectionNavigation(
   if (getCurrentInstance()) onBeforeUnmount(() => clearTimeout(typeaheadTimer))
 
   return {
+    activeElement,
     activeKey,
+    clear,
     focusActive,
     isActive: (key) => activeKey.value === key,
     onKeydown,

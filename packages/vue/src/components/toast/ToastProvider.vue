@@ -103,10 +103,12 @@ const handlePointerLeave = () => queue.value.resumeAll()
 <template>
   <div
     ref="regionRef"
+    aria-label="Notifications"
+    aria-live="polite"
+    aria-relevant="additions"
     :class="regionClass"
     :data-placement="props.placement"
     :style="regionStyle"
-    aria-label="Notifications"
     data-slot="toast-region"
     role="region"
     tabindex="-1"
@@ -119,6 +121,7 @@ const handlePointerLeave = () => queue.value.resumeAll()
       :data-frontmost="dataAttr(index === 0)"
       :data-hidden="dataAttr(index >= props.maxVisibleToasts)"
       :data-index="index"
+      :hidden="index >= props.maxVisibleToasts"
       :style="toastStyle(index)"
       :toast="item as QueuedToast"
     >

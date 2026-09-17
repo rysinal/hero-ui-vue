@@ -35,7 +35,7 @@ const handleClick = () => {
     :data-disabled="dataAttr(finalIsDisabled)"
     data-slot="alert-dialog-trigger"
     role="button"
-    tabindex="0"
+    :tabindex="finalIsDisabled ? -1 : 0"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"
     @click="handleClick"

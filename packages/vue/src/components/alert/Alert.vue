@@ -6,6 +6,13 @@ import { ALERT_CONTEXT_KEY, type AlertStatus } from './context'
 
 interface AlertProps {
   class?: string
+  /**
+   * ARIA role. A persistent alert rendered on load must not assertively
+   * interrupt, so no role is applied by default (matching HeroUI React).
+   * Pass `role="alert"` only for alerts injected after load that should
+   * interrupt the user.
+   */
+  role?: 'alert' | 'status'
   status?: AlertStatus
 }
 
@@ -21,7 +28,7 @@ const alertClass = computed(() => composeTwClasses(props.class, slots.value.base
 </script>
 
 <template>
-  <div :class="alertClass" data-slot="alert-root" role="alert">
+  <div :class="alertClass" :role="props.role ?? undefined" data-slot="alert-root">
     <slot />
   </div>
 </template>

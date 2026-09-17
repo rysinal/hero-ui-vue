@@ -1,5 +1,6 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { selectVariants } from '@rysinal/heroui-vue-styles'
+import type { UseCollectionNavigationReturn } from '../../composables/useCollectionNavigation'
 
 export type SelectKey = string | number
 export type SelectSelectionMode = 'single' | 'multiple'
@@ -34,6 +35,17 @@ export interface SelectContext {
    * whether they still match; Select leaves it undefined and shows everything.
    */
   matchesFilter?: (textValue: string) => boolean
+  /**
+   * ComboBox owns keyboard navigation (focus stays on its input and moves an
+   * aria-activedescendant). When present, the inner ListBox defers to this
+   * instead of its own roving model.
+   */
+  collectionNavigation?: UseCollectionNavigationReturn
+  /**
+   * The listbox element's id, shared so a combobox input can point
+   * aria-controls at it. Set by the root; the ListBox part renders it.
+   */
+  listboxId?: string
 }
 
 export const SELECT_CONTEXT_KEY: InjectionKey<SelectContext> = Symbol('SelectContext')

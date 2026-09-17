@@ -84,7 +84,11 @@ describe('Popover', () => {
     expect(content).not.toBeNull()
     expect(content?.getAttribute('data-placement')).toBe('top')
     expect(content?.getAttribute('data-entering')).toBe('true')
-    expect(dialog?.getAttribute('role')).toBe('dialog')
+    // radix PopoverContent carries the single dialog role; the inner dialog
+    // wrapper is a role-less structural container (no nested dialogs).
+    expect(content?.getAttribute('role')).toBe('dialog')
+    expect(dialog?.getAttribute('role')).toBeNull()
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
     expect(document.querySelector('[data-slot="popover-overlay-arrow"]')).not.toBeNull()
     expect(document.querySelector('[data-test="heading"]')?.tagName).toBe('H3')
   })
@@ -217,11 +221,15 @@ describe('Popover accessibility', () => {
     await nextTick()
     await new Promise((resolve) => setTimeout(resolve, 50))
 
+    const content = document.querySelector('[data-slot="popover-content"]')
     const dialog = document.querySelector('[data-slot="popover-dialog"]')
     const heading = document.querySelector('[data-slot="popover-heading"]')
 
     expect(heading?.id).toBeTruthy()
-    expect(dialog?.getAttribute('aria-labelledby')).toBe(heading?.id)
+    // The labelled-by association lives on the radix dialog layer, not the
+    // role-less inner wrapper.
+    expect(content?.getAttribute('aria-labelledby')).toBe(heading?.id)
+    expect(dialog?.getAttribute('aria-labelledby')).toBeNull()
     wrapper.unmount()
   })
 })

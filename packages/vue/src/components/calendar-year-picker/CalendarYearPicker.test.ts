@@ -63,6 +63,25 @@ describe('Calendar year picker', () => {
     expect(grid().attributes('data-open')).toBeUndefined()
   })
 
+  it('removes the closed year grid from the a11y tree and tab order', async () => {
+    const wrapper = mount(YearPickerCalendar, { attachTo: document.body })
+    await nextTick()
+
+    const grid = () => wrapper.get('[data-slot="calendar-year-picker-grid"]')
+
+    // The grid stays mounted for the crossfade, but when closed its ~200 year
+    // buttons must not be reachable by the screen-reader virtual cursor.
+    expect(grid().attributes('inert')).toBeDefined()
+    expect(grid().attributes('aria-hidden')).toBe('true')
+
+    await wrapper.get('[data-slot="calendar-year-picker-trigger"]').trigger('click')
+    await nextTick()
+
+    // Opening restores keyboard navigation: inert/aria-hidden must be gone.
+    expect(grid().attributes('inert')).toBeUndefined()
+    expect(grid().attributes('aria-hidden')).toBeUndefined()
+  })
+
   it('jumps the calendar to the chosen year and closes', async () => {
     const wrapper = mount(YearPickerCalendar, { attachTo: document.body })
     await nextTick()

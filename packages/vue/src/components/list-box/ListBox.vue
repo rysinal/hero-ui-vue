@@ -116,46 +116,56 @@ watch(
 )
 
 /**
- * One tab stop for the whole listbox, with arrow/Home/End/type-ahead moving a
- * roving spotlight that skips disabled options. Initial spotlight prefers the
- * current selection, otherwise the first enabled item (APG listbox).
+ * A standalone/Select listbox owns a roving model. Inside a ComboBox the root
+ * owns navigation instead (focus stays on its input and moves an
+ * aria-activedescendant), so the listbox defers to the injected instance.
  */
-const navigation = useCollectionNavigation({
+const ownNavigation = useCollectionNavigation({
   loop: true,
   defaultActiveKey: () => {
     const selected = selectedKeySet.value
     return [...selected][0]
   },
 })
+const isActivedescendant = Boolean(selectContext?.collectionNavigation)
+const navigation = selectContext?.collectionNavigation ?? ownNavigation
 
-// Inside a Select the listbox only mounts when the popover opens, so place the
-// spotlight after items register; a standalone listbox does the same on mount.
+// Spotlight placement runs in both modes. Only DOM focus differs: a combobox
+// keeps focus on its input, so there the highlight is set without focusing.
 onMounted(() => {
-  nextTick(() => navigation.reset())
+  nextTick(() => {
+    navigation.reset()
+    if (!isActivedescendant) navigation.focusActive()
+  })
 })
 
 if (selectContext) {
   watch(
     () => selectContext.isOpen.value,
     (open) => {
-      if (!open) return
-      // Items mount with the popover; wait a tick for registration, then
-      // spotlight the selected option (or the first enabled) and focus it.
+      if (!open) {
+        if (isActivedescendant) navigation.clear()
+        return
+      }
       nextTick(() => {
         navigation.reset()
-        navigation.focusActive()
+        if (!isActivedescendant) navigation.focusActive()
       })
     },
   )
 }
 
 const handleContainerKeydown = (event: KeyboardEvent) => {
+  // In combobox mode the owning input handles keys, so the listbox ignores them
+  // to avoid double-handling when an option's keydown bubbles through here.
+  if (isActivedescendant) return
   // The collection model owns navigation keys; Enter/Space stay on the option.
   navigation.onKeydown(event)
 }
 
 provide(LIST_BOX_CONTEXT_KEY, {
   actionKey,
+  activedescendant: isActivedescendant,
   disabledKeySet,
   isDisabled: finalIsDisabled,
   navigation,
@@ -168,6 +178,7 @@ provide(LIST_BOX_CONTEXT_KEY, {
 
 <template>
   <div
+    :id="selectContext?.listboxId"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-label="props.ariaLabel"
     :aria-multiselectable="selectionMode === 'multiple' ? 'true' : undefined"

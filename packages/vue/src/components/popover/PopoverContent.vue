@@ -56,6 +56,11 @@ const arrowMainAxisSize = computed(() =>
 )
 const finalSideOffset = computed(() => requestedSideOffset.value - arrowMainAxisSize.value)
 const finalAvoidCollisions = computed(() => props.avoidCollisions ?? props.shouldFlip)
+// radix PopoverContent already renders role="dialog"; label that single dialog
+// layer with the heading id, but defer to an explicit consumer attribute.
+const ariaLabelledBy = computed(
+  () => context?.headingId.value ?? (attrs['aria-labelledby'] as string | undefined),
+)
 
 provide(POPOVER_CONTENT_CONTEXT_KEY, {
   arrowHeight,
@@ -73,6 +78,7 @@ provide(POPOVER_CONTENT_CONTEXT_KEY, {
       v-bind="attrs"
       :align="align"
       :align-offset="alignOffset"
+      :aria-labelledby="ariaLabelledBy"
       :arrow-padding="arrowPadding"
       :avoid-collisions="finalAvoidCollisions"
       :class="contentClass"

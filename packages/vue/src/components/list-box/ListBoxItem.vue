@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue'
 import { listboxItemVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { SELECT_CONTEXT_KEY } from '../select/context'
@@ -93,11 +93,19 @@ provide(LIST_BOX_ITEM_CONTEXT_KEY, {
 // Register for roving keyboard navigation while the option is rendered (it is
 // v-if'd out by filtering, so unmount naturally drops it from the order).
 const itemRef = ref<HTMLElement | null>(null)
+const optionId = `heroui-listbox-option-${useId()}`
 const textKey = computed(() => props.textValue ?? (itemKey.value != null ? String(itemKey.value) : ''))
 const navigationKey = computed(() => itemKey.value ?? textKey.value)
 const isActive = computed(
   () => navigationKey.value != null && listBoxContext?.navigation.isActive(navigationKey.value) === true,
 )
+// In combobox mode focus stays on the input; the option is reached only via
+// aria-activedescendant, so no option is itself a tab stop.
+const rovingTabindex = computed(() => {
+  if (finalIsDisabled.value) return -1
+  if (listBoxContext?.activedescendant) return -1
+  return isActive.value ? 0 : -1
+})
 
 onMounted(() => {
   const key = navigationKey.value
@@ -129,6 +137,7 @@ const matchesFilter = computed(() => {
 <template>
   <div
     v-if="matchesFilter"
+    :id="listBoxContext?.activedescendant ? optionId : undefined"
     ref="itemRef"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-label="props.textValue"
@@ -139,7 +148,7 @@ const matchesFilter = computed(() => {
     :data-selected="dataAttr(finalIsSelected)"
     data-slot="list-box-item"
     role="option"
-    :tabindex="finalIsDisabled || !isActive ? -1 : 0"
+    :tabindex="rovingTabindex"
     v-bind="interactionAttrs"
     @click="handleAction"
     @keydown="handleKeydown"

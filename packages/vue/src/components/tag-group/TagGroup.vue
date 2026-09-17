@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, provide, ref, useSlots, watch } from 'vue'
+import {
+  computed,
+  getCurrentInstance,
+  nextTick,
+  provide,
+  ref,
+  useId,
+  useSlots,
+  watch,
+} from 'vue'
 import { tagGroupVariants } from '@rysinal/heroui-vue-styles'
+import { useCollectionNavigation } from '../../composables'
+import type { CollectionKey } from '../../composables/useCollectionNavigation'
 import { composeTwClasses } from '../../utils'
 import TagGroupList from './TagGroupList.vue'
 import { TAG_GROUP_CONTEXT_KEY } from './context'
@@ -67,6 +78,91 @@ const size = computed(() => props.size)
 const variant = computed(() => props.variant)
 const slotContent = useSlots()
 
+const rawLabelId = useId()
+const hasLabel = computed(() => Boolean(props.label) || Boolean(slotContent.label))
+const labelId = computed(() => (hasLabel.value ? rawLabelId : undefined))
+
+/**
+ * One tab stop for the whole selectable/removable tag list: arrow/Home/End and
+ * type-ahead move a roving spotlight that skips disabled tags (APG listbox).
+ * The initial spotlight prefers the current selection, then the first tag.
+ */
+const navigation = useCollectionNavigation({
+  loop: true,
+  defaultActiveKey: () => [...selectedKeySet.value][0],
+})
+
+/** Navigation keys of the tags that currently render a remove button. */
+const removableKeys = ref(new Set<string>())
+const hasRemovable = computed(() => removableKeys.value.size > 0)
+/** A tag list participates in listbox navigation when selectable or removable. */
+const isNavigable = computed(() => selectionMode.value !== 'none' || hasRemovable.value)
+
+const addRemovable = (navigationKey: string) => {
+  if (removableKeys.value.has(navigationKey)) return
+  removableKeys.value = new Set(removableKeys.value).add(navigationKey)
+}
+
+const removeRemovable = (navigationKey: string) => {
+  if (!removableKeys.value.has(navigationKey)) return
+  const next = new Set(removableKeys.value)
+  next.delete(navigationKey)
+  removableKeys.value = next
+}
+
+const isRemovable = (navigationKey: string) => removableKeys.value.has(navigationKey)
+
+/** Mount order of every tracked tag, mirroring the navigation registry. */
+const orderedNavigationKeys = ref<CollectionKey[]>([])
+const trackNavigationKey = (key: CollectionKey) => {
+  if (orderedNavigationKeys.value.includes(key)) return
+  orderedNavigationKeys.value = [...orderedNavigationKeys.value, key]
+}
+const untrackNavigationKey = (key: CollectionKey) => {
+  if (!orderedNavigationKeys.value.includes(key)) return
+  orderedNavigationKeys.value = orderedNavigationKeys.value.filter((entry) => entry !== key)
+}
+
+const isKeyEnabled = (key: CollectionKey) =>
+  !finalIsDisabled.value && !disabledKeySet.value.has(key)
+
+/**
+ * Remove a tag and move the roving spotlight to a neighbour before it unmounts
+ * (next sibling preferred, previous otherwise), matching react-aria's Tag.
+ * Snapshotting the order up front is what makes focus land correctly once the
+ * removed tag has unregistered itself.
+ */
+const removeAndRefocus = (navigationKey: CollectionKey, key: TagGroupKey) => {
+  const order = orderedNavigationKeys.value
+  const index = order.indexOf(navigationKey)
+  let neighbor: CollectionKey | undefined
+  for (let next = index + 1; next < order.length; next += 1) {
+    const candidate = order[next]
+    if (candidate != null && isKeyEnabled(candidate)) {
+      neighbor = candidate
+      break
+    }
+  }
+  if (neighbor == null) {
+    for (let prev = index - 1; prev >= 0; prev -= 1) {
+      const candidate = order[prev]
+      if (candidate != null && isKeyEnabled(candidate)) {
+        neighbor = candidate
+        break
+      }
+    }
+  }
+
+  removeKey(key)
+
+  if (neighbor != null) {
+    void nextTick(() => {
+      navigation.setActive(neighbor)
+      navigation.focusActive()
+    })
+  }
+}
+
 /** True when the caller composed <TagGroup.List> themselves. */
 const hasComposedList = computed(() => {
   const containsList = (list: unknown): boolean => {
@@ -127,14 +223,24 @@ watch(
 
 provide(TAG_GROUP_CONTEXT_KEY, {
   slots,
+  addRemovable,
   disabledKeySet,
+  hasRemovable,
   isDisabled: finalIsDisabled,
   isInvalid: finalIsInvalid,
+  isNavigable,
+  isRemovable,
+  labelId,
+  navigation,
+  removeAndRefocus,
   removeKey,
+  removeRemovable,
   selectedKeySet,
   selectionMode,
   size,
   toggleKey,
+  trackNavigationKey,
+  untrackNavigationKey,
   variant,
 })
 </script>
@@ -149,7 +255,7 @@ provide(TAG_GROUP_CONTEXT_KEY, {
     data-slot="tag-group"
     role="group"
   >
-    <span v-if="props.label || $slots.label" data-slot="label">
+    <span v-if="hasLabel" :id="labelId" data-slot="label">
       <slot name="label">{{ props.label }}</slot>
     </span>
     <!-- Composed: the caller supplies TagGroup.List. Otherwise wrap the slot

@@ -47,6 +47,17 @@ provide(DROPDOWN_ITEM_CONTEXT_KEY, {
 
 const itemClass = computed(() => composeTwClasses(props.class, slots.value.item()))
 const selectionMode = computed(() => dropdown?.selectionMode.value ?? 'none')
+// radix renders every item as menuitem; in a selection menu it must expose the
+// checkable menu roles (React Aria derives the role from the menu's mode).
+// Only include the keys when applicable, since an explicit undefined role would
+// wipe radix's default menuitem during its internal attrs spread.
+const selectionAttrs = computed(() => {
+  if (hasSubmenu || selectionMode.value === 'none') return {}
+  return {
+    'aria-checked': isSelected.value,
+    role: selectionMode.value === 'single' ? 'menuitemradio' : 'menuitemcheckbox',
+  }
+})
 
 // radix writes data-disabled="" onto its own root, but menu-item.css matches
 // [data-disabled="true"]. Overwrite the value once the element exists.
@@ -79,6 +90,7 @@ const handleSelect = (event: Event) => {
   <component
     :is="hasSubmenu ? DropdownMenuSubTrigger : DropdownMenuItem"
     ref="itemRef"
+    v-bind="selectionAttrs"
     :class="itemClass"
     :data-has-submenu="dataAttr(hasSubmenu)"
     :data-selected="dataAttr(isSelected)"

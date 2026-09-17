@@ -355,6 +355,14 @@ describe('Drawer', () => {
 })
 
 describe('Drawer accessibility', () => {
+  it('removes a disabled trigger from the tab sequence', () => {
+    const disabled = mount(DrawerTrigger, { props: { isDisabled: true }, slots: { default: 'open' } })
+    const enabled = mount(DrawerTrigger, { slots: { default: 'open' } })
+
+    expect(disabled.get('[data-slot="drawer-trigger"]').attributes('tabindex')).toBe('-1')
+    expect(enabled.get('[data-slot="drawer-trigger"]').attributes('tabindex')).toBe('0')
+  })
+
   it('labels the dialog with its heading', async () => {
     const wrapper = createDrawer()
 

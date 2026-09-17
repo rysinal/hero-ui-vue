@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import BasicDropdown from './__fixtures__/BasicDropdown.vue'
+import MultipleSelectableDropdown from './__fixtures__/MultipleSelectableDropdown.vue'
 import SelectableDropdown from './__fixtures__/SelectableDropdown.vue'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 120))
@@ -50,5 +51,43 @@ describe('Dropdown', () => {
     expect(
       document.querySelector('[data-slot="dropdown-menu"]')?.getAttribute('data-selection-mode'),
     ).toBe('single')
+  })
+
+  it('exposes single-select items as menuitemradio with aria-checked', async () => {
+    mount(SelectableDropdown, { attachTo: document.body })
+    await flush()
+
+    const items = [...document.querySelectorAll('[data-slot="menu-item"]')]
+    const listItem = items.find((item) => item.textContent?.includes('List'))
+    const gridItem = items.find((item) => item.textContent?.includes('Grid'))
+
+    expect(listItem?.getAttribute('role')).toBe('menuitemradio')
+    expect(gridItem?.getAttribute('role')).toBe('menuitemradio')
+    expect(listItem?.getAttribute('aria-checked')).toBe('true')
+    expect(gridItem?.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('exposes multiple-select items as menuitemcheckbox', async () => {
+    mount(MultipleSelectableDropdown, { attachTo: document.body })
+    await flush()
+
+    const items = [...document.querySelectorAll('[data-slot="menu-item"]')]
+    const listItem = items.find((item) => item.textContent?.includes('List'))
+    const gridItem = items.find((item) => item.textContent?.includes('Grid'))
+
+    expect(listItem?.getAttribute('role')).toBe('menuitemcheckbox')
+    expect(gridItem?.getAttribute('role')).toBe('menuitemcheckbox')
+    expect(listItem?.getAttribute('aria-checked')).toBe('true')
+    expect(gridItem?.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('keeps plain items as menuitem without aria-checked', async () => {
+    mount(BasicDropdown, { attachTo: document.body })
+    await flush()
+
+    for (const item of document.querySelectorAll('[data-slot="menu-item"]')) {
+      expect(item.getAttribute('role')).toBe('menuitem')
+      expect(item.getAttribute('aria-checked')).toBeNull()
+    }
   })
 })

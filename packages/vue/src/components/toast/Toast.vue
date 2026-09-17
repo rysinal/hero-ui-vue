@@ -7,6 +7,11 @@ import type { QueuedToast } from './queue'
 interface ToastProps {
   class?: string
   toast: QueuedToast
+  /**
+   * Toasts stacked past the provider's limit stay in the DOM for the exit
+   * transition. They are inert so they leave the tab order and the a11y tree.
+   */
+  hidden?: boolean
 }
 
 const props = defineProps<ToastProps>()
@@ -16,6 +21,11 @@ const slots = computed(
   () => provider?.slots.value ?? ({} as NonNullable<typeof provider>['slots']['value']),
 )
 const toastClass = computed(() => composeTwClasses(props.class, slots.value.toast?.()))
+
+// Regular notifications announce politely; a danger outcome is allowed to
+// interrupt the user. alertdialog (rather than alert) keeps the actionable
+// buttons inside it valid while still implying an assertive live region.
+const toastRole = computed(() => (props.toast.variant === 'danger' ? 'alertdialog' : 'status'))
 
 const close = () => provider?.queue.close(props.toast.key)
 
@@ -28,10 +38,12 @@ provide(TOAST_ITEM_KEY, {
 
 <template>
   <div
+    :aria-hidden="props.hidden ? 'true' : undefined"
     :class="toastClass"
     :data-variant="props.toast.variant"
+    :inert="props.hidden || undefined"
+    :role="toastRole"
     data-slot="toast"
-    role="alertdialog"
   >
     <slot :close="close" :toast="props.toast" />
   </div>

@@ -7,7 +7,7 @@ export type ListBoxSelectionMode = 'none' | 'single' | 'multiple'
 /** The navigation surface each option needs; subset of the composable return. */
 export type ListBoxNavigation = Pick<
   UseCollectionNavigationReturn,
-  'activeKey' | 'isActive' | 'onKeydown' | 'register' | 'unregister'
+  'activeElement' | 'activeKey' | 'clear' | 'isActive' | 'onKeydown' | 'register' | 'unregister'
 >
 
 export interface ListBoxContext {
@@ -20,6 +20,8 @@ export interface ListBoxContext {
   toggleKey: (key: ListBoxKey) => void
   /** Roving-tabindex model shared across all visible options. */
   navigation: ListBoxNavigation
+  /** Set in combobox mode: options are pointed at via aria-activedescendant. */
+  activedescendant?: boolean
 }
 
 export interface ListBoxItemContext {
