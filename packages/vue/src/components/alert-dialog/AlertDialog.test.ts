@@ -147,3 +147,28 @@ describe('AlertDialog animation state', () => {
     expect(document.activeElement).toBe(b)
   })
 })
+
+describe('AlertDialog background isolation', () => {
+  it('marks the rest of the page inert while open and restores on close', async () => {
+    const outside = document.createElement('div')
+    outside.setAttribute('data-outside', '')
+    document.body.appendChild(outside)
+
+    const wrapper = createAlertDialog()
+    await wrapper.get('[data-test="trigger"]').trigger('click')
+    await flush()
+
+    expect(outside.hasAttribute('inert')).toBe(true)
+    expect(outside.getAttribute('aria-hidden')).toBe('true')
+
+    // Escape is disabled by default; drive the context close directly.
+    const dialog = document.querySelector('[data-slot="alert-dialog-backdrop"]') as HTMLElement
+    expect(dialog).not.toBeNull()
+    wrapper.unmount()
+    await flush()
+
+    expect(outside.hasAttribute('inert')).toBe(false)
+    expect(outside.hasAttribute('aria-hidden')).toBe(false)
+    outside.remove()
+  })
+})

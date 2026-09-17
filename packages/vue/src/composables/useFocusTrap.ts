@@ -102,3 +102,64 @@ export function useFocusTrap({ container, lockScroll = true }: UseFocusTrapOptio
 
   return { activate, deactivate, onKeydown }
 }
+
+/** Remembers the inert/aria-hidden a node had, so it can be restored exactly. */
+const previousState = new WeakMap<
+  HTMLElement,
+  { inert: boolean; ariaHidden: string | null }
+>()
+
+/**
+ * Hide everything outside an overlay from assistive tech and the tab order.
+ *
+ * `aria-modal` alone does not remove the background from the accessibility tree
+ * in most screen-reader/browser combinations, so the virtual cursor can still
+ * wander behind a dialog. Walks up to the overlay's top-level ancestor under
+ * <body> and marks every sibling `inert` (+ `aria-hidden` for older AT), which
+ * also takes them out of the tab order.
+ *
+ * Call `setOutsideInert(container, false)` to restore. Restoration is exact:
+ * pre-existing inert/aria-hidden values are preserved.
+ */
+export function setOutsideInert(
+  container: HTMLElement | null | undefined,
+  enabled: boolean,
+): void {
+  if (typeof document === 'undefined' || !container || !container.isConnected) return
+  const { body } = document
+
+  // The overlay may be nested (portal wrapper); hide its top-level sibling set.
+  let branch: HTMLElement = container
+  while (branch.parentElement && branch.parentElement !== body) {
+    branch = branch.parentElement
+  }
+  if (branch.parentElement !== body) return
+
+  const siblings = [...body.children].filter(
+    (node): node is HTMLElement => node !== branch && node instanceof HTMLElement,
+  )
+
+  if (enabled) {
+    siblings.forEach((node) => {
+      if (!previousState.has(node)) {
+        previousState.set(node, {
+          ariaHidden: node.getAttribute('aria-hidden'),
+          inert: node.hasAttribute('inert'),
+        })
+      }
+      node.setAttribute('inert', '')
+      node.setAttribute('aria-hidden', 'true')
+    })
+    return
+  }
+
+  siblings.forEach((node) => {
+    const previous = previousState.get(node)
+    if (!previous) return
+    previousState.delete(node)
+
+    if (!previous.inert) node.removeAttribute('inert')
+    if (previous.ariaHidden === null) node.removeAttribute('aria-hidden')
+    else node.setAttribute('aria-hidden', previous.ariaHidden)
+  })
+}

@@ -1,7 +1,7 @@
 export { useCollectionNavigation } from './useCollectionNavigation'
 export { useCSSVariable, clearCSSVariableCache } from './useCSSVariable'
 export { useFilter } from './useFilter'
-export { useFocusTrap } from './useFocusTrap'
+export { useFocusTrap, setOutsideInert } from './useFocusTrap'
 export { useIsHydrated } from './useIsHydrated'
 export { useListData } from './useListData'
 export { useMeasuredHeight } from './useMeasuredHeight'

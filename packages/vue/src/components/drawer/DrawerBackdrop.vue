@@ -166,6 +166,7 @@ const canScrollWithinOverlay = (
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { drawerVariants } from '@rysinal/heroui-vue-styles'
+import { setOutsideInert } from '../../composables'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { DRAWER_CONTEXT_KEY, type DrawerBackdropVariant } from './context'
 
@@ -381,6 +382,8 @@ watch(
         isScrollLocked = true
       }
       void focusDialog()
+      // Hide the rest of the page from AT once the overlay is in the DOM.
+      void nextTick(() => setOutsideInert(overlayRef.value, true))
       void finishEnterAnimation(runId)
       return
     }
@@ -389,6 +392,7 @@ watch(
       isEntering.value = false
       isExiting.value = true
       void finishExitAnimation(runId)
+      setOutsideInert(overlayRef.value, false)
       restoreTriggerFocus()
     }
   },
@@ -397,6 +401,7 @@ watch(
 
 onBeforeUnmount(() => {
   if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
+  setOutsideInert(overlayRef.value, false)
   animationRunId += 1
   if (isScrollLocked) {
     unlockPageScroll()

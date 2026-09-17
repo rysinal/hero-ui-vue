@@ -384,9 +384,9 @@ Kbd(1→6) / Separator(1→7) / Link(1→7) / Toolbar(1→4) 等补齐 demo 与 
 - [ ] #13 Table 排序头内嵌 button + 可选行键盘途径（M，排序 S）
 - [ ] #14 TableColumnResizer 可聚焦 separator + aria-value* + 方向键调宽（M）
 - [x] #15 Toast region aria-live=polite/additions + 普通 toast 按变体角色
-- [ ] #16 三弹层打开时对外部节点 inert（依赖 B3，M）
+- [x] #16 三弹层打开时对外部节点 inert（setOutsideInert）
 - [ ] #17 表单 FieldError/Description 用 useId 接 aria-describedby（横切，依赖 B1，M）
-- [ ] #18 DatePicker/RangePicker 弹层初始焦点落选中日/今天（依赖 #3，S）
+- [x] #18 DatePicker/RangePicker 弹层初始焦点落选中日/今天
 
 **P2（12）**
 - [ ] #19 Toolbar/ToggleButtonGroup roving tabindex 托管（M）

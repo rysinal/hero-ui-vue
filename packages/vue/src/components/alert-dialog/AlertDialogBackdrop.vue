@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { alertDialogVariants } from '@rysinal/heroui-vue-styles'
-import { useFocusTrap } from '../../composables'
+import { setOutsideInert, useFocusTrap } from '../../composables'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { ALERT_DIALOG_CONTEXT_KEY, type AlertDialogBackdropVariant } from './context'
 
@@ -120,6 +120,8 @@ watch(
       void focusTrap.activate(
         overlayRef.value?.querySelector<HTMLElement>('[data-slot="alert-dialog-dialog"]'),
       )
+      // Hide the rest of the page from AT once the overlay is in the DOM.
+      void nextTick(() => setOutsideInert(overlayRef.value, true))
       void waitForActiveAnimations(runId).then((settled) => {
         if (settled) isEntering.value = false
       })
@@ -136,6 +138,7 @@ watch(
         isExiting.value = false
       })
       focusTrap.deactivate()
+      setOutsideInert(overlayRef.value, false)
       restoreTriggerFocus()
     }
   },
@@ -145,6 +148,7 @@ watch(
 onBeforeUnmount(() => {
   if (typeof document !== 'undefined') document.removeEventListener('keydown', onKeydown)
   focusTrap.deactivate()
+  setOutsideInert(overlayRef.value, false)
   animationRunId += 1
 })
 
