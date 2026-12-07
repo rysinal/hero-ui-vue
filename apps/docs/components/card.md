@@ -75,6 +75,14 @@ demo-preview=../demos/card-with-form.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/card-custom-styles.vue
+
+:::
+
 ## Accessibility
 
 Cards are non-interactive surfaces by default. Add semantic roles or use an anchor/button wrapper when the entire card is interactive.

@@ -144,6 +144,22 @@ demo-preview=../demos/autocomplete-controlled-open-state.vue
 
 :::
 
+## Controlled Multiple
+
+:::preview
+
+demo-preview=../demos/autocomplete-controlled-multiple.vue
+
+:::
+
+## Custom Value
+
+:::preview
+
+demo-preview=../demos/autocomplete-custom-value.vue
+
+:::
+
 ## Disabled
 
 :::preview
@@ -187,6 +203,24 @@ demo-preview=../demos/autocomplete-asynchronous-filtering.vue
 
 :::
 
+## In Surface
+
+:::preview
+
+demo-preview=../demos/autocomplete-on-surface.vue
+
+:::
+
+## Virtualization
+
+The search filters 1,000 users. `ListBox.VirtualRows` renders the rows around the visible scroll position and keeps keyboard navigation available across the complete result set.
+
+:::preview
+
+demo-preview=../demos/autocomplete-virtualization.vue
+
+:::
+
 ## Email Recipients
 
 :::preview
@@ -224,6 +258,14 @@ demo-preview=../demos/autocomplete-user-selection.vue
 :::preview
 
 demo-preview=../demos/autocomplete-user-selection-multiple.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/autocomplete-custom-styles.vue
 
 :::
 
@@ -292,6 +334,7 @@ The default slot exposes `{ defaultChildren, isPlaceholder, state }`, where
 | `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Side the popover opens on. |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | Alignment against the trigger. |
 | `offset` | `number` | `8` | Distance from the trigger. |
+| `collisionPadding` | `number` | `12` | Space to preserve around the viewport. |
 | `portalContainer` | `HTMLElement \| string \| null` | `null` | Where the popover is teleported. |
 
 The popover publishes the trigger's width as `--trigger-width`, so the styles can

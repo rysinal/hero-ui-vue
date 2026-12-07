@@ -115,6 +115,14 @@ demo-preview=../demos/tag-group-custom-render-function.vue
 
 `TagGroup` owns the label, list layout, selection state, disabled keys, and remove callbacks. Use component props for native tag behavior first. Demo-only layout styles should stay in each demo file and be shown in the source panel.
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/tag-group-custom-styles.vue
+
+:::
+
 ## API
 
 | Prop | Type | Default | Description |

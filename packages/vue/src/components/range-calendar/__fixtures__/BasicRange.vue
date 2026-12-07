@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { CalendarDate } from '@internationalized/date'
+import { CalendarDate, type DateValue } from '@internationalized/date'
 import { RangeCalendar } from '../index'
 
 // The 20th is booked, so a range may not span it unless allowed.
-const isDateUnavailable = (date: { day: number; month: number }) =>
-  date.month === 9 && date.day === 20
+const props = defineProps<{ restrictAnchor?: boolean }>()
+const isDateUnavailable = (date: DateValue, anchor: CalendarDate | null) =>
+  props.restrictAnchor ? anchor !== null && Math.abs(date.compare(anchor)) > 7 : date.month === 9 && date.day === 20
 </script>
 
 <template>

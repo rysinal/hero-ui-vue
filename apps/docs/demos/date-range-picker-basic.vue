@@ -1,5 +1,5 @@
 <template>
-  <DateRangePicker class="w-72" end-name="endDate" start-name="startDate">
+  <DateRangePicker v-bind="$attrs" class="w-80 max-w-full" end-name="endDate" start-name="startDate">
     <Label>Trip dates</Label>
     <DateField.Group full-width>
       <DateField.Input v-slot="{ segments }" slot="start">

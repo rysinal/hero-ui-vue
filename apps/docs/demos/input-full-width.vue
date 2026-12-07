@@ -1,5 +1,5 @@
 <template>
-  <div class="w-[400px] space-y-3">
+  <div class="w-[400px] max-w-full">
     <Input full-width placeholder="Full width input" />
   </div>
 </template>

@@ -2,6 +2,7 @@
 import { computed, getCurrentInstance, provide, ref, useId, watch } from 'vue'
 import { numberFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { provideFieldLabels } from '../select/useSelectFieldId'
 import { NUMBER_FIELD_CONTEXT_KEY } from './context'
 
 interface NumberFieldProps {
@@ -211,6 +212,7 @@ watch(
   },
 )
 
+provideFieldLabels(id)
 provide(NUMBER_FIELD_CONTEXT_KEY, {
   decrement,
   decrementToMin,

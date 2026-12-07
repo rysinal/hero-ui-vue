@@ -5,12 +5,14 @@ import ListBox from './ListBox.vue'
 import ListBoxItem from './ListBoxItem.vue'
 import ListBoxItemIndicator from './ListBoxItemIndicator.vue'
 import ListBoxSection from './ListBoxSection.vue'
+import ListBoxVirtualRows from './ListBoxVirtualRows.vue'
 
 type ListBoxCompound = typeof ListBox & {
   Item: typeof ListBoxItem
   ItemIndicator: typeof ListBoxItemIndicator
   Root: typeof ListBox
   Section: typeof ListBoxSection
+  VirtualRows: typeof ListBoxVirtualRows
 }
 
 export const ListBoxNamespace: ListBoxCompound = Object.assign(ListBox, {
@@ -18,4 +20,5 @@ export const ListBoxNamespace: ListBoxCompound = Object.assign(ListBox, {
   ItemIndicator: ListBoxItemIndicator,
   Root: ListBox,
   Section: ListBoxSection,
+  VirtualRows: ListBoxVirtualRows,
 })

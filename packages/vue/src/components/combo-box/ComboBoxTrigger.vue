@@ -12,22 +12,28 @@ const context = inject(COMBO_BOX_CONTEXT_KEY, null)
 
 const triggerClass = computed(() => composeTwClasses(props.class, context?.slots.value.trigger()))
 const isOpen = computed(() => context?.isOpen.value ?? false)
+const isDisabled = computed(() => Boolean(context?.isDisabled.value || context?.isReadOnly.value))
 
-const toggle = () => context?.setOpen(!isOpen.value)
+function toggle() {
+  const open = !isOpen.value
+  context?.inputElement.value?.focus({ preventScroll: true })
+  context?.setOpen(open)
+}
 </script>
 
 <template>
   <button
     :aria-expanded="isOpen"
     :class="triggerClass"
-    :data-disabled="dataAttr(context?.isDisabled.value)"
+    :data-disabled="dataAttr(isDisabled)"
     :data-open="dataAttr(isOpen)"
-    :disabled="context?.isDisabled.value"
+    :disabled="isDisabled"
     aria-label="Show suggestions"
     data-slot="combo-box-trigger"
     tabindex="-1"
     type="button"
     @click="toggle"
+    @mousedown.prevent
   >
     <slot>
       <!--

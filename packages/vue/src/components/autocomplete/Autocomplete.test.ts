@@ -20,11 +20,6 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="autocomplete-portal"></div>'
 })
 
-afterEach(async () => {
-  await nextTick()
-  document.body.innerHTML = ''
-})
-
 afterAll(() => {
   globalThis.ResizeObserver = originalResizeObserver
 })
@@ -82,6 +77,43 @@ describe('useFilter', () => {
 })
 
 describe('Autocomplete', () => {
+  it('resolves labels from a scoped filter slot before opening', () => {
+    const wrapper = mount(FilterableAutocomplete, {
+      props: { modelValue: ['california', 'florida'], selectionMode: 'multiple' },
+    })
+
+    expect(wrapper.get('[data-test="labels"]').text()).toBe('California|Florida')
+  })
+
+  it('keeps the search text and filter when reopened', async () => {
+    const wrapper = mount(FilterableAutocomplete, { attachTo: document.body })
+    const trigger = wrapper.get('[data-test="trigger"]').element as HTMLElement
+    await openPopover(trigger)
+    await typeInSearch('dela')
+    await openPopover(trigger)
+    await openPopover(trigger)
+
+    expect(document.querySelector<HTMLInputElement>('[data-slot="search-field-input"]')?.value).toBe('dela')
+    expect(countItems()).toBe(1)
+  })
+
+  it('navigates filtered suggestions without taking focus from the search field', async () => {
+    const wrapper = mount(FilterableAutocomplete, { attachTo: document.body })
+    const trigger = wrapper.get('[data-test="trigger"]').element as HTMLElement
+    await openPopover(trigger)
+    await typeInSearch('dela')
+    const search = document.querySelector<HTMLInputElement>('[data-slot="search-field-input"]')!
+    search.focus()
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    await flush()
+    expect(document.activeElement).toBe(search)
+    expect(document.getElementById(search.getAttribute('aria-activedescendant')!)?.textContent?.trim()).toBe('Delaware')
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    await flush()
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['delaware'])
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('resolves the dot-notation API without leaking unresolved tags', () => {
     const wrapper = mount(DotNotationAutocomplete, { attachTo: document.body })
     const html = wrapper.html()
@@ -195,6 +227,7 @@ describe('Autocomplete', () => {
     })
 
     await openPopover(wrapper.get('[data-test="trigger"]').element as HTMLElement)
+    expect(wrapper.get('[data-test="trigger"]').attributes('aria-expanded')).toBe('true')
 
     const slots = [
       'autocomplete',

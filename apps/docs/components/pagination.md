@@ -111,6 +111,14 @@ demo-preview=../demos/pagination-disabled.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/pagination-custom-styles.vue
+
+:::
+
 ## Related Components
 
 - [Button](/components/button)

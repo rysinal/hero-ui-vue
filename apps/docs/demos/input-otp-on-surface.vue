@@ -1,10 +1,10 @@
 <template>
   <Surface class="demo-input-otp-surface">
     <div class="demo-input-otp-heading">
-      <Label>Verify account</Label>
+      <Label for="surface-otp">Verify account</Label>
       <p>We've sent a code to a****@gmail.com</p>
     </div>
-    <InputOTP v-model="value" :max-length="6" variant="secondary">
+    <InputOTP id="surface-otp" v-model="value" :max-length="6" variant="secondary">
       <InputOTPGroup>
         <InputOTPSlot :index="0" />
         <InputOTPSlot :index="1" />
@@ -47,6 +47,10 @@ const value = ref('')
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+}
+
+.demo-input-otp-surface :is(.input-otp__group, .input-otp__slot) {
+  min-width: 0;
 }
 
 .demo-input-otp-heading p,

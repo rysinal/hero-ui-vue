@@ -116,6 +116,30 @@ demo-preview=../demos/switch-group-horizontal.vue
 
 :::
 
+### Form Integration
+
+:::preview
+
+demo-preview=../demos/switch-form.vue
+
+:::
+
+### Render Props
+
+:::preview
+
+demo-preview=../demos/switch-render-props.vue
+
+:::
+
+### Render Function
+
+:::preview
+
+demo-preview=../demos/switch-render-function.vue
+
+:::
+
 ### Custom Styles
 
 :::preview
@@ -134,7 +158,7 @@ demo-preview=../demos/switch-custom-styles.vue
 | `.switch__control` | Track element |
 | `.switch__thumb` | Thumb element |
 | `.switch__icon` | Optional thumb icon |
-| `.switch__content` | Label/description wrapper |
+| `.switch__content` | Clickable label and control |
 | `.switch--sm` | Small size |
 | `.switch--md` | Medium size |
 | `.switch--lg` | Large size |
@@ -162,6 +186,7 @@ demo-preview=../demos/switch-custom-styles.vue
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `v-model` | `boolean` | `undefined` | Controlled selected state |
+| `as` | `string` | `'div'` | Element rendered for the switch wrapper |
 | `checked` | `boolean` | `undefined` | Controlled selected state alias |
 | `isSelected` | `boolean` | `undefined` | React-style controlled selected alias |
 | `defaultChecked` | `boolean` | `false` | Initial selected state |
@@ -170,6 +195,7 @@ demo-preview=../demos/switch-custom-styles.vue
 | `disabled` | `boolean` | `undefined` | Disable the switch |
 | `isDisabled` | `boolean` | `undefined` | React-style disabled alias |
 | `isInvalid` | `boolean` | `undefined` | Invalid state |
+| `isReadOnly` | `boolean` | `undefined` | Prevent changes without disabling focus or submission |
 | `required` | `boolean` | `undefined` | Native required state |
 | `isRequired` | `boolean` | `undefined` | React-style required alias |
 | `name` | `string` | `undefined` | Form name |

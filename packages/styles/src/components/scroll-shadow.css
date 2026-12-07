@@ -1,7 +1,31 @@
 /* Base scroll-shadow component */
 .scroll-shadow {
-  @apply relative;
+  @apply relative scrollbar;
   --scroll-shadow-size: 40px;
+  --scroll-shadow-offset: 0px;
+  --scroll-shadow-scrollbar-size: 10px;
+}
+
+@property --scroll-shadow-start-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-shadow-end-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-shadow-start-fade {
+  from { --scroll-shadow-start-fade: 0px; }
+  to { --scroll-shadow-start-fade: var(--scroll-shadow-size); }
+}
+
+@keyframes scroll-shadow-end-fade {
+  from { --scroll-shadow-end-fade: var(--scroll-shadow-size); }
+  to { --scroll-shadow-end-fade: 0px; }
 }
 
 /* Orientation: Vertical */
@@ -16,18 +40,24 @@
 
 /* Variant: Fade - Vertical */
 .scroll-shadow--fade.scroll-shadow--vertical {
+  /* The opaque layer leaves the native scrollbar outside the fade. */
+  &:where([data-top-scroll="true"], [data-bottom-scroll="true"], [data-top-bottom-scroll="true"], [data-scroll-shadow-mode="auto"]) {
+    mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
+    mask-position: left top, right top;
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%, var(--scroll-shadow-scrollbar-size) 100%;
+
+    &:dir(rtl) {
+      mask-position: right top, left top;
+    }
+  }
+
   &[data-top-scroll="true"] {
     --scroll-linear-gradient: 0deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
-
-    mask-image: linear-gradient(var(--scroll-linear-gradient));
-    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient));
   }
 
   &[data-bottom-scroll="true"] {
     --scroll-linear-gradient: 180deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
-
-    mask-image: linear-gradient(var(--scroll-linear-gradient));
-    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient));
   }
 
   &[data-top-bottom-scroll="true"] {
@@ -35,25 +65,32 @@
       #000, #000, transparent 0, #000 var(--scroll-shadow-size),
       #000 calc(100% - var(--scroll-shadow-size)), transparent;
 
-    mask-image: linear-gradient(var(--scroll-linear-gradient));
-    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient));
   }
 }
 
 /* Variant: Fade - Horizontal */
 .scroll-shadow--fade.scroll-shadow--horizontal {
+  &:where([data-left-scroll="true"], [data-right-scroll="true"], [data-left-right-scroll="true"], [data-scroll-shadow-mode="auto"]) {
+    mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
+    mask-position: left top, left bottom;
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%, 100% var(--scroll-shadow-scrollbar-size);
+  }
+
   &[data-left-scroll="true"] {
     --scroll-linear-gradient: 270deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
-
-    mask-image: linear-gradient(var(--scroll-linear-gradient));
-    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient));
   }
 
   &[data-right-scroll="true"] {
     --scroll-linear-gradient: 90deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
 
-    mask-image: linear-gradient(var(--scroll-linear-gradient));
-    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient));
+  &[data-left-scroll="true"]:dir(rtl) {
+    --scroll-linear-gradient: 90deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
+
+  &[data-right-scroll="true"]:dir(rtl) {
+    --scroll-linear-gradient: 270deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
   }
 
   &[data-left-right-scroll="true"] {
@@ -61,17 +98,46 @@
       to right, #000, #000, transparent 0, #000 var(--scroll-shadow-size),
       #000 calc(100% - var(--scroll-shadow-size)), transparent;
 
-    mask-image: linear-gradient(var(--scroll-linear-gradient));
-    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient));
   }
 }
 
 /* Hide scrollbar modifier */
 .scroll-shadow--hide-scrollbar {
+  --scroll-shadow-scrollbar-size: 0px;
   scrollbar-width: none;
   -ms-overflow-style: none;
 
   &::-webkit-scrollbar {
     @apply hidden;
+  }
+}
+
+/* 支持原生滚动时间线时，首帧和滚动中的渐隐都不需要等待 JS。 */
+@supports (animation-timeline: scroll(self)) {
+  .scroll-shadow.scroll-shadow--fade[data-scroll-shadow-mode="auto"] {
+    animation: scroll-shadow-start-fade linear both, scroll-shadow-end-fade linear both;
+    animation-range:
+      var(--scroll-shadow-offset) calc(var(--scroll-shadow-offset) + var(--scroll-shadow-size)),
+      calc(100% - var(--scroll-shadow-size) - var(--scroll-shadow-offset)) calc(100% - var(--scroll-shadow-offset));
+    --scroll-shadow-angle: 180deg;
+    --scroll-linear-gradient:
+      var(--scroll-shadow-angle), transparent 0, #000 var(--scroll-shadow-start-fade),
+      #000 calc(100% - var(--scroll-shadow-end-fade)), transparent 100%;
+    animation-timeline: scroll(self block), scroll(self block);
+  }
+
+  .scroll-shadow.scroll-shadow--fade.scroll-shadow--horizontal[data-scroll-shadow-mode="auto"] {
+    --scroll-shadow-angle: 90deg;
+    animation-timeline: scroll(self inline), scroll(self inline);
+
+    &:dir(rtl) {
+      --scroll-shadow-angle: 270deg;
+    }
+  }
+
+  /* 内容缩短后，部分浏览器会保留时间线失效前的渐隐值。 */
+  .scroll-shadow.scroll-shadow--fade[data-scroll-shadow-mode="auto"][data-top-scroll="false"][data-bottom-scroll="false"],
+  .scroll-shadow.scroll-shadow--fade[data-scroll-shadow-mode="auto"][data-left-scroll="false"][data-right-scroll="false"] {
+    animation: none;
   }
 }

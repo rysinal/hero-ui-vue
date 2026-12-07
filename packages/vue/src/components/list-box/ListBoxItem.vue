@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref, useId, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, provide, ref, useId, watch } from 'vue'
 import { listboxItemVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { SELECT_CONTEXT_KEY } from '../select/context'
@@ -58,6 +58,10 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 }
 
+function preserveInputFocus(event: MouseEvent) {
+  if (listBoxContext?.activedescendant) event.preventDefault()
+}
+
 let registeredSelectKey: ListBoxKey | null = null
 
 watch(
@@ -107,21 +111,15 @@ const rovingTabindex = computed(() => {
   return isActive.value ? 0 : -1
 })
 
-onMounted(() => {
-  const key = navigationKey.value
-  const el = itemRef.value
+watch([itemRef, navigationKey], ([el, key], _, cleanup) => {
   if (key == null || !el || !listBoxContext) return
   listBoxContext.navigation.register(key, {
     el,
     isDisabled: () => finalIsDisabled.value === true,
     textValue: () => props.textValue ?? String(key),
   })
-})
-
-onBeforeUnmount(() => {
-  const key = navigationKey.value
-  if (key != null) listBoxContext?.navigation.unregister(key)
-})
+  cleanup(() => listBoxContext.navigation.unregister(key))
+}, { flush: 'post' })
 
 /**
  * A ComboBox filters the list as the user types; Select does not set a filter,
@@ -141,7 +139,7 @@ const matchesFilter = computed(() => {
     ref="itemRef"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-label="props.textValue"
-    :aria-selected="finalIsSelected == null ? undefined : dataAttr(finalIsSelected)"
+    :aria-selected="finalIsSelected"
     :class="itemClass"
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-focus="dataAttr(isActive)"
@@ -151,7 +149,9 @@ const matchesFilter = computed(() => {
     :tabindex="rovingTabindex"
     v-bind="interactionAttrs"
     @click="handleAction"
+    @focus="listBoxContext?.navigation.setActive(navigationKey)"
     @keydown="handleKeydown"
+    @mousedown="preserveInputFocus"
     v-on="interactionHandlers"
   >
     <slot :is-disabled="finalIsDisabled" :is-selected="finalIsSelected" />

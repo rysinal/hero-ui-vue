@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, watchEffect } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { SELECT_CONTEXT_KEY } from './context'
+import { SELECT_CONTEXT_KEY, SELECT_FIELD_CONTEXT_KEY } from './context'
 
 interface SelectValueProps {
   class?: string
+  id?: string
   placeholder?: string
 }
 
 const props = defineProps<SelectValueProps>()
 const context = inject(SELECT_CONTEXT_KEY, null)
+const field = inject(SELECT_FIELD_CONTEXT_KEY, null)
+const valueId = field?.valueId.value
+watchEffect(() => {
+  if (field && valueId) field.valueId.value = props.id ?? valueId
+})
 const isPlaceholder = computed(() => !context?.hasSelection.value)
 const defaultChildren = computed(() => {
   if (!context?.hasSelection.value) return props.placeholder ?? context?.placeholder.value
@@ -26,6 +32,7 @@ const state = computed(() => ({
 
 <template>
   <span
+    :id="field?.valueId.value ?? props.id"
     :class="valueClass"
     :data-placeholder="dataAttr(isPlaceholder)"
     data-slot="select-value"

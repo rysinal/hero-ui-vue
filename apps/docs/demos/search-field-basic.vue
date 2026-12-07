@@ -1,5 +1,5 @@
 <template>
-  <SearchField name="search">
+  <SearchField v-bind="$attrs" name="search">
     <Label>Search</Label>
     <SearchFieldGroup>
       <SearchFieldSearchIcon />

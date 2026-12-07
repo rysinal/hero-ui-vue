@@ -75,6 +75,14 @@ const errors = ref([
 </template>
 ```
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/field-error-custom-styles.vue
+
+:::
+
 ## API
 
 ### FieldError Props

@@ -54,6 +54,27 @@ describe('useCollectionNavigation', () => {
     cleanup()
   })
 
+  it('navigates to a virtual option before its element is mounted', () => {
+    const nav = useCollectionNavigation({ activedescendant: true })
+    const reveal = vi.fn()
+    const items = new Map([1, 2, 3].map((key) => [key, {
+      isDisabled: () => key === 2,
+      textValue: () => String(key),
+    }] as const))
+    nav.setVirtualCollection({ items: () => items, reveal })
+    nav.onKeydown(makeKeydown('ArrowDown'))
+    nav.onKeydown(makeKeydown('ArrowDown'))
+    expect(nav.activeKey.value).toBe(3)
+    expect(nav.activeElement()).toBeNull()
+    expect(reveal.mock.calls).toEqual([[1], [3]])
+
+    const el = document.createElement('div')
+    el.focus = vi.fn()
+    nav.register(3, { el, ...items.get(3)! })
+    expect(nav.activeElement()).toBe(el)
+    expect(el.focus).not.toHaveBeenCalled()
+  })
+
   it('moves by a row in grid mode', () => {
     const nav = useCollectionNavigation({ columnCount: 3, loop: true })
     const els = [...'abcdefg'].map((k) => {

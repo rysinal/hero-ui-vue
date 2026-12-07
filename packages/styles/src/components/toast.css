@@ -2,10 +2,11 @@
 
 /* Toast Region - Container for all toasts */
 .toast-region {
-  @apply pointer-events-none fixed z-50 outline-none;
+  @apply pointer-events-none fixed outline-none;
   @apply w-[calc(100vw-2rem)] sm:w-auto sm:min-w-(--toast-width);
 
   display: block;
+  z-index: var(--z-index-toast, calc(var(--z-index-overlay, 100000) + 1));
 }
 
 /* Placement variants - Bottom */
@@ -14,11 +15,11 @@
 }
 
 .toast-region--bottom-start {
-  @apply bottom-4 left-4;
+  @apply bottom-4 start-4;
 }
 
 .toast-region--bottom-end {
-  @apply right-4 bottom-4;
+  @apply end-4 bottom-4;
 }
 
 /* Placement variants - Top */
@@ -27,11 +28,11 @@
 }
 
 .toast-region--top-start {
-  @apply top-4 left-4;
+  @apply top-4 start-4;
 }
 
 .toast-region--top-end {
-  @apply top-4 right-4;
+  @apply top-4 end-4;
 }
 
 .toast-region:focus-visible {
@@ -41,29 +42,59 @@
 /* Base toast styles */
 .toast {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
+  border-radius: min(32px, var(--radius-3xl));
+  height: var(--toast-height, auto);
+  --toast-y: var(--offset-collapsed, 0px);
+  --toast-slide: 0%;
+  --toast-scale: var(--scale-collapsed, 1);
+  transform: translateY(calc(var(--toast-direction, 1) * (var(--toast-y) + var(--toast-slide)))) scale(var(--toast-scale));
 
-  @apply pointer-events-auto flex flex-row items-start justify-start gap-1.5 rounded-3xl bg-surface px-4 py-3 shadow-overlay;
+  @apply pointer-events-auto grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5 gap-y-2 bg-surface px-4 py-3 shadow-overlay;
+  @apply sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-y-0;
+  transition: transform 350ms var(--ease-out-fluid), height 350ms var(--ease-out-fluid), opacity 150ms var(--ease-out-fluid);
+  @apply motion-reduce:transition-none;
 }
 
 .toast--bottom,
 .toast--bottom-start,
 .toast--bottom-end {
+  --toast-direction: -1;
   bottom: 0;
+  transform-origin: bottom center;
+
+  &[data-expanded="true"]::after {
+    top: calc(-1 * var(--gap, 12px) - 1px);
+    bottom: 0;
+  }
 }
 
 .toast--top,
 .toast--top-start,
 .toast--top-end {
   top: 0;
+  transform-origin: top center;
+
+  &[data-expanded="true"]::after {
+    top: 0;
+    bottom: calc(-1 * var(--gap, 12px) - 1px);
+  }
 }
 
-.toast:not([data-frontmost="true"]) {
+.toast > :not([data-slot="toast-close"]) {
+  transition: opacity 200ms var(--ease-out-fluid);
+  @apply motion-reduce:transition-none;
+}
+
+.toast:not([data-frontmost="true"]):not([data-expanded="true"]) {
   @apply pointer-events-none;
 
-  height: var(--front-height);
+  height: var(--front-height, auto);
   overflow: hidden;
+
+  > :not([data-slot="toast-close"]) {
+    opacity: 0;
+  }
 
   .toast__close-button {
     @apply pointer-events-none opacity-0;
@@ -71,8 +102,31 @@
   }
 }
 
+.toast[data-expanded="true"] {
+  --toast-y: var(--offset-expanded, 0px);
+  --toast-scale: 1;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    z-index: -1;
+  }
+}
+
+.toast-stack-enter-from,
+.toast-stack-leave-to {
+  opacity: 0;
+  --toast-slide: -100%;
+}
+
+.toast[data-exiting="true"] {
+  pointer-events: none;
+  z-index: 0 !important;
+}
+
 .toast[data-hidden="true"] {
-  @apply pointer-events-none flex opacity-0;
+  @apply pointer-events-none opacity-0;
 }
 
 .toast:focus-visible {
@@ -94,12 +148,12 @@
 
 /* Toast content */
 .toast__content {
-  @apply flex h-full grow flex-col items-start self-center;
+  @apply col-start-2 row-start-1 flex min-w-0 flex-col items-start self-center;
 }
 
 /* Toast indicator */
 .toast__indicator {
-  @apply flex shrink-0 items-center justify-center p-1 text-overlay-foreground select-none;
+  @apply col-start-1 row-start-1 flex shrink-0 items-center justify-center p-1 text-overlay-foreground select-none;
 
   [data-slot="toast-default-icon"] {
     @apply box-content size-4;
@@ -127,7 +181,7 @@
 
 /* Toast close button */
 .toast__close-button {
-  @apply absolute top-2.5 right-2.5 size-5 border-border bg-default opacity-100 sm:pointer-events-none sm:-top-1 sm:-right-1 sm:border sm:bg-overlay sm:opacity-0;
+  @apply pointer-events-none absolute -end-1 -top-1 size-5 border-border bg-default opacity-0 sm:border sm:bg-overlay;
 
   transition: opacity 150ms var(--ease-smooth);
   @apply motion-reduce:transition-none;
@@ -145,43 +199,56 @@
   }
 }
 
-/* Only show close button on hover for frontmost toast */
-.toast[data-frontmost="true"]:hover .toast__close-button {
+.toast[data-frontmost="true"]:hover .toast__close-button,
+.toast[data-expanded="true"]:hover .toast__close-button,
+.toast:focus-within .toast__close-button {
   @apply pointer-events-auto opacity-100;
 }
 
 /* Toast action button */
 .toast__action {
-  @apply mt-2 sm:mt-0;
+  @apply col-start-2 row-start-2 justify-self-start sm:col-start-3 sm:row-start-1;
+}
+
+.toast:not(:has(.toast__indicator)) {
+  @apply grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto];
+
+  .toast__content {
+    @apply col-start-1;
+  }
+
+  .toast__action {
+    @apply col-start-1 sm:col-start-2;
+  }
 }
 
 /* Variant modifiers */
 .toast--accent .toast__title {
-  @apply text-accent;
+  @apply text-accent-soft-foreground;
 }
 
 .toast--success .toast__title {
-  @apply text-success;
+  @apply text-success-soft-foreground;
 }
 
 .toast--success .toast__indicator {
-  @apply text-success;
+  @apply text-success-soft-foreground;
 }
 
 .toast--warning .toast__title {
-  @apply text-warning;
+  @apply text-warning-soft-foreground;
 }
 
 .toast--warning .toast__indicator {
-  @apply text-warning;
+  @apply text-warning-soft-foreground;
 }
 
 .toast--danger .toast__title {
-  @apply text-danger;
+  @apply text-danger-soft-foreground;
 }
 
 .toast--danger .toast__indicator {
-  @apply text-danger;
+  @apply text-danger-soft-foreground;
 }
 
 /* View transition animations */

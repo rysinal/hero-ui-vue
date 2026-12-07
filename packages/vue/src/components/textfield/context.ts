@@ -17,17 +17,21 @@ export type TextFieldInputType =
   | 'file'
 
 export interface TextFieldContextValue {
+  describedBy: ComputedRef<string | undefined>
   inputId: ComputedRef<string>
   isDisabled: ComputedRef<boolean | undefined>
   isInvalid: ComputedRef<boolean | undefined>
+  isReadOnly: ComputedRef<boolean | undefined>
   isRequired: ComputedRef<boolean | undefined>
   name: ComputedRef<string | undefined>
   type: ComputedRef<TextFieldInputType | undefined>
   value: ComputedRef<string | number | undefined>
   variant: ComputedRef<'primary' | 'secondary' | undefined>
+  customValidity: ComputedRef<string>
   /** Message from the validate prop, when the current value fails it. */
   validationMessage: ComputedRef<string | undefined>
   setValue: (value: string | number) => void
+  reportInvalid: (event: Event) => void
 }
 
 export const TEXT_FIELD_CONTEXT_KEY: InjectionKey<TextFieldContextValue> =

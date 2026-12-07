@@ -1,127 +1,172 @@
 <script setup lang="ts">
-import { computed, nextTick, provide, ref, useId, watch } from 'vue'
+import { computed, nextTick, provide, shallowRef, useId, watch } from 'vue'
 import { PopoverRoot } from 'radix-vue'
 import { comboBoxVariants } from '@rysinal/heroui-vue-styles'
 import { useCollectionNavigation } from '../../composables'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { SELECT_CONTEXT_KEY, type SelectItemRecord, type SelectKey } from '../select/context'
-import { COMBO_BOX_CONTEXT_KEY, type ComboBoxKey } from './context'
+import { SELECT_CONTEXT_KEY, SELECT_FIELD_CONTEXT_KEY } from '../select/context'
+import { useSelectState } from '../select/useSelectState'
+import { COMBO_BOX_CONTEXT_KEY, type ComboBoxKey, type ComboBoxSelection, type ComboBoxValidate } from './context'
+
+defineOptions({ inheritAttrs: false })
 
 interface ComboBoxProps {
+  as?: string
   class?: string
-  /** Selected key. Supports `v-model`. */
-  modelValue?: ComboBoxKey | null
-  defaultValue?: ComboBoxKey | null
-  /** Text in the input. Supports `v-model:input-value`. */
+  modelValue?: ComboBoxSelection
+  value?: ComboBoxSelection
+  defaultValue?: ComboBoxSelection
+  selectedKey?: ComboBoxKey | null
+  defaultSelectedKey?: ComboBoxKey | null
+  selectionMode?: 'single' | 'multiple'
   inputValue?: string
   defaultInputValue?: string
   isOpen?: boolean
   defaultOpen?: boolean
   placeholder?: string
   isDisabled?: boolean
+  isReadOnly?: boolean
   isRequired?: boolean
   isInvalid?: boolean
   fullWidth?: boolean
   disabledKeys?: ComboBoxKey[]
-  /** Lets the caller keep a value that matches no item. */
   allowsCustomValue?: boolean
-  /** Overrides the default case-insensitive "contains" filter. */
   filter?: (textValue: string, inputValue: string) => boolean
+  defaultFilter?: (textValue: string, inputValue: string) => boolean
+  menuTrigger?: 'focus' | 'input' | 'manual'
   name?: string
+  formValue?: 'key' | 'text'
+  validationBehavior?: 'native' | 'aria'
+  validate?: ComboBoxValidate
+  variant?: 'primary' | 'secondary'
 }
 
 const props = withDefaults(defineProps<ComboBoxProps>(), {
   allowsCustomValue: false,
+  as: 'div',
   defaultInputValue: '',
   defaultOpen: false,
-  defaultValue: null,
   disabledKeys: () => [],
-  filter: undefined,
+  formValue: 'key',
   fullWidth: false,
-  inputValue: undefined,
   isDisabled: undefined,
   isInvalid: undefined,
   isOpen: undefined,
+  isReadOnly: false,
   isRequired: undefined,
-  modelValue: undefined,
+  menuTrigger: 'focus',
+  selectionMode: 'single',
+  validationBehavior: 'native',
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: ComboBoxKey | null]
+  'update:modelValue': [value: ComboBoxSelection]
+  'update:value': [value: ComboBoxSelection]
+  'update:selectedKey': [value: ComboBoxKey | null]
   'update:inputValue': [value: string]
   'update:isOpen': [value: boolean]
   openChange: [value: boolean]
   selectionChange: [value: ComboBoxKey | null]
+  change: [value: ComboBoxSelection]
 }>()
 
-const itemMap = ref(new Map<SelectKey, SelectItemRecord>())
-
-const internalOpen = ref(props.defaultOpen)
-const internalValue = ref<ComboBoxKey | null>(props.defaultValue)
-const internalInput = ref(props.defaultInputValue)
-
-const isOpen = computed(() => props.isOpen ?? internalOpen.value)
-const selectedKey = computed(() => props.modelValue ?? internalValue.value)
+const internalInput = shallowRef(props.defaultInputValue)
+const editing = shallowRef(Boolean(props.inputValue ?? props.defaultInputValue))
+const committedText = shallowRef<string>()
+const inputElement = shallowRef<HTMLInputElement | null>(null)
+const validationAttempted = shallowRef(false)
+const nativeInputError = shallowRef('')
 const inputValue = computed(() => props.inputValue ?? internalInput.value)
-
 const slots = computed(() => comboBoxVariants({ fullWidth: props.fullWidth }))
 const comboBoxClass = computed(() => composeTwClasses(props.class, slots.value.base()))
+const isDisabled = computed(() => props.isDisabled)
+const isRequired = computed(() => props.isRequired)
+const isReadOnly = computed(() => props.isReadOnly)
+const isInvalid = computed(() => (props.isInvalid ?? false) || Boolean(displayedError.value))
+const placeholder = computed(() => props.placeholder ?? '')
 
-const setOpen = (open: boolean) => {
-  if (props.isDisabled) return
-  internalOpen.value = open
-  emit('update:isOpen', open)
-  emit('openChange', open)
-}
+const selection = useSelectState(props, {
+  isDisabled, isInvalid, isRequired, placeholder,
+  matchesFilter: (text) => !editing.value || !inputValue.value || (props.filter ?? props.defaultFilter ?? defaultFilter)(text, inputValue.value),
+  onOpenChange: (open) => {
+    emit('update:isOpen', open)
+    emit('openChange', open)
+  },
+  onSelectionChange,
+  slots: computed(() => slots.value as never),
+})
+const selectedKeys = selection.selectedKeys
+const selectedKey = computed(() => selectedKeys.value[0] ?? null)
+const selectedText = computed(() => selection.selectedItems.value[0]?.textValue ?? '')
+const isOpen = computed(() => !isReadOnly.value && !isDisabled.value && selection.isOpen.value)
+const nativeMode = computed(() => props.validationBehavior === 'native')
+const missingValue = computed(() => Boolean(isRequired.value && !isDisabled.value && !isReadOnly.value &&
+  !(props.allowsCustomValue ? inputValue.value.trim() : selectedKeys.value.length)))
+const nativeRequired = computed(() => nativeMode.value && Boolean(isRequired.value) &&
+  (props.selectionMode === 'single' || selectedKeys.value.length === 0))
+const customError = computed(getCustomError)
+const requiredError = computed(() => nativeMode.value && missingValue.value ? (nativeInputError.value || 'Please select an option.') : '')
+const displayedError = computed(() => !nativeMode.value || validationAttempted.value || props.isInvalid ? (customError.value || requiredError.value) : '')
+const nativeValidation = computed(() => nativeMode.value ? (customError.value || (inputValue.value ? requiredError.value : '')) : '')
+const formValues = computed(() => {
+  if (props.allowsCustomValue) return [inputValue.value]
+  const items = props.formValue === 'text' ? selection.selectedItems.value.map((item) => item.textValue) : selection.hiddenInputValues.value
+  return items.length || props.selectionMode === 'multiple' ? items : ['']
+})
 
-const setInputValue = (value: string) => {
+function writeInput(value: string) {
+  if (internalInput.value === value && inputValue.value === value) return
   internalInput.value = value
   emit('update:inputValue', value)
-  if (!isOpen.value) setOpen(true)
 }
 
-const selectKey = (key: ComboBoxKey | null) => {
-  internalValue.value = key
-  emit('update:modelValue', key)
-  emit('selectionChange', key)
-
-  // Show the chosen item's label in the input, the way React does.
-  const label = key === null ? '' : (itemMap.value.get(key)?.textValue ?? String(key))
-  internalInput.value = label
-  emit('update:inputValue', label)
-
-  setOpen(false)
+function setOpen(open: boolean) {
+  if (open === selection.isOpen.value || (open && (isReadOnly.value || isDisabled.value))) return
+  selection.setOpen(open)
 }
 
-// Keep the input in step when the selection is driven from outside.
-watch(
-  () => props.modelValue,
-  (key) => {
-    if (key === undefined || props.inputValue !== undefined) return
-    const label = key === null ? '' : (itemMap.value.get(key)?.textValue ?? String(key))
-    internalInput.value = label
-  },
-)
-
-const defaultFilter = (textValue: string, query: string) =>
-  textValue.toLowerCase().includes(query.toLowerCase())
-
-/** Items whose label matches the current query. */
-const matches = (textValue: string) => {
-  if (inputValue.value === '') return true
-  return (props.filter ?? defaultFilter)(textValue, inputValue.value)
+function setInputValue(value: string) {
+  if (isReadOnly.value || isDisabled.value) return
+  editing.value = true
+  writeInput(value)
+  if (props.menuTrigger !== 'manual') setOpen(true)
 }
 
-const triggerElement = ref<HTMLElement | null>(null)
+function onSelectionChange(keys: ComboBoxKey[], value: ComboBoxSelection) {
+  const key = keys[0] ?? null
+  emit('update:modelValue', value)
+  emit('update:value', value)
+  emit('change', value)
+  if (props.selectionMode === 'single') {
+    emit('update:selectedKey', key)
+    emit('selectionChange', key)
+  }
+  if (committedText.value !== undefined && !keys.length) return
+  committedText.value = undefined
+  editing.value = false
+  writeInput(props.selectionMode === 'multiple' ? '' : selectedText.value)
+}
 
-/**
- * APG combobox: focus stays on the input and a highlighted option is announced
- * through aria-activedescendant. The listbox registers its options into this
- * same model; typing filters, arrows move the highlight (no DOM focus moves),
- * Enter commits the highlighted option and Esc closes/clears.
- */
-const listboxId = `heroui-combobox-listbox-${useId()}`
-const disabledKeySet = computed(() => new Set(props.disabledKeys))
+function defaultFilter(text: string, query: string) {
+  return text.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+}
+
+function getCustomError() {
+  if (isDisabled.value || isReadOnly.value) return ''
+  const result = props.validate?.({ inputValue: inputValue.value, selectedKey: selectedKey.value, selectedKeys: selectedKeys.value })
+  if (typeof result === 'string') return result
+  if (Array.isArray(result)) return result.join(' ')
+  if (result === false) return 'Please select a valid option.'
+  return ''
+}
+
+const id = useId()
+const listboxId = `heroui-combobox-listbox-${id}`
+const labelId = shallowRef<string>()
+const inputId = shallowRef(`heroui-combobox-input-${id}`)
+const descriptionId = shallowRef<string>()
+const errorId = shallowRef<string>()
+const describedBy = computed(() => isInvalid.value ? errorId.value : descriptionId.value)
 const navigation = useCollectionNavigation({
   loop: true,
   activedescendant: true,
@@ -133,58 +178,82 @@ const activeDescendantId = computed(() => {
   return isOpen.value && el ? el.id : undefined
 })
 
-const resetHighlightWhenOpen = () => {
-  nextTick(() => {
-    navigation.reset()
-  })
-}
+watch(selectedText, (label) => {
+  if (props.selectionMode === 'single' && !editing.value) internalInput.value = label
+}, { immediate: true })
 
-// Keep the highlight valid as filtering shows/hides options.
-watch(
-  () => inputValue.value,
-  () => {
-    if (isOpen.value) nextTick(() => navigation.reset())
-  },
-)
-watch(
-  () => isOpen.value,
-  (open) => {
-    if (open) resetHighlightWhenOpen()
-    else navigation.clear()
-  },
-)
+watch(() => props.inputValue, (value) => {
+  if (value !== undefined) editing.value = Boolean(value && value !== selectedText.value)
+})
+watch(inputValue, () => { if (isOpen.value) void nextTick(() => navigation.reset()) })
+watch(isOpen, (open) => {
+  if (open) void nextTick(() => navigation.reset())
+  else navigation.clear()
+})
 
-const commitActive = () => {
+function commitActive() {
   const key = navigation.activeKey.value
-  if (key != null && !disabledKeySet.value.has(key)) selectKey(key as ComboBoxKey)
+  if (key == null || selection.context.disabledKeySet.value.has(key)) return false
+  const keys = props.selectionMode === 'single' ? [key] : [...selectedKeys.value]
+  if (props.selectionMode === 'multiple') {
+    const index = keys.indexOf(key)
+    if (index < 0) keys.push(key)
+    else keys.splice(index, 1)
+  }
+  selection.context.setSelectedKeys(keys)
+  return true
 }
 
-const onInputKeydown = (event: KeyboardEvent) => {
+function finishEditing(keepText: boolean) {
+  if (!editing.value) return
+  if (keepText && props.allowsCustomValue && props.selectionMode === 'single') {
+    committedText.value = inputValue.value
+    if (selectedKey.value !== null && inputValue.value !== selectedText.value) selection.clearSelection()
+  } else {
+    writeInput(props.selectionMode === 'single' ? (committedText.value ?? selectedText.value) : '')
+  }
+  editing.value = false
+}
+
+function onInputFocusChange(focused: boolean) {
+  if (focused) {
+    if (props.menuTrigger === 'focus') setOpen(true)
+  } else {
+    finishEditing(true)
+    setOpen(false)
+  }
+}
+
+function onInputKeydown(event: KeyboardEvent) {
+  if (isDisabled.value || isReadOnly.value || event.defaultPrevented || event.isComposing) return
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':
-    case 'Home':
-    case 'End':
-    case 'PageDown':
-    case 'PageUp':
       if (!isOpen.value) {
+        event.preventDefault()
         setOpen(true)
-        nextTick(() => navigation.reset())
-      } else {
-        navigation.onKeydown(event)
-      }
+        void nextTick(() => navigation.reset(event.key === 'ArrowUp' ? 'last' : 'first'))
+      } else navigation.onKeydown(event)
+      break
+    case 'PageUp':
+    case 'PageDown':
+      if (isOpen.value) navigation.onKeydown(event)
       break
     case 'Enter':
       if (isOpen.value) {
         event.preventDefault()
-        commitActive()
+        if (!commitActive()) {
+          finishEditing(true)
+          setOpen(false)
+        }
       }
       break
     case 'Escape':
-      if (isOpen.value) setOpen(false)
-      break
-    case 'Tab':
-      if (isOpen.value) commitActive()
+      if (isOpen.value || editing.value) {
+        event.preventDefault()
+        finishEditing(false)
+        setOpen(false)
+      }
       break
     default:
   }
@@ -192,75 +261,56 @@ const onInputKeydown = (event: KeyboardEvent) => {
 
 provide(COMBO_BOX_CONTEXT_KEY, {
   activeDescendantId,
+  describedBy,
+  inputElement,
   inputValue,
-  isDisabled: computed(() => props.isDisabled),
-  isInvalid: computed(() => props.isInvalid),
+  isDisabled,
+  isInvalid,
   isOpen,
-  isRequired: computed(() => props.isRequired),
+  isReadOnly,
+  isRequired,
   listboxId,
+  nativeInputError,
+  nativeMode,
+  nativeRequired,
+  nativeValidation,
+  onInputFocusChange,
   onInputKeydown,
   placeholder: computed(() => props.placeholder),
   setInputValue,
   setOpen,
   slots,
+  validationAttempted,
+  variant: computed(() => props.variant),
 })
 
-// Reuse the Select contract so ListBox items register and select as-is.
+provide(SELECT_FIELD_CONTEXT_KEY, { descriptionId, errorId, labelId, triggerId: inputId, valueId: shallowRef(''), validationMessage: displayedError })
 provide(SELECT_CONTEXT_KEY, {
-  close: () => setOpen(false),
+  ...selection.context,
   collectionNavigation: navigation,
-  disabledKeySet,
-  hasSelection: computed(() => selectedKey.value !== null),
-  isDisabled: computed(() => props.isDisabled),
-  isInvalid: computed(() => props.isInvalid),
   isOpen,
-  isRequired: computed(() => props.isRequired),
+  labelId,
   listboxId,
-  matchesFilter: (textValue: string) => matches(textValue),
-  placeholder: computed(() => props.placeholder ?? ''),
-  registerItem: (item: SelectItemRecord) => {
-    const next = new Map(itemMap.value)
-    next.set(item.key, item)
-    itemMap.value = next
-  },
-  selectedItems: computed(() =>
-    selectedKey.value === null
-      ? []
-      : [
-          itemMap.value.get(selectedKey.value) ?? {
-            key: selectedKey.value,
-            textValue: String(selectedKey.value),
-          },
-        ],
-  ),
-  selectedKeySet: computed(() => new Set(selectedKey.value === null ? [] : [selectedKey.value])),
-  selectedKeys: computed(() => (selectedKey.value === null ? [] : [selectedKey.value])),
-  selectionMode: computed(() => 'single' as const),
   setOpen,
-  setSelectedKeys: (keys: SelectKey[]) => selectKey(keys[0] ?? null),
-  setTriggerElement: (element: HTMLElement | null) => {
-    triggerElement.value = element
-  },
-  slots: computed(() => slots.value as never),
-  triggerElement,
-  unregisterItem: (key: SelectKey) => {
-    const next = new Map(itemMap.value)
-    next.delete(key)
-    itemMap.value = next
-  },
 })
 </script>
 
 <template>
   <PopoverRoot :open="isOpen" @update:open="setOpen">
-    <div
+    <component
+      :is="props.as"
+      v-bind="$attrs"
       :class="comboBoxClass"
       :data-disabled="dataAttr(props.isDisabled)"
-      :data-invalid="dataAttr(props.isInvalid)"
+      :data-invalid="dataAttr(isInvalid)"
       :data-open="dataAttr(isOpen)"
+      :data-required="dataAttr(isRequired)"
       data-slot="combo-box"
     >
-      <slot :input-value="inputValue" :is-open="isOpen" :selected-key="selectedKey" />
-    </div>
+      <slot :input-value="inputValue" :is-open="isOpen" :selected-key="selectedKey" :selected-keys="selectedKeys" />
+      <template v-if="props.name && !isDisabled">
+        <input v-for="(value, index) in formValues" :key="index" type="hidden" :name="props.name" :value="value" />
+      </template>
+    </component>
   </PopoverRoot>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, useTemplateRef, watchEffect } from 'vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
+import { TEXT_FIELD_CONTEXT_KEY } from '../textfield/context'
 import { INPUT_GROUP_CONTEXT_KEY } from './context'
 
 interface InputGroupInputProps {
@@ -20,7 +21,6 @@ const props = withDefaults(defineProps<InputGroupInputProps>(), {
   isDisabled: undefined,
   isInvalid: undefined,
   required: undefined,
-  type: 'text',
 })
 
 const emit = defineEmits<{
@@ -29,14 +29,21 @@ const emit = defineEmits<{
 }>()
 
 const context = inject(INPUT_GROUP_CONTEXT_KEY, null)
-const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
+const field = inject(TEXT_FIELD_CONTEXT_KEY, null)
+const input = useTemplateRef<HTMLInputElement>('input')
+if (field) watchEffect(() => input.value?.setCustomValidity(field.customValidity.value))
+const finalType = computed(() => props.type ?? field?.type.value ?? 'text')
+const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled ?? field?.isDisabled.value)
+const finalIsInvalid = computed(() => props.isInvalid ?? field?.isInvalid.value)
+const finalIsRequired = computed(() => props.required ?? field?.isRequired.value)
 const { interactionAttrs, interactionHandlers } = useInteractionStates(() => finalIsDisabled.value)
 
 const inputClass = computed(() => composeTwClasses(props.class, context?.slots.value.input()))
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
-  const value = props.type === 'number' ? Number(target.value) : target.value
+  const value = finalType.value === 'number' ? Number(target.value) : target.value
+  field?.setValue(value)
   emit('update:modelValue', value)
   emit('input', event)
 }
@@ -44,20 +51,25 @@ const handleInput = (event: Event) => {
 
 <template>
   <input
+    ref="input"
+    :id="field?.inputId.value"
     :aria-disabled="dataAttr(finalIsDisabled)"
-    :aria-invalid="dataAttr(props.isInvalid)"
+    :aria-describedby="field?.describedBy.value"
+    :aria-invalid="dataAttr(finalIsInvalid)"
     :class="inputClass"
     :data-disabled="dataAttr(finalIsDisabled)"
-    :data-invalid="dataAttr(props.isInvalid)"
+    :data-invalid="dataAttr(finalIsInvalid)"
     :disabled="finalIsDisabled"
-    :name="props.name"
+    :name="props.name ?? field?.name.value"
     :placeholder="props.placeholder"
-    :required="props.required"
-    :type="props.type"
-    :value="props.modelValue"
+    :readonly="field?.isReadOnly.value"
+    :required="finalIsRequired"
+    :type="finalType"
+    :value="finalType === 'file' ? undefined : props.modelValue ?? field?.value.value"
     data-slot="input-group-input"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"
     @input="handleInput"
+    @invalid="field?.reportInvalid($event)"
   />
 </template>

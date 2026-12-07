@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, shallowRef, watch } from 'vue'
+import { computed, provide, ref, shallowRef, useId, watch } from 'vue'
 import { colorFieldVariants } from '@rysinal/heroui-vue-styles'
 import {
   composeTwClasses,
@@ -9,6 +9,7 @@ import {
   type Color,
   type ColorChannel,
 } from '../../utils'
+import { provideFieldLabels } from '../select/useSelectFieldId'
 import { COLOR_FIELD_CONTEXT_KEY } from './context'
 
 interface ColorFieldProps {
@@ -108,6 +109,7 @@ const setText = (nextText: string) => {
   }
 }
 
+provideFieldLabels(ref(`heroui-color-field-${useId()}`))
 provide(COLOR_FIELD_CONTEXT_KEY, {
   channel: computed(() => props.channel),
   isDisabled: computed(() => props.isDisabled),
@@ -125,9 +127,10 @@ provide(COLOR_FIELD_CONTEXT_KEY, {
     :class="fieldClass"
     :data-disabled="dataAttr(props.isDisabled)"
     :data-invalid="dataAttr(props.isInvalid ?? hasParseError)"
+    :data-required="dataAttr(props.isRequired)"
     data-slot="color-field"
   >
     <slot :value="value" />
-    <input v-if="props.name" :name="props.name" :value="text" type="hidden" />
+    <input v-if="props.name" :disabled="props.isDisabled" :name="props.name" :value="text" type="hidden" />
   </div>
 </template>

@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<TabProps>(), {
   isDisabled: undefined,
 })
 const tabsContext = inject(TABS_CONTEXT_KEY, null)
-const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
+const finalIsDisabled = computed(() => tabsContext?.isDisabled.value || (props.disabled ?? props.isDisabled))
 const isSelected = computed(() => tabsContext?.selectedValue.value === props.value)
 const { interactionAttrs, interactionHandlers } = useInteractionStates(() => finalIsDisabled.value)
 provide(TAB_CONTEXT_KEY, {
@@ -33,6 +33,7 @@ const tabClass = computed(() => composeTwClasses(props.class, tabsContext?.slots
     :class="tabClass"
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-selected="dataAttr(isSelected)"
+    :data-value="props.value"
     :disabled="finalIsDisabled"
     :value="props.value"
     data-slot="tabs-tab"

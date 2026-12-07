@@ -1,5 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
+import { Input } from '../input'
+import { Label } from '../label'
+import { Textarea } from '../textarea'
+import TextField from './TextField.vue'
 import ComposedField from './__fixtures__/ComposedField.vue'
 import ContextField from './__fixtures__/ContextField.vue'
 import EditableField from './__fixtures__/EditableField.vue'
@@ -26,6 +31,31 @@ describe('TextField composition', () => {
 })
 
 describe('TextField context', () => {
+  it.each([Input, Textarea])('passes reactive read-only state to the native field', async (Control) => {
+    const wrapper = mount(TextField, {
+      props: { isReadOnly: true, modelValue: 'Read me' },
+      slots: { default: () => h(Control) },
+    })
+    const input = wrapper.get<HTMLInputElement | HTMLTextAreaElement>('[readonly]')
+    expect(input.element.value).toBe('Read me')
+    expect(input.element.readOnly).toBe(true)
+    await wrapper.setProps({ isReadOnly: false })
+    expect(input.element.readOnly).toBe(false)
+  })
+
+  it('labels a composed input without overriding an explicit target', () => {
+    const wrapper = mount(TextField, { slots: { default: () => [
+      h(Label, {}, () => 'Email'),
+      h(Input),
+      h(Label, { for: 'another-input' }, () => 'Other'),
+    ] } })
+
+    const labels = wrapper.findAll('label')
+    const id = wrapper.get('input').attributes('id')
+    expect(id).toBeTruthy()
+    expect(labels.map((label) => label.attributes('for'))).toEqual([id, 'another-input'])
+  })
+
   it('passes type, value and state down to a composed Input', async () => {
     const wrapper = mount(ContextField)
     const input = wrapper.get('input')

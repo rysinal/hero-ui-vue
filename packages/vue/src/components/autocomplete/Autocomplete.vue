@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, provide, ref, shallowRef, useAttrs } from 'vue'
+import { computed, provide, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 import { PopoverRoot } from 'radix-vue'
 import { autocompleteVariants } from '@rysinal/heroui-vue-styles'
+import { useCollectionNavigation } from '../../composables'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { SELECT_CONTEXT_KEY, type SelectKey, type SelectSelectionMode } from '../select/context'
+import { SELECT_CONTEXT_KEY, SELECT_FIELD_CONTEXT_KEY, type SelectKey, type SelectSelectionMode } from '../select/context'
 import { useSelectState, type SelectValue } from '../select/useSelectState'
 import { AUTOCOMPLETE_CONTEXT_KEY, type AutocompleteFilterFn } from './context'
 
@@ -91,9 +92,6 @@ const state = useSelectState(props, {
   isRequired,
   matchesFilter,
   onOpenChange: (nextOpen) => {
-    // A fresh query every time the popover opens, matching React's Autocomplete.
-    if (!nextOpen) filterQuery.value = ''
-
     emit('update:isOpen', nextOpen)
     emit('open-change', nextOpen)
   },
@@ -112,19 +110,58 @@ const state = useSelectState(props, {
 
 const { hiddenInputValues, isOpen, selectedItems, selectedKeys, setOpen } = state
 const autocompleteClass = computed(() => composeTwClasses(props.class, slots.value.base()))
+const id = useId()
+const labelId = shallowRef<string>()
+const listboxId = `heroui-autocomplete-listbox-${id}`
+const searchElement = shallowRef<HTMLInputElement | null>(null)
+const navigation = useCollectionNavigation({ activedescendant: true, enableTypeahead: false, loop: true })
+const activeDescendantId = computed(() => isOpen.value ? navigation.activeElement()?.id : undefined)
+
+watch(filterQuery, navigation.clear)
+watch(isOpen, (open) => { if (!open) navigation.clear() })
 
 const clear = () => {
-  state.context.setSelectedKeys([])
+  if (isDisabled.value || !state.context.hasSelection.value) return
+  state.clearSelection()
   emit('clear')
 }
 
-provide(SELECT_CONTEXT_KEY, state.context)
+function onNavigationKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || !isOpen.value || isDisabled.value) return
+  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(event.key)) {
+    navigation.onKeydown(event)
+  } else if (event.key === 'Enter' && navigation.activeKey.value != null) {
+    const key = navigation.activeKey.value
+    if (state.context.disabledKeySet.value.has(key)) return
+    event.preventDefault()
+    const keys = props.selectionMode === 'single' ? [key] : [...selectedKeys.value]
+    if (props.selectionMode === 'multiple') {
+      const index = keys.indexOf(key)
+      if (index === -1) keys.push(key)
+      else keys.splice(index, 1)
+    }
+    state.context.setSelectedKeys(keys)
+  }
+}
+
+provide(SELECT_CONTEXT_KEY, { ...state.context, collectionNavigation: navigation, initialHighlight: false, labelId, listboxId })
+provide(SELECT_FIELD_CONTEXT_KEY, {
+  descriptionId: shallowRef<string>(),
+  errorId: shallowRef<string>(),
+  labelId,
+  triggerId: shallowRef(`heroui-autocomplete-trigger-${id}`),
+  valueId: shallowRef(`heroui-autocomplete-value-${id}`),
+})
 provide(AUTOCOMPLETE_CONTEXT_KEY, {
+  activeDescendantId,
   clear,
   filterQuery,
+  listboxId,
+  onNavigationKeydown,
   registerFilter: (predicate) => {
     filterPredicate.value = predicate
   },
+  searchElement,
   setFilterQuery: (value: string) => {
     filterQuery.value = value
   },

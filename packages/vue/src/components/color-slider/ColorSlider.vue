@@ -76,8 +76,13 @@ const ariaName = computed(() => props.ariaLabel ?? CHANNEL_LABELS[props.channel]
 
 /** Samples the channel across its range so the track shows what it controls. */
 const trackBackground = computed(() => {
+  const direction = props.orientation === 'vertical' ? 'to top' : 'to right'
+  if (props.channel === 'hue') {
+    return `linear-gradient(${direction}, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)`
+  }
+
   const range = value.value.getChannelRange(props.channel)
-  const steps = props.channel === 'hue' ? 12 : 8
+  const steps = 8
   const stops: string[] = []
 
   for (let index = 0; index <= steps; index += 1) {
@@ -86,7 +91,6 @@ const trackBackground = computed(() => {
     stops.push(value.value.withChannelValue(props.channel, channelValue).toString('rgb'))
   }
 
-  const direction = props.orientation === 'vertical' ? 'to top' : 'to right'
   return `linear-gradient(${direction}, ${stops.join(', ')})`
 })
 
@@ -127,8 +131,10 @@ const registerTrack = (element: HTMLElement | null) => {
 }
 
 const handlePointerDown = (event: PointerEvent) => {
-  if (props.isDisabled) return
+  if (props.isDisabled || event.button > 0) return
   event.preventDefault()
+  teardown?.()
+  trackRef.value?.querySelector<HTMLElement>('[data-slot="color-slider-thumb"]')?.focus({ preventScroll: true })
   setFromPoint(event.clientX, event.clientY)
   isDragging.value = true
 
@@ -137,11 +143,13 @@ const handlePointerDown = (event: PointerEvent) => {
     isDragging.value = false
     document.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerup', onUp)
+    document.removeEventListener('pointercancel', onUp)
     teardown = undefined
   }
   teardown = onUp
   document.addEventListener('pointermove', onMove)
   document.addEventListener('pointerup', onUp)
+  document.addEventListener('pointercancel', onUp)
 }
 
 const handleKeydown = (event: KeyboardEvent) => {

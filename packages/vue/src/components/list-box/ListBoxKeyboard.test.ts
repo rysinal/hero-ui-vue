@@ -62,6 +62,20 @@ describe('ListBox keyboard navigation', () => {
     expect(options.find((el) => el.tabIndex === 0)).toBe(options[0])
   })
 
+  it('continues keyboard navigation from the option focused by the mouse', async () => {
+    const wrapper = mountList({ selectionMode: 'single' })
+    await flush()
+    const [apple, , cherry] = wrapper.findAll<HTMLElement>('[role="option"]')
+
+    cherry!.element.focus()
+    await cherry!.trigger('click')
+    cherry!.element.dispatchEvent(press('ArrowUp'))
+    await flush()
+
+    expect(document.activeElement).toBe(apple!.element)
+    expect(cherry!.attributes('aria-selected')).toBe('true')
+  })
+
   it('does type-ahead to an option by its text', async () => {
     const wrapper = mountList()
     await flush()

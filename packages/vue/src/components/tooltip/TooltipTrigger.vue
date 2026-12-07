@@ -21,7 +21,17 @@ const triggerClass = computed(() =>
 </script>
 
 <template>
-  <RadixTooltipTrigger :as-child="props.asChild" :class="triggerClass" data-slot="tooltip-trigger">
+  <RadixTooltipTrigger
+    :as-child="props.asChild"
+    :class="triggerClass"
+    data-slot="tooltip-trigger"
+    data-tooltip-trigger=""
+    @blur.capture="context?.dismissWithoutDelay()"
+    @focus.capture="context?.cancelClose()"
+    @pointerdown.capture="context?.dismissWithoutDelay()"
+    @pointerenter.capture="context?.beginHover($event)"
+    @pointerleave.capture="context?.leaveTrigger($event)"
+  >
     <slot />
   </RadixTooltipTrigger>
 </template>

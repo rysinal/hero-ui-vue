@@ -12,10 +12,10 @@ export interface CheckboxRenderState {
 export interface CheckboxContextValue {
   slots: ComputedRef<ReturnType<typeof checkboxVariants>>
   state: ComputedRef<CheckboxRenderState>
-  /** Set once a Control is composed explicitly, so the root skips its default. */
-  registerControl: () => void
-  hasComposedControl: ComputedRef<boolean>
+  inputId: ComputedRef<string>
+  labelRoot: ComputedRef<boolean>
 }
 
 export const CHECKBOX_CONTEXT_KEY: InjectionKey<CheckboxContextValue> =
   Symbol('HeroUICheckboxContext')
+export const CHECKBOX_CONTENT_KEY: InjectionKey<boolean> = Symbol('HeroUICheckboxContent')

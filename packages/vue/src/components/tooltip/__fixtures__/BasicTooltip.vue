@@ -8,7 +8,7 @@ import { Tooltip } from '../index'
     <Tooltip.Trigger>
       <Button variant="secondary">Hover me</Button>
     </Tooltip.Trigger>
-    <Tooltip.Content>
+    <Tooltip.Content show-arrow>
       Tooltip content
       <Tooltip.Arrow />
     </Tooltip.Content>

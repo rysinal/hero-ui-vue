@@ -56,8 +56,8 @@ const isSelectionControlled = computed(() => controlledKeys.value !== undefined)
 const selectedKeys = computed(() => controlledKeys.value ?? internalSelectedKeys.value)
 
 const internalSort = ref<TableSortDescriptor | undefined>(undefined)
-const isSortControlled = computed(() => props.sortDescriptor !== undefined)
-const sortDescriptor = computed(() => props.sortDescriptor ?? internalSort.value)
+const controlledSort = computed(() => props.sortDescriptor ?? contentSelection.value.sortDescriptor)
+const sortDescriptor = computed(() => controlledSort.value ?? internalSort.value)
 
 const toggleRow = (key: TableKey) => {
   if (effectiveSelectionMode.value === 'none') return
@@ -86,9 +86,10 @@ const sortByColumn = (column: TableKey) => {
       ? { column, direction: 'descending' }
       : { column, direction: 'ascending' }
 
-  if (!isSortControlled.value) internalSort.value = next
+  if (!controlledSort.value) internalSort.value = next
   emit('update:sortDescriptor', next)
   emit('sortChange', next)
+  contentSelection.value.onSortChange?.(next)
 }
 
 provide(TABLE_CONTEXT_KEY, {

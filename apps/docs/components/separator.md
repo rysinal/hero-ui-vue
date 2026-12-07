@@ -64,6 +64,14 @@ demo-preview=../demos/separator-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/separator-custom-styles.vue
+
+:::
+
 ## API
 
 | Prop | Type | Default | Description |

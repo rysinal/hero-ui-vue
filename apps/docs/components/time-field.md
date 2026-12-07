@@ -119,3 +119,11 @@ demo-preview=../demos/time-field-with-suffix-icon.vue
 demo-preview=../demos/time-field-with-validation.vue
 
 :::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/time-field-custom-styles.vue
+
+:::

@@ -20,13 +20,13 @@ demo-preview=../demos/checkbox-group-basic.vue
 
 :::
 
-### In Surface
+### On Surface
 
 When used inside a Surface component, use `variant="secondary"` on the checkbox group to apply the lower emphasis checkbox controls.
 
 :::preview
 
-demo-preview=../demos/checkbox-group-in-surface.vue
+demo-preview=../demos/checkbox-group-on-surface.vue
 
 :::
 
@@ -34,7 +34,7 @@ demo-preview=../demos/checkbox-group-in-surface.vue
 
 :::preview
 
-demo-preview=../demos/checkbox-group-custom-indicator.vue
+demo-preview=../demos/checkbox-group-with-custom-indicator.vue
 
 :::
 
@@ -86,6 +86,14 @@ demo-preview=../demos/checkbox-group-custom-render-function.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/checkbox-group-custom-styles.vue
+
+:::
+
 ## Anatomy
 
 ```vue
@@ -107,12 +115,14 @@ demo-preview=../demos/checkbox-group-custom-render-function.vue
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `modelValue` | `string[]` | `undefined` | Controlled selected values. |
+| `as` | `string` | `'div'` | Element rendered for the group wrapper. |
 | `value` | `string[]` | `undefined` | Alternative controlled selected values. |
 | `defaultValue` | `string[]` | `[]` | Initial uncontrolled selected values. |
 | `name` | `string` | `undefined` | Name passed to child checkboxes. |
 | `variant` | `'primary' \| 'secondary'` | `'primary'` | Variant inherited by child checkboxes. |
 | `isDisabled` | `boolean` | `false` | Disable all child checkboxes. |
 | `isInvalid` | `boolean` | `false` | Mark the group and child checkboxes invalid. |
+| `isReadOnly` | `boolean` | `false` | Keep current values without allowing changes. |
 | `isRequired` | `boolean` | `false` | Mark the group and child checkboxes required. |
 
 ### Events

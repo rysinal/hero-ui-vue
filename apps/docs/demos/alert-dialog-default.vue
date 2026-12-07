@@ -1,8 +1,6 @@
 <template>
   <AlertDialog>
-    <AlertDialogTrigger>
-      <Button variant="danger">Delete Project</Button>
-    </AlertDialogTrigger>
+    <Button variant="danger">Delete Project</Button>
 
     <AlertDialogBackdrop>
       <AlertDialogContainer>
@@ -13,12 +11,14 @@
             <AlertDialogHeading>Delete project permanently?</AlertDialogHeading>
           </AlertDialogHeader>
           <AlertDialogBody>
-            This action cannot be undone. This will permanently delete the project and remove all
-            associated data from our servers.
+            <p>
+              This will permanently delete <strong>My Awesome Project</strong> and all of its data.
+              This action cannot be undone.
+            </p>
           </AlertDialogBody>
           <AlertDialogFooter v-slot="{ close }">
-            <Button variant="secondary" @click="close">Cancel</Button>
-            <Button variant="danger" @click="close">Delete</Button>
+            <Button variant="tertiary" @click="close">Cancel</Button>
+            <Button variant="danger" @click="close">Delete Project</Button>
           </AlertDialogFooter>
         </AlertDialogDialog>
       </AlertDialogContainer>
@@ -38,7 +38,6 @@ import {
   AlertDialogHeader,
   AlertDialogHeading,
   AlertDialogIcon,
-  AlertDialogTrigger,
   Button,
 } from '@rysinal/heroui-vue'
 </script>

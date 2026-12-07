@@ -1,10 +1,11 @@
 <template>
-  <div class="grid w-full max-w-md gap-4">
-    <ProgressBar label="Component migration" :value="58" />
-    <ProgressBar label="Indeterminate task" color="warning" />
-  </div>
+  <ProgressBar v-bind="$attrs" aria-label="Loading" class="w-64 max-w-full">
+    <Label>Loading</Label>
+    <ProgressBar.Output />
+    <ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track>
+  </ProgressBar>
 </template>
 
 <script setup>
-import { ProgressBar } from '@rysinal/heroui-vue'
+import { Label, ProgressBar } from '@rysinal/heroui-vue'
 </script>

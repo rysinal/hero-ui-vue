@@ -79,6 +79,14 @@ demo-preview=../demos/popover-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/popover-custom-styles.vue
+
+:::
+
 ## Styling
 
 ### Passing Tailwind CSS classes

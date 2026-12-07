@@ -26,11 +26,51 @@ demo-preview=../demos/input-types.vue
 
 :::
 
+### Variants
+
+:::preview
+
+demo-preview=../demos/input-variants.vue
+
+:::
+
+### On Surface
+
+:::preview
+
+demo-preview=../demos/input-on-surface.vue
+
+:::
+
+### Full Width
+
+:::preview
+
+demo-preview=../demos/input-full-width.vue
+
+:::
+
+### Controlled
+
+:::preview
+
+demo-preview=../demos/input-controlled.vue
+
+:::
+
 ### Disabled & Full Width
 
 :::preview
 
 demo-preview=../demos/input-states.vue
+
+:::
+
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/input-custom-styles.vue
 
 :::
 
@@ -42,6 +82,8 @@ demo-preview=../demos/input-states.vue
 |------|------|---------|-------------|
 | `type` | `string` | `'text'` | HTML input type |
 | `placeholder` | `string` | `undefined` | Placeholder text |
+| `variant` | `'primary' \| 'secondary'` | `'primary'` | Field appearance |
+| `fullWidth` | `boolean` | `false` | Fill the parent width |
 | `disabled` | `boolean` | `false` | Whether the input is disabled |
 | `readonly` | `boolean` | `false` | Whether the input is read-only |
 | `required` | `boolean` | `false` | Whether the input is required |

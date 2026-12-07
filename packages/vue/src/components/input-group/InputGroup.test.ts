@@ -1,6 +1,11 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
+import { Description } from '../description'
+import { FieldError } from '../field-error'
+import { Label } from '../label'
+import { TextField } from '../textfield'
+import { InputGroup, InputGroupInput, InputGroupTextArea } from './index'
 import ComposedGroup from './__fixtures__/ComposedGroup.vue'
 
 enableAutoUnmount(afterEach)
@@ -37,4 +42,34 @@ describe('InputGroup interaction state', () => {
     expect(wrapper.find('[data-slot="input-group-suffix"]').text()).toBe('.com')
     expect(wrapper.find('input').exists()).toBe(true)
   })
+})
+
+it.each(['InputGroupInput', 'InputGroupTextArea'])('inherits TextField associations and validation in %s', async (part) => {
+  const wrapper = mount({
+    components: { Description, FieldError, InputGroup, InputGroupInput, InputGroupTextArea, Label, TextField },
+    setup: () => ({ validate: (value: string) => value.length < 3 ? 'Enter at least three characters.' : null }),
+    template: `
+      <form>
+        <TextField name="topic" :validate="validate" is-required>
+          <Label>Topic</Label>
+          <Description>Pick a topic.</Description>
+          <InputGroup><${part} data-test="input" /></InputGroup>
+          <FieldError />
+        </TextField>
+      </form>
+    `,
+  }, { attachTo: document.body })
+  const control = wrapper.get<HTMLInputElement | HTMLTextAreaElement>('[data-test="input"]')
+
+  expect(wrapper.get('label').attributes('for')).toBe(control.attributes('id'))
+  expect(control.element.name).toBe('topic')
+  expect(control.element.required).toBe(true)
+  expect(control.element.checkValidity()).toBe(false)
+  await nextTick()
+  const ids = control.attributes('aria-describedby')?.split(' ') ?? []
+  expect(ids).toContain(wrapper.get('[data-slot="description"]').attributes('id'))
+  expect(ids).toContain(wrapper.get('[data-slot="field-error"]').attributes('id'))
+  await control.setValue('design')
+  expect(control.element.checkValidity()).toBe(true)
+  expect(new FormData(wrapper.get('form').element).get('topic')).toBe('design')
 })

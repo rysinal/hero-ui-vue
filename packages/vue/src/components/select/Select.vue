@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, provide, useAttrs } from 'vue'
+import { computed, provide, shallowRef, useAttrs, useId } from 'vue'
 import { PopoverRoot } from 'radix-vue'
 import { selectVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { SELECT_CONTEXT_KEY, type SelectKey } from './context'
+import { SELECT_CONTEXT_KEY, SELECT_FIELD_CONTEXT_KEY, type SelectKey } from './context'
 import { useSelectState, type SelectValue } from './useSelectState'
 import type { SelectSelectionMode } from './context'
 
@@ -53,6 +53,7 @@ const props = withDefaults(defineProps<SelectProps>(), {
 
 const emit = defineEmits<{
   change: [value: SelectValue]
+  clear: []
   'open-change': [isOpen: boolean]
   'selection-change': [keys: SelectKey[]]
   'update:isOpen': [isOpen: boolean]
@@ -66,12 +67,18 @@ const slots = computed(() => selectVariants({ fullWidth: props.fullWidth, varian
 const isDisabled = computed(() => props.disabled ?? props.isDisabled)
 const isRequired = computed(() => props.required ?? props.isRequired)
 const isInvalid = computed(() => props.isInvalid)
+const id = useId()
+const labelId = shallowRef<string>()
+const triggerId = shallowRef(`heroui-select-trigger-${id}`)
+const openingFocus = shallowRef<'first' | 'last'>('first')
+let clearButtons = 0
 
 const state = useSelectState(props, {
   isDisabled,
   isInvalid,
   isRequired,
   onOpenChange: (nextOpen) => {
+    if (!nextOpen) openingFocus.value = 'first'
     emit('update:isOpen', nextOpen)
     emit('open-change', nextOpen)
   },
@@ -88,7 +95,29 @@ const state = useSelectState(props, {
 const { hiddenInputValues, isOpen, selectedItems, selectedKeys, setOpen } = state
 const selectClass = computed(() => composeTwClasses(props.class, slots.value.base()))
 
-provide(SELECT_CONTEXT_KEY, state.context)
+provide(SELECT_FIELD_CONTEXT_KEY, {
+  descriptionId: shallowRef<string>(),
+  errorId: shallowRef<string>(),
+  labelId,
+  triggerId,
+  valueId: shallowRef(`heroui-select-value-${id}`),
+})
+provide(SELECT_CONTEXT_KEY, {
+  ...state.context,
+  labelId,
+  openingFocus,
+  listboxId: `heroui-select-listbox-${id}`,
+  clearSelection: () => {
+    if (isDisabled.value || !state.context.hasSelection.value) return
+    state.clearSelection()
+    emit('clear')
+  },
+  hasClearButton: () => clearButtons > 0,
+  registerClearButton: () => {
+    clearButtons += 1
+    return () => { clearButtons -= 1 }
+  },
+})
 </script>
 
 <template>

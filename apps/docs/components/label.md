@@ -40,6 +40,14 @@ demo-preview=../demos/label-basic.vue
 </template>
 ```
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/label-custom-styles.vue
+
+:::
+
 ## API
 
 ### Label Props

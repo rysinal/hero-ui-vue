@@ -125,6 +125,7 @@ describe('NumberField spinbutton ARIA', () => {
     const inputId = input.attributes('id')
 
     expect(inputId).toBeTruthy()
+    expect(wrapper.get('label').attributes('for')).toBe(inputId)
     expect(
       wrapper.get('[data-slot="number-field-increment-button"]').attributes('aria-controls'),
     ).toBe(inputId)

@@ -133,6 +133,24 @@ describe('ToggleButtonGroup selection model', () => {
 })
 
 describe('ToggleButtonGroup keyboard navigation', () => {
+  it('announces single selection as radios and leaves selection alone on ArrowLeft', async () => {
+    const wrapper = mountGroup(`
+      <ToggleButtonGroup selection-mode="single" :default-selected-keys="['b']">
+        <ToggleButton id="a">A</ToggleButton>
+        <ToggleButton id="b">B</ToggleButton>
+      </ToggleButtonGroup>
+    `)
+    expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true)
+    const [a, b] = wrapper.findAll<HTMLElement>('[role="radio"]')
+    b!.element.focus()
+    await b!.trigger('keydown', { key: 'ArrowLeft' })
+    expect(document.activeElement).toBe(a!.element)
+    expect(a!.attributes('aria-checked')).toBe('false')
+    expect(b!.attributes('aria-checked')).toBe('true')
+    expect(b!.attributes('aria-pressed')).toBeUndefined()
+    wrapper.unmount()
+  })
+
   it('moves focus between buttons with arrow keys', async () => {
     const wrapper = mountGroup(`
       <ToggleButtonGroup selection-mode="multiple">

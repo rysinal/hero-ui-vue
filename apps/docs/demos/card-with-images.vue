@@ -47,7 +47,7 @@
               </div>
             </CardHeader>
             <CardFooter>
-              <Link href="#" rel="noopener noreferrer" aria-label="Go to settings">
+              <Link class="text-sm" href="#" rel="noopener noreferrer" aria-label="Go to settings">
                 Go to settings
                 <LinkIcon aria-hidden="true" />
               </Link>
@@ -103,7 +103,7 @@
       </div>
 
       <div class="demo-card-images-row">
-        <Card class="demo-card-neo demo-card-neo-large">
+        <Card class="demo-card-neo demo-card-neo-large overflow-hidden!">
           <img
             alt="NEO Home Robot"
             aria-hidden="true"

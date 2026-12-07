@@ -35,7 +35,7 @@
   }
 
   .progress-bar__fill {
-    @apply absolute top-0 left-0 h-full rounded-full;
+    @apply absolute start-0 top-0 h-full rounded-full;
 
     background-color: var(--progress-bar-fill);
 
@@ -51,6 +51,12 @@
   &:not([aria-valuenow]) {
     .progress-bar__fill {
       @apply w-2/5;
+
+      --progress-bar-sweep-direction: 1;
+
+      &:dir(rtl) {
+        --progress-bar-sweep-direction: -1;
+      }
 
       animation: progress-bar-indeterminate 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 
@@ -76,10 +82,10 @@
 
 @keyframes progress-bar-indeterminate {
   0% {
-    transform: translateX(-100%);
+    transform: translateX(calc(var(--progress-bar-sweep-direction, 1) * -100%));
   }
   100% {
-    transform: translateX(350%);
+    transform: translateX(calc(var(--progress-bar-sweep-direction, 1) * 350%));
   }
 }
 

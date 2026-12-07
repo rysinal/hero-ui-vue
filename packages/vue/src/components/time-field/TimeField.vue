@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, provide, shallowRef } from 'vue'
+import { computed, provide, ref, shallowRef, useId } from 'vue'
 import { Time } from '@internationalized/date'
 import { timeFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { buildTimeSegments, type TimeGranularity, type TimeValue } from '../date-input-group/segments'
 import type { DateSegmentType } from '../date-input-group/context'
+import { LABEL_TEXT_ONLY_KEY } from '../label/context'
+import { provideFieldLabels } from '../select/useSelectFieldId'
 import { TIME_FIELD_CONTEXT_KEY } from './context'
 
 interface TimeFieldProps {
@@ -16,6 +18,8 @@ interface TimeFieldProps {
   maxValue?: TimeValue
   granularity?: TimeGranularity
   hourCycle?: 12 | 24
+  hideTimeZone?: boolean
+  shouldForceLeadingZeros?: boolean
   locale?: string
   name?: string
   isDisabled?: boolean
@@ -30,6 +34,7 @@ const props = withDefaults(defineProps<TimeFieldProps>(), {
   fullWidth: false,
   granularity: 'minute',
   hourCycle: 12,
+  shouldForceLeadingZeros: undefined,
   isDisabled: false,
   isInvalid: false,
   isReadOnly: false,
@@ -57,7 +62,7 @@ const fieldClass = computed(() =>
 )
 
 const segments = computed(() =>
-  buildTimeSegments(value.value, props.locale, props.granularity, props.hourCycle),
+  buildTimeSegments(value.value, props.locale, props.granularity, props.hourCycle, props),
 )
 
 /**
@@ -106,6 +111,7 @@ const setSegment = (type: DateSegmentType, next: number) => {
     }
     if (type === 'minute') return current.set({ minute: next })
     if (type === 'second') return current.set({ second: next })
+    if (type === 'dayPeriod') return current.set({ hour: current.hour % 12 + next * 12 })
     return current
   })
 }
@@ -121,6 +127,8 @@ const adjustSegment = (type: DateSegmentType, delta: number) => {
   })
 }
 
+provideFieldLabels(ref(`heroui-time-field-${useId()}`))
+provide(LABEL_TEXT_ONLY_KEY, 'group')
 provide(TIME_FIELD_CONTEXT_KEY, {
   adjustSegment,
   isDisabled: computed(() => props.isDisabled),

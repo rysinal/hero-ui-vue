@@ -11,6 +11,7 @@ import {
   ListBoxItem,
   ListBoxItemIndicator,
   Select,
+  SelectClearButton,
   SelectIndicator,
   SelectPopover,
   SelectTrigger,
@@ -78,6 +79,24 @@ demo-preview=../demos/select-with-sections.vue
 :::preview
 
 demo-preview=../demos/select-with-disabled-options.vue
+
+:::
+
+## Disabled
+
+:::preview
+
+demo-preview=../demos/select-disabled.vue
+
+:::
+
+## With Clear Button
+
+Compose `Select.ClearButton` inside the trigger. Click it or press `Delete` or `Backspace` on the closed trigger to clear the selection without reopening the list.
+
+:::preview
+
+demo-preview=../demos/select-with-clear-button.vue
 
 :::
 
@@ -179,6 +198,14 @@ demo-preview=../demos/select-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/select-custom-styles.vue
+
+:::
+
 ## API
 
 ### Select Props
@@ -209,6 +236,7 @@ demo-preview=../demos/select-custom-render-function.vue
 | `update:value` | `string \| number \| (string \| number)[] \| null` | Emitted for the React-compatible value alias. |
 | `selection-change` | `(string \| number)[]` | Emitted with the normalized selected key array. |
 | `change` | `string \| number \| (string \| number)[] \| null` | Emitted after selection changes. |
+| `clear` | - | Emitted after a composed clear button or its keyboard shortcut clears the selection. |
 | `update:isOpen` | `boolean` | Emitted when the popover open state changes. |
 | `open-change` | `boolean` | Emitted after open state changes. |
 
@@ -237,7 +265,7 @@ demo-preview=../demos/select-custom-render-function.vue
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignment on the cross axis. |
 | `alignOffset` | `number` | `0` | Alignment offset. |
 | `avoidCollisions` | `boolean` | `true` | Whether the popover can flip when constrained. |
-| `collisionPadding` | `number` | `0` | Collision boundary padding. |
+| `collisionPadding` | `number` | `12` | Collision boundary padding. |
 | `portalContainer` | `HTMLElement \| string` | `'body'` | Teleport target. |
 
 ## Related Components

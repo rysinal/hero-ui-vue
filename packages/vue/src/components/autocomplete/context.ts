@@ -1,4 +1,4 @@
-import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { ComputedRef, InjectionKey, Ref, ShallowRef } from 'vue'
 import type { autocompleteVariants } from '@rysinal/heroui-vue-styles'
 
 /** Matches an item's text against the current query, as React Aria's filters do. */
@@ -6,6 +6,10 @@ export type AutocompleteFilterFn = (textValue: string, inputValue: string) => bo
 
 export interface AutocompleteContext {
   slots: ComputedRef<ReturnType<typeof autocompleteVariants>>
+  listboxId: string
+  activeDescendantId: ComputedRef<string | undefined>
+  searchElement: ShallowRef<HTMLInputElement | null>
+  onNavigationKeydown: (event: KeyboardEvent) => void
   /** Current text typed into the popover's search field. */
   filterQuery: Ref<string>
   /** Empties the selection and notifies the consumer through `clear`. */

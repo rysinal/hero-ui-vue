@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import { SwitchThumb as RadixSwitchThumb } from 'radix-vue'
 import { composeTwClasses } from '../../utils'
 import { SWITCH_CONTEXT_KEY } from './context'
 
@@ -14,7 +13,7 @@ const thumbClass = computed(() => composeTwClasses(props.class, context?.slots.v
 </script>
 
 <template>
-  <RadixSwitchThumb :class="thumbClass" data-slot="switch-thumb">
+  <span :class="thumbClass" :data-state="context?.state.value.isSelected ? 'checked' : 'unchecked'" data-slot="switch-thumb">
     <slot v-bind="context?.state.value ?? {}" />
-  </RadixSwitchThumb>
+  </span>
 </template>

@@ -46,6 +46,8 @@
   "dependencies": {
     "@rysinal/heroui-vue-styles": "workspace:*",
     "@internationalized/date": "^3.12.1",
+    "@lucide/vue": "1.86.0",
+    "@tanstack/vue-virtual": "3.13.24",
     "@vueuse/core": "^11.3.0",
     "radix-vue": "^1.9.11",
     "tailwind-merge": "^3.4.0",

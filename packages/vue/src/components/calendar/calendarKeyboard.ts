@@ -1,12 +1,16 @@
 import { startOfWeek, type CalendarDate } from '@internationalized/date'
-import type { DayOfWeek } from './context'
+import type { ComputedRef } from 'vue'
+import type { CalendarView, DayOfWeek } from './context'
 
 export interface CalendarKeyboardDeps {
-  locale: string
-  firstDayOfWeek?: DayOfWeek
+  locale: () => string
+  firstDayOfWeek: () => DayOfWeek | undefined
   isSelectable: (date: CalendarDate) => boolean
   isOutOfRange: (date: CalendarDate) => boolean
   setFocusedDate: (date: CalendarDate) => void
+  view: ComputedRef<CalendarView>
+  nextPage: () => void
+  previousPage: () => void
 }
 
 /**
@@ -22,6 +26,9 @@ export function createCalendarKeyboard({
   isSelectable,
   isOutOfRange,
   setFocusedDate,
+  view,
+  nextPage,
+  previousPage,
 }: CalendarKeyboardDeps) {
   const stepUntilSelectable = (start: CalendarDate, deltaDays: number) => {
     let current = start
@@ -36,6 +43,9 @@ export function createCalendarKeyboard({
   }
 
   return (key: string, from: CalendarDate, shiftKey = false) => {
+    const current = view.value
+    const dayView = current.kind === 'days'
+    const weekView = current.kind === 'weeks'
     switch (key) {
       case 'ArrowRight':
         stepUntilSelectable(from, 1)
@@ -44,22 +54,28 @@ export function createCalendarKeyboard({
         stepUntilSelectable(from, -1)
         break
       case 'ArrowDown':
-        stepUntilSelectable(from, 7)
+        if (dayView) nextPage()
+        else stepUntilSelectable(from, 7)
         break
       case 'ArrowUp':
-        stepUntilSelectable(from, -7)
+        if (dayView) previousPage()
+        else stepUntilSelectable(from, -7)
         break
       case 'Home':
-        setFocusedDate(startOfWeek(from, locale, firstDayOfWeek))
+        setFocusedDate(dayView ? current.start : startOfWeek(from, locale(), firstDayOfWeek()))
         break
       case 'End':
-        setFocusedDate(startOfWeek(from, locale, firstDayOfWeek).add({ days: 6 }))
+        setFocusedDate(dayView ? current.end : startOfWeek(from, locale(), firstDayOfWeek()).add({ days: 6 }))
         break
       case 'PageDown':
-        setFocusedDate(from.add({ months: shiftKey ? 12 : 1 }))
+        if (dayView) nextPage()
+        else if (weekView && !shiftKey) setFocusedDate(from.add({ weeks: 1 }))
+        else setFocusedDate(from.add({ months: shiftKey && !weekView ? 12 : 1 }))
         break
       case 'PageUp':
-        setFocusedDate(from.subtract({ months: shiftKey ? 12 : 1 }))
+        if (dayView) previousPage()
+        else if (weekView && !shiftKey) setFocusedDate(from.subtract({ weeks: 1 }))
+        else setFocusedDate(from.subtract({ months: shiftKey && !weekView ? 12 : 1 }))
         break
       default:
     }

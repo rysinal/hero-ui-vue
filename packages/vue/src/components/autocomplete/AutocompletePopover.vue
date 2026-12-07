@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, inject, useAttrs } from 'vue'
+import { computed, inject, provide, useAttrs, watch } from 'vue'
 import { PopoverContent, PopoverPortal } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { SELECT_CONTEXT_KEY } from '../select/context'
+import { SELECT_CONTEXT_KEY, SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { AUTOCOMPLETE_CONTEXT_KEY } from './context'
 
 defineOptions({
@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<AutocompletePopoverProps>(), {
   align: 'start',
   alignOffset: 0,
   avoidCollisions: true,
-  collisionPadding: 0,
+  collisionPadding: 12,
   forceMount: undefined,
   offset: undefined,
   placement: 'bottom',
@@ -39,6 +39,9 @@ const props = withDefaults(defineProps<AutocompletePopoverProps>(), {
 
 const selectContext = inject(SELECT_CONTEXT_KEY, null)
 const autocompleteContext = inject(AUTOCOMPLETE_CONTEXT_KEY, null)
+provide(SELECT_FIELD_CONTEXT_KEY, null)
+let interactedOutside = false
+let activeList: HTMLElement | null = null
 const attrs = useAttrs()
 const portalTarget = computed(() => props.portalContainer ?? 'body')
 const finalSideOffset = computed(() => props.sideOffset ?? props.offset ?? 8)
@@ -54,6 +57,51 @@ const popoverStyle = computed(() => ({
   '--trigger-anchor-point': 'var(--radix-popover-content-transform-origin)',
   '--trigger-width': 'var(--radix-popover-trigger-width)',
 }))
+
+function focusOnOpen(event: Event) {
+  if (!autocompleteContext || event.defaultPrevented || !selectContext?.isOpen.value) return
+  interactedOutside = false
+  const content = event.target instanceof HTMLElement ? event.target : null
+  activeList = content?.querySelector('[data-slot="list-box"]') ?? null
+  const focus = autocompleteContext.searchElement.value ?? activeList
+  if (!focus?.isConnected) return
+  event.preventDefault()
+  if (focus === activeList) focus.tabIndex = 0
+  focus.focus({ preventScroll: true })
+}
+
+function restoreOnClose(event: Event) {
+  if (event.defaultPrevented) return
+  event.preventDefault()
+  if (selectContext?.isOpen.value) return
+  activeList = null
+  const trigger = selectContext?.triggerElement.value
+  if (!interactedOutside && trigger?.isConnected) trigger.focus({ preventScroll: true })
+}
+
+function onInteractOutside(event: CustomEvent<{ originalEvent: Event }>) {
+  const target = event.detail.originalEvent.target
+  if (target instanceof Node && selectContext?.triggerElement.value?.contains(target)) event.preventDefault()
+  else interactedOutside = true
+}
+
+function navigateWithoutSearch(event: KeyboardEvent) {
+  if ((event.target as HTMLElement | null)?.id === autocompleteContext?.listboxId) autocompleteContext?.onNavigationKeydown(event)
+}
+
+// A quick reopen can reuse the panel before its exit animation unmounts it.
+watch(() => selectContext?.isOpen.value, (open) => {
+  if (!open) return
+  interactedOutside = false
+  const focus = autocompleteContext?.searchElement.value ?? activeList
+  if (focus?.isConnected) focus.focus({ preventScroll: true })
+}, { flush: 'post' })
+
+watch(() => autocompleteContext?.activeDescendantId.value, (id) => {
+  if (!autocompleteContext || autocompleteContext.searchElement.value) return
+  if (id) activeList?.setAttribute('aria-activedescendant', id)
+  else activeList?.removeAttribute('aria-activedescendant')
+})
 </script>
 
 <template>
@@ -72,6 +120,10 @@ const popoverStyle = computed(() => ({
       :side-offset="finalSideOffset"
       :style="popoverStyle"
       data-slot="autocomplete-popover"
+      @close-auto-focus="restoreOnClose"
+      @interact-outside="onInteractOutside"
+      @keydown="navigateWithoutSearch"
+      @open-auto-focus="focusOnOpen"
     >
       <slot />
     </PopoverContent>

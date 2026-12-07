@@ -3,9 +3,9 @@ import { computed, inject, onMounted, provide, ref, watch } from 'vue'
 import { DropdownMenuItem, DropdownMenuSubTrigger } from 'radix-vue'
 import { menuItemVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { MENU_ITEM_CONTEXT_KEY } from '../menu/context'
 import {
   DROPDOWN_CONTEXT_KEY,
-  DROPDOWN_ITEM_CONTEXT_KEY,
   DROPDOWN_SUBMENU_KEY,
   type DropdownKey,
 } from './context'
@@ -39,7 +39,7 @@ const isSelected = computed(
   () => props.value !== undefined && (dropdown?.selectedKeys.value.includes(props.value) ?? false),
 )
 
-provide(DROPDOWN_ITEM_CONTEXT_KEY, {
+provide(MENU_ITEM_CONTEXT_KEY, {
   hasSubmenu: computed(() => hasSubmenu),
   isSelected,
   slots,

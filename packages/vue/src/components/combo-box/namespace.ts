@@ -5,12 +5,14 @@ import ComboBox from './ComboBox.vue'
 import ComboBoxInputGroup from './ComboBoxInputGroup.vue'
 import ComboBoxPopover from './ComboBoxPopover.vue'
 import ComboBoxTrigger from './ComboBoxTrigger.vue'
+import ComboBoxValue from './ComboBoxValue.vue'
 
 type ComboBoxCompound = typeof ComboBox & {
   InputGroup: typeof ComboBoxInputGroup
   Popover: typeof ComboBoxPopover
   Root: typeof ComboBox
   Trigger: typeof ComboBoxTrigger
+  Value: typeof ComboBoxValue
 }
 
 export const ComboBoxNamespace: ComboBoxCompound = Object.assign(ComboBox, {
@@ -18,4 +20,5 @@ export const ComboBoxNamespace: ComboBoxCompound = Object.assign(ComboBox, {
   Popover: ComboBoxPopover,
   Root: ComboBox,
   Trigger: ComboBoxTrigger,
+  Value: ComboBoxValue,
 })

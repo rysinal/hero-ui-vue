@@ -15,6 +15,8 @@ export { default as TableLoadMoreItem } from './TableLoadMoreItem.vue'
 export { default as TableResizableContainer } from './TableResizableContainer.vue'
 export { default as TableRow } from './TableRow.vue'
 export { default as TableScrollContainer } from './TableScrollContainer.vue'
+export { default as TableSortableColumnHeader } from './TableSortableColumnHeader.vue'
+export { default as TableVirtualBody } from './TableVirtualBody.vue'
 export type {
   SortDirection,
   TableKey,

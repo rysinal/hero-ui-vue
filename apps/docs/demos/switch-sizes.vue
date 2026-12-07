@@ -1,5 +1,5 @@
 <template>
-  <div class="flex gap-6">
+  <div class="flex flex-wrap items-center gap-6">
     <Switch size="sm">
       <Label class="text-xs">Small</Label>
     </Switch>

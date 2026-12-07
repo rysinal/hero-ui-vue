@@ -149,6 +149,14 @@ demo-preview=../demos/alert-dialog-custom-portal.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/alert-dialog-custom-styles.vue
+
+:::
+
 ## API
 
 ### AlertDialog

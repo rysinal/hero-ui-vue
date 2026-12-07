@@ -15,6 +15,7 @@
   --badge-border: var(--color-background);
 
   background-color: var(--badge-bg);
+  background-clip: padding-box;
   color: var(--badge-fg);
   border: 1px solid var(--badge-border);
 }
@@ -48,7 +49,7 @@
    ========================================================================== */
 
 .badge--accent {
-  --badge-fg: var(--color-accent);
+  --badge-fg: var(--color-accent-soft-foreground);
 }
 
 .badge--default {
@@ -56,15 +57,15 @@
 }
 
 .badge--success {
-  --badge-fg: var(--color-success);
+  --badge-fg: var(--color-success-soft-foreground);
 }
 
 .badge--warning {
-  --badge-fg: var(--color-warning);
+  --badge-fg: var(--color-warning-soft-foreground);
 }
 
 .badge--danger {
-  --badge-fg: var(--color-danger);
+  --badge-fg: var(--color-danger-soft-foreground);
 }
 
 /* ==========================================================================
@@ -146,8 +147,8 @@
 }
 
 .badge--soft.badge--default {
-  --badge-bg: var(--color-default);
-  --badge-fg: var(--color-default-foreground);
+  --badge-bg: var(--color-default-soft);
+  --badge-fg: var(--color-default-soft-foreground);
 }
 
 .badge--soft.badge--success {

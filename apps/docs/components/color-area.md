@@ -56,6 +56,14 @@ demo-preview=../demos/color-area-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/color-area-custom-styles.vue
+
+:::
+
 ## API
 
 ### ColorArea

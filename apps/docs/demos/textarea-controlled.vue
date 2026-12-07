@@ -1,13 +1,13 @@
 <template>
-  <div class="flex w-80 flex-col gap-2">
-    <Textarea v-model="value" aria-label="Bio" placeholder="Tell us about yourself" :rows="4" />
-    <span class="px-1 text-sm text-muted">{{ value.length }} characters</span>
+  <div class="flex w-96 max-w-full flex-col gap-2">
+    <Textarea v-model="announcement" aria-describedby="textarea-controlled-description" aria-label="Announcement" placeholder="Compose an announcement..." />
+    <Description id="textarea-controlled-description">Characters: {{ announcement.length }} / 280</Description>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Textarea } from '@rysinal/heroui-vue'
+import { Description, Textarea } from '@rysinal/heroui-vue'
 
-const value = ref('')
+const announcement = ref('')
 </script>

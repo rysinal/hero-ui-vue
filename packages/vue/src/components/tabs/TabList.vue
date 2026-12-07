@@ -4,6 +4,9 @@ import { TabsList } from 'radix-vue'
 import { composeTwClasses } from '../../utils'
 import { TABS_CONTEXT_KEY } from './context'
 import { TAB_LIST_CONTAINER_KEY } from './tab-context'
+import TabListContainer from './TabListContainer.vue'
+
+defineOptions({ inheritAttrs: false })
 
 interface TabListProps {
   class?: string
@@ -20,12 +23,12 @@ const listClass = computed(() => composeTwClasses(props.class, tabsContext?.slot
 </script>
 
 <template>
-  <TabsList v-if="hasContainer" :class="listClass" data-slot="tabs-list">
+  <TabsList v-if="hasContainer" v-bind="$attrs" :class="listClass" data-slot="tabs-list">
     <slot />
   </TabsList>
-  <div v-else :class="tabsContext?.slots.tabListContainer()" data-slot="tabs-list-container">
-    <TabsList :class="listClass" data-slot="tabs-list">
+  <TabListContainer v-else>
+    <TabsList v-bind="$attrs" :class="listClass" data-slot="tabs-list">
       <slot />
     </TabsList>
-  </div>
+  </TabListContainer>
 </template>

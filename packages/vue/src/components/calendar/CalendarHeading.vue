@@ -18,10 +18,22 @@ const label = computed(() => {
   const locale = context?.locale.value ?? 'en-US'
   if (months.length === 0) return ''
 
+  const view = context?.view.value
+  if (view && view.kind !== 'months') {
+    const first = view.start.toDate('UTC')
+    const last = view.end.toDate('UTC')
+    if (view.start.compare(view.end) === 0) {
+      return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(first)
+    }
+    const formatter = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone: 'UTC' })
+    return `${formatter.format(first)} – ${formatter.format(last)}`
+  }
+
   const format = (date: (typeof months)[number], withYear: boolean) =>
     new Intl.DateTimeFormat(locale, {
       month: 'long',
       ...(withYear ? { year: 'numeric' } : {}),
+      timeZone: 'UTC',
     }).format(date.toDate('UTC'))
 
   const first = months[0]!

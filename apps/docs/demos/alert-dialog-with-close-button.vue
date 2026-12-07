@@ -1,8 +1,6 @@
 <template>
   <AlertDialog>
-    <AlertDialogTrigger>
-      <Button variant="secondary">Open Alert</Button>
-    </AlertDialogTrigger>
+    <Button variant="secondary">Open Alert</Button>
 
     <AlertDialogBackdrop>
       <AlertDialogContainer>
@@ -38,7 +36,6 @@ import {
   AlertDialogHeader,
   AlertDialogHeading,
   AlertDialogIcon,
-  AlertDialogTrigger,
   Button,
 } from '@rysinal/heroui-vue'
 </script>

@@ -6,6 +6,7 @@ import { TABLE_CONTEXT_KEY } from './context'
 interface TableCellProps {
   class?: string
   colspan?: number
+  isRowHeader?: boolean
 }
 
 const props = defineProps<TableCellProps>()
@@ -14,7 +15,7 @@ const cellClass = computed(() => composeTwClasses(props.class, context?.slots.va
 </script>
 
 <template>
-  <td :class="cellClass" :colspan="props.colspan" data-slot="table-cell">
+  <component :is="props.isRowHeader ? 'th' : 'td'" :class="cellClass" :colspan="props.colspan" :scope="props.isRowHeader ? 'row' : undefined" data-slot="table-cell">
     <slot />
-  </td>
+  </component>
 </template>

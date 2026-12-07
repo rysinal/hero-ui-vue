@@ -1,16 +1,24 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject, provide, ref, useSlots, watch } from 'vue'
-import { CheckboxIndicator as RadixCheckboxIndicator, CheckboxRoot } from 'radix-vue'
+import {
+  computed, getCurrentInstance, inject, provide, ref, shallowRef,
+  useAttrs, useId, useSlots, useTemplateRef, watch,
+} from 'vue'
 import { checkboxVariants } from '@rysinal/heroui-vue-styles'
+import { useNativeToggleInput } from '../../composables/useNativeToggleInput'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
-import CheckboxControl from './CheckboxControl.vue'
-import { CHECKBOX_CONTEXT_KEY } from './context'
+import { FieldSlotNodes, splitFieldSlot } from '../../utils/children'
 import { CHECKBOX_GROUP_CONTEXT_KEY } from '../checkbox-group/context'
+import { Description } from '../description'
+import { FieldError } from '../field-error'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
+import CheckboxContent from './CheckboxContent.vue'
+import CheckboxControl from './CheckboxControl.vue'
+import CheckboxIndicator from './CheckboxIndicator.vue'
+import { CHECKBOX_CONTEXT_KEY } from './context'
 
 type CheckedState = boolean | 'indeterminate'
 
 interface CheckboxProps {
-  /** Element to render as the root. React exposes this as `render`. */
   as?: string
   class?: string
   controlClass?: string
@@ -35,239 +43,130 @@ interface CheckboxProps {
   id?: string
 }
 
+defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<CheckboxProps>(), {
-  checked: undefined,
-  defaultSelected: undefined,
-  defaultChecked: false,
-  disabled: undefined,
-  isIndeterminate: undefined,
-  isDisabled: undefined,
-  isInvalid: undefined,
-  isReadOnly: undefined,
-  isSelected: undefined,
-  isRequired: undefined,
-  modelValue: undefined,
-  readonly: undefined,
-  required: undefined,
-  variant: 'primary',
+  as: 'div', checked: undefined, defaultSelected: undefined, defaultChecked: false,
+  disabled: undefined, isIndeterminate: undefined, isDisabled: undefined, isInvalid: undefined,
+  isReadOnly: undefined, isSelected: undefined, isRequired: undefined, modelValue: undefined,
+  readonly: undefined, required: undefined, variant: 'primary',
 })
-
 const emit = defineEmits<{
   'update:checked': [checked: CheckedState]
   'update:modelValue': [checked: boolean]
   change: [checked: boolean]
 }>()
 
-const checkboxGroupContext = inject(CHECKBOX_GROUP_CONTEXT_KEY, null)
+const group = inject(CHECKBOX_GROUP_CONTEXT_KEY, null)
 const instance = getCurrentInstance()
-const hasProp = (name: string) => {
-  const rawProps = instance?.vnode.props ?? {}
-  const kebabName = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-
-  return name in rawProps || kebabName in rawProps
-}
-
-const internalChecked = ref<CheckedState>(
-  hasProp('defaultChecked')
-    ? (props.defaultChecked ?? false)
-    : hasProp('defaultSelected')
-      ? (props.defaultSelected ?? false)
-      : false,
-)
-const isGroupControlled = computed(
-  () =>
-    !!checkboxGroupContext &&
-    props.value !== undefined &&
-    !hasProp('checked') &&
-    !hasProp('isSelected') &&
-    !hasProp('modelValue'),
-)
-const checkedState = computed<CheckedState>(() =>
-  isGroupControlled.value
-    ? checkboxGroupContext?.selectedValues.value.includes(props.value ?? '') === true
-    : hasProp('checked')
-    ? (props.checked ?? false)
-    : hasProp('isSelected')
-      ? (props.isSelected ?? false)
-      : hasProp('modelValue')
-        ? (props.modelValue ?? false)
-        : internalChecked.value,
-)
-const finalIsDisabled = computed(
-  () => props.disabled ?? props.isDisabled ?? checkboxGroupContext?.isDisabled?.value,
-)
-const finalIsReadOnly = computed(() => props.readonly ?? props.isReadOnly)
-const finalIsInvalid = computed(() => props.isInvalid ?? checkboxGroupContext?.isInvalid?.value)
-const finalIsRequired = computed(() => props.required ?? props.isRequired)
-const finalName = computed(() => props.name ?? checkboxGroupContext?.name?.value)
-const finalVariant = computed(() =>
-  hasProp('variant') ? props.variant : (checkboxGroupContext?.variant?.value ?? props.variant),
-)
-const isSelected = computed(() => checkedState.value === true)
-const isIndeterminate = computed(
-  () => props.isIndeterminate === true || checkedState.value === 'indeterminate',
-)
-const rootChecked = computed(() => (isIndeterminate.value ? 'indeterminate' : isSelected.value))
-const { interactionAttrs, interactionHandlers } = useInteractionStates(
-  () => finalIsDisabled.value || finalIsReadOnly.value,
-)
-
-watch(
-  () => [props.defaultChecked, props.defaultSelected],
-  ([defaultChecked, defaultSelected]) => {
-    if (!hasProp('checked') && !hasProp('isSelected') && !hasProp('modelValue')) {
-      internalChecked.value = hasProp('defaultChecked')
-        ? (defaultChecked ?? false)
-        : hasProp('defaultSelected')
-          ? (defaultSelected ?? false)
-          : false
-    }
-  },
-)
-
-const styles = computed(() => checkboxVariants({ variant: finalVariant.value }))
-
-const baseClass = computed(() => composeTwClasses(props.class, styles.value.base()))
-const contentClass = computed(() => composeTwClasses(props.contentClass, styles.value.content()))
-const controlClass = computed(() => composeTwClasses(props.controlClass, styles.value.control()))
-const indicatorClass = computed(() =>
-  composeTwClasses(props.indicatorClass, styles.value.indicator()),
-)
-
+const attrs = useAttrs()
 const slotContent = useSlots()
+const input = useTemplateRef<HTMLInputElement>('input')
+const generatedId = useId()
+const inputId = computed(() => props.id ?? `heroui-checkbox-${generatedId}`)
+const labelRoot = computed(() => props.as === 'label')
 
-/**
- * True when the caller composed <Checkbox.Control> themselves, in which case
- * the root must not also emit its default control markup.
- */
-const hasComposedControl = computed(() => {
-  const nodes = slotContent.default?.({}) ?? []
-  const containsControl = (list: unknown): boolean => {
-    if (Array.isArray(list)) return list.some(containsControl)
-    const vnode = list as { type?: unknown; children?: unknown } | null
-    if (!vnode || typeof vnode !== 'object') return false
-    if (vnode.type === CheckboxControl) return true
-    return containsControl(vnode.children)
-  }
-  try {
-    return containsControl(nodes)
-  } catch {
-    return false
-  }
-})
-
-provide(CHECKBOX_CONTEXT_KEY, {
-  hasComposedControl,
-  registerControl: () => {},
-  slots: styles,
-  state: computed(() => ({
-    isDisabled: finalIsDisabled.value === true,
-    isIndeterminate: isIndeterminate.value,
-    isInvalid: finalIsInvalid.value === true,
-    isReadOnly: finalIsReadOnly.value === true,
-    isSelected: isSelected.value,
-  })),
-})
-
-const handleCheckedChange = (checked: CheckedState) => {
-  if (finalIsReadOnly.value) return
-
-  internalChecked.value = checked
-  if (isGroupControlled.value && props.value !== undefined) {
-    checkboxGroupContext?.toggleValue(props.value, checked === true)
-  }
-  emit('update:checked', checked)
-  emit('update:modelValue', checked === true)
-  emit('change', checked === true)
+function hasProp(name: string) {
+  const source = instance?.vnode.props ?? {}
+  const kebab = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+  return name in source || kebab in source
 }
+
+const defaultState = () => hasProp('defaultChecked') ? (props.defaultChecked ?? false) : (props.defaultSelected ?? false)
+const internal = ref<CheckedState>(defaultState())
+const isControlled = () => hasProp('checked') || hasProp('isSelected') || hasProp('modelValue')
+const groupControlled = computed(() => Boolean(group && props.value !== undefined && !isControlled()))
+const selection = computed<CheckedState>(() => {
+  if (groupControlled.value) return group?.selectedValues.value.includes(props.value!) ?? false
+  if (hasProp('checked')) return props.checked ?? false
+  if (hasProp('isSelected')) return props.isSelected ?? false
+  return hasProp('modelValue') ? (props.modelValue ?? false) : internal.value
+})
+const state = computed(() => ({
+  isSelected: selection.value === true,
+  isIndeterminate: props.isIndeterminate === true || selection.value === 'indeterminate',
+  isDisabled: Boolean(group?.isDisabled?.value || (props.disabled ?? props.isDisabled)),
+  isReadOnly: Boolean(group?.isReadOnly?.value || (props.readonly ?? props.isReadOnly)),
+  isInvalid: props.isInvalid ?? group?.isInvalid?.value ?? false,
+}))
+const slotState = computed(() => ({ ...state.value, checked: state.value.isSelected }))
+const { interactionAttrs, interactionHandlers } = useInteractionStates(() => state.value.isDisabled || state.value.isReadOnly)
+const variants = computed(() => checkboxVariants({ variant: hasProp('variant') ? props.variant : group?.variant?.value ?? props.variant }))
+
+const descriptionId = shallowRef<string>()
+const errorId = shallowRef<string>()
+const describedBy = computed(() => [attrs['aria-describedby'], descriptionId.value, errorId.value].filter(Boolean).join(' ') || undefined)
+
+provide(CHECKBOX_CONTEXT_KEY, { inputId, labelRoot, slots: variants, state })
+provide(SELECT_FIELD_CONTEXT_KEY, { descriptionId, errorId, labelId: shallowRef<string>(), triggerId: inputId, valueId: inputId })
+
+const attrForInput = (key: string) => key.startsWith('aria-') || /^on(?:Focus|Blur|Invalid)$/.test(key) || ['autofocus', 'autoFocus', 'form', 'tabindex', 'tabIndex'].includes(key)
+const passAttrs = (forInput: boolean) => Object.fromEntries(Object.entries(attrs).filter(([key]) => attrForInput(key) === forInput))
+
+const parts = computed(() => splitFieldSlot(slotContent.default?.(slotState.value) ?? [], {
+  content: CheckboxContent, control: CheckboxControl, help: [Description, FieldError],
+}))
+
+watch(() => [props.defaultChecked, props.defaultSelected], () => { if (!isControlled()) internal.value = defaultState() })
+const { onClick, onChange } = useNativeToggleInput({
+  input,
+  state: () => state.value,
+  commit(selected) {
+    internal.value = selected
+    if (groupControlled.value) group?.toggleValue(props.value!, selected)
+    emit('update:checked', selected)
+    emit('update:modelValue', selected)
+    emit('change', selected)
+  },
+  reset() {
+    if (!isControlled() && !groupControlled.value) internal.value = defaultState()
+  },
+})
 </script>
 
 <template>
-  <CheckboxRoot
-    :id="props.id"
-    :as="props.as"
-    :class="baseClass"
-    :checked="rootChecked"
-    :aria-disabled="dataAttr(finalIsDisabled)"
-    :aria-invalid="dataAttr(finalIsInvalid)"
-    :aria-readonly="dataAttr(finalIsReadOnly)"
-    :data-disabled="dataAttr(finalIsDisabled)"
-    :data-indeterminate="dataAttr(isIndeterminate)"
-    :data-invalid="dataAttr(finalIsInvalid)"
-    :data-readonly="dataAttr(finalIsReadOnly)"
-    :data-selected="dataAttr(isSelected)"
-    :disabled="finalIsDisabled"
-    :required="finalIsRequired"
-    :name="finalName"
-    :value="props.value"
+  <component
+    :is="props.as"
+    v-bind="{ ...passAttrs(false), ...interactionAttrs }"
+    :class="composeTwClasses(props.class, variants.base())"
+    :for="labelRoot ? inputId : undefined"
+    :data-disabled="dataAttr(state.isDisabled)"
+    :data-indeterminate="dataAttr(state.isIndeterminate)"
+    :data-invalid="dataAttr(state.isInvalid)"
+    :data-readonly="dataAttr(state.isReadOnly)"
+    :data-selected="dataAttr(state.isSelected)"
+    :data-legacy-composed="dataAttr(parts.explicitContent && parts.control)"
     data-slot="checkbox"
-    v-bind="interactionAttrs"
     v-on="interactionHandlers"
-    @update:checked="handleCheckedChange"
   >
-    <div v-if="!hasComposedControl" :class="controlClass" data-slot="checkbox-control">
-      <RadixCheckboxIndicator :class="indicatorClass" data-slot="checkbox-indicator" force-mount>
-        <svg
-          v-if="!$slots.indicator && isIndeterminate"
-          aria-hidden="true"
-          data-slot="checkbox-default-indicator--indeterminate"
-          fill="none"
-          role="presentation"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="3"
-          viewBox="0 0 24 24"
-        >
-          <line x1="21" x2="3" y1="12" y2="12" />
-        </svg>
-        <svg
-          v-else-if="!$slots.indicator"
-          aria-hidden="true"
-          data-slot="checkbox-default-indicator--checkmark"
-          fill="none"
-          role="presentation"
-          stroke="currentColor"
-          :stroke-dashoffset="isSelected ? 44 : 66"
-          stroke-dasharray="22"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          viewBox="0 0 17 18"
-        >
-          <polyline points="1 9 7 14 15 4" />
-        </svg>
-        <slot
-          name="indicator"
-          :checked="isSelected"
-          :is-selected="isSelected"
-          :is-indeterminate="isIndeterminate"
-          :is-disabled="finalIsDisabled"
-          :is-invalid="finalIsInvalid"
-          :is-read-only="finalIsReadOnly"
-        />
-      </RadixCheckboxIndicator>
-    </div>
-
-    <!-- Composed: render the caller's parts as-is. Otherwise wrap the default
-         slot in the content element for the common `<Checkbox>Label</Checkbox>`. -->
-    <slot
-      v-if="hasComposedControl"
-      :checked="isSelected"
-      :is-selected="isSelected"
-      :is-indeterminate="isIndeterminate"
-      :is-disabled="finalIsDisabled"
-      :is-invalid="finalIsInvalid"
-      :is-read-only="finalIsReadOnly"
+    <input
+      :id="inputId"
+      ref="input"
+      v-bind="passAttrs(true)"
+      :aria-describedby="describedBy"
+      :aria-invalid="dataAttr(state.isInvalid) ?? attrs['aria-invalid'] as boolean | undefined"
+      :aria-readonly="dataAttr(state.isReadOnly) ?? attrs['aria-readonly'] as boolean | undefined"
+      :checked="state.isSelected"
+      :disabled="state.isDisabled"
+      :indeterminate.prop="state.isIndeterminate"
+      :name="props.name ?? group?.name?.value"
+      :required="props.required ?? props.isRequired"
+      :value="props.value ?? 'on'"
+      data-slot="checkbox-input"
+      type="checkbox"
+      @blur="interactionHandlers.blur"
+      @change="onChange"
+      @click="onClick"
+      @focus="interactionHandlers.focus"
     />
-    <div v-else-if="$slots.default" :class="contentClass" data-slot="checkbox-content">
-      <slot
-        :checked="isSelected"
-        :is-selected="isSelected"
-        :is-indeterminate="isIndeterminate"
-        :is-disabled="finalIsDisabled"
-        :is-invalid="finalIsInvalid"
-        :is-read-only="finalIsReadOnly"
-      />
-    </div>
-  </CheckboxRoot>
+    <FieldSlotNodes v-if="parts.explicitContent" :nodes="parts.content" />
+    <CheckboxContent v-else :class="props.contentClass">
+      <CheckboxControl v-if="!parts.control" :class="props.controlClass">
+        <CheckboxIndicator :class="props.indicatorClass">
+          <template v-if="$slots.indicator" #default><slot name="indicator" v-bind="slotState" /></template>
+        </CheckboxIndicator>
+      </CheckboxControl>
+      <FieldSlotNodes :nodes="parts.content" />
+    </CheckboxContent>
+    <FieldSlotNodes :nodes="parts.help" />
+  </component>
 </template>

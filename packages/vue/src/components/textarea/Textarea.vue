@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, useAttrs, useTemplateRef, watchEffect } from 'vue'
 import { textAreaVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { TEXT_FIELD_CONTEXT_KEY } from '../textfield/context'
@@ -17,6 +17,7 @@ interface TextareaProps {
   isDisabled?: boolean
   isInvalid?: boolean
   readonly?: boolean
+  isReadOnly?: boolean
   required?: boolean
   isRequired?: boolean
   rows?: number
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<TextareaProps>(), {
   fullWidth: false,
   isDisabled: undefined,
   isInvalid: undefined,
+  isReadOnly: undefined,
   isRequired: undefined,
   modelValue: undefined,
   readonly: undefined,
@@ -50,6 +52,10 @@ const emit = defineEmits<{
 // A TextField ancestor owns value/state when this TextArea is composed inside
 // one; explicit props still win.
 const field = inject(TEXT_FIELD_CONTEXT_KEY, null)
+const attrs = useAttrs()
+const input = useTemplateRef<HTMLTextAreaElement>('input')
+const describedBy = () => [attrs['aria-describedby'], field?.describedBy.value].filter(Boolean).join(' ') || undefined
+if (field) watchEffect(() => input.value?.setCustomValidity(field.customValidity.value))
 
 const finalValue = computed(
   () => props.modelValue ?? props.value ?? (field?.value.value as string | undefined),
@@ -60,6 +66,7 @@ const finalIsDisabled = computed(
   () => props.disabled ?? props.isDisabled ?? field?.isDisabled.value,
 )
 const finalIsInvalid = computed(() => props.isInvalid ?? field?.isInvalid.value)
+const finalIsReadOnly = computed(() => props.readonly ?? props.isReadOnly ?? field?.isReadOnly.value)
 const finalIsRequired = computed(
   () => props.required ?? props.isRequired ?? field?.isRequired.value,
 )
@@ -87,18 +94,21 @@ const handleInput = (event: Event) => {
 
 <template>
   <textarea
+    ref="input"
     :id="finalId"
     :aria-disabled="dataAttr(finalIsDisabled)"
+    :aria-describedby="describedBy()"
     :aria-invalid="dataAttr(finalIsInvalid)"
     :class="textareaClass"
     :cols="cols"
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-invalid="dataAttr(finalIsInvalid)"
+    :data-readonly="dataAttr(finalIsReadOnly)"
     :data-required="dataAttr(finalIsRequired)"
     :disabled="finalIsDisabled"
     :name="finalName"
     :placeholder="placeholder"
-    :readonly="readonly"
+    :readonly="finalIsReadOnly"
     :required="finalIsRequired"
     :rows="rows"
     :value="finalValue"
@@ -109,5 +119,6 @@ const handleInput = (event: Event) => {
     @change="emit('change', $event)"
     @focus="emit('focus', $event)"
     @blur="emit('blur', $event)"
+    @invalid="field?.reportInvalid($event)"
   />
 </template>

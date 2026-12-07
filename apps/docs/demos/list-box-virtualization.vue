@@ -1,17 +1,19 @@
 <template>
   <ListBox aria-label="Large user list" class="demo-list-box-virtualized" selection-mode="single">
-    <ListBoxItem v-for="user in users" :id="user.id" :key="user.id" :text-value="user.name">
-      <div class="demo-list-box-user">
-        <Label>{{ user.name }}</Label>
-        <Description>{{ user.email }}</Description>
-      </div>
-      <ListBoxItemIndicator />
-    </ListBoxItem>
+    <ListBox.VirtualRows :items="users" :row-height="50">
+      <template #default="{ item }">
+        <div class="demo-list-box-user">
+          <Label>{{ item.textValue }}</Label>
+          <Description>{{ item.email }}</Description>
+        </div>
+        <ListBox.ItemIndicator />
+      </template>
+    </ListBox.VirtualRows>
   </ListBox>
 </template>
 
 <script setup lang="ts">
-import { Description, Label, ListBox, ListBoxItem, ListBoxItemIndicator } from '@rysinal/heroui-vue'
+import { Description, Label, ListBox } from '@rysinal/heroui-vue'
 
 const firstNames = [
   'Emma',
@@ -65,7 +67,7 @@ const users = Array.from({ length: 1000 }, (_, index) => {
   return {
     email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@acme.com`,
     id: index + 1,
-    name,
+    textValue: name,
   }
 })
 </script>

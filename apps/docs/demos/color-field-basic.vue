@@ -1,5 +1,5 @@
 <template>
-  <ColorField v-model="color" class="w-[280px]" name="color">
+  <ColorField v-bind="$attrs" v-model="color" class="w-[280px] max-w-full" name="color">
     <Label>Color</Label>
     <ColorField.Group>
       <ColorField.Prefix>

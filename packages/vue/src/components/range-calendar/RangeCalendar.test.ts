@@ -95,4 +95,17 @@ describe('RangeCalendar', () => {
     // The 20th is booked, so the span is rejected rather than silently split.
     expect(cellFor(wrapper, '19').attributes('data-selected')).toBeUndefined()
   })
+
+  it('enforces the active anchor and previews the range without committing it', async () => {
+    const wrapper = mount(BasicRange, { props: { restrictAnchor: true } })
+    await cellFor(wrapper, '10').trigger('click')
+    expect(cellFor(wrapper, '18').attributes('data-unavailable')).toBe('true')
+    await cellFor(wrapper, '18').trigger('click')
+    expect(cellFor(wrapper, '18').attributes('data-unavailable')).toBe('true')
+    await cellFor(wrapper, '14').trigger('pointerenter')
+    expect(cellFor(wrapper, '12').attributes('data-selected')).toBe('true')
+    await cellFor(wrapper, '14').trigger('click')
+    expect(cellFor(wrapper, '18').attributes('data-unavailable')).toBeUndefined()
+    expect(cellFor(wrapper, '14').attributes('data-selection-end')).toBe('true')
+  })
 })

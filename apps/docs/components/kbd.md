@@ -70,6 +70,14 @@ demo-preview=../demos/kbd-instructional.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/kbd-custom-styles.vue
+
+:::
+
 ## API
 
 ### Kbd

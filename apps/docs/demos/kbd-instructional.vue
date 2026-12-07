@@ -12,7 +12,11 @@
           <Kbd><Kbd.Abbr key-value="command" /><Kbd.Content>B</Kbd.Content></Kbd>
         </li>
         <li>
-          • Save changes:
+          • New file:
+          <Kbd><Kbd.Abbr key-value="command" /><Kbd.Content>N</Kbd.Content></Kbd>
+        </li>
+        <li>
+          • Quick save:
           <Kbd><Kbd.Abbr key-value="command" /><Kbd.Content>S</Kbd.Content></Kbd>
         </li>
       </ul>

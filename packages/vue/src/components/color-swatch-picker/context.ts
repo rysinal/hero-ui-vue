@@ -6,7 +6,7 @@ import type { Color } from '../../utils'
 /** The navigation surface each swatch needs; subset of the composable return. */
 export type ColorSwatchPickerNavigation = Pick<
   UseCollectionNavigationReturn,
-  'activeKey' | 'isActive' | 'onKeydown' | 'register' | 'unregister'
+  'activeKey' | 'isActive' | 'onKeydown' | 'register' | 'setActive' | 'unregister'
 >
 
 export interface ColorSwatchPickerContextValue {

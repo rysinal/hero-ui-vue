@@ -10,6 +10,6 @@ describe('root element override', () => {
     // React exposes this as `render`; Vue uses `as`.
     expect(root.element.tagName).toBe('LABEL')
     expect(root.attributes('data-custom')).toBe('bar')
-    expect(root.attributes('role')).toBe('checkbox')
+    expect(root.get('input[type="checkbox"]').attributes('id')).toBe(root.attributes('for'))
   })
 })

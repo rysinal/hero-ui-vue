@@ -32,6 +32,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+@utility scrollbar {
+  scrollbar-width: var(--scrollbar-width, thin);
+  scrollbar-color: var(--scrollbar-color, color-mix(in oklch, var(--foreground) 15%, transparent) transparent);
+  scrollbar-gutter: var(--scrollbar-gutter, auto);
+}
+
 /* === Statuses === */
 @utility status-focused {
   @apply focus-ring;

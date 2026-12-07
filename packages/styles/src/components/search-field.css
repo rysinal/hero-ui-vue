@@ -1,6 +1,6 @@
 /* Search field styles */
 .search-field {
-  @apply flex flex-col gap-1;
+  @apply flex max-w-full flex-col gap-1;
 
   &[data-invalid="true"],
   &[aria-invalid="true"] {
@@ -69,7 +69,7 @@
 }
 
 .search-field__input {
-  @apply flex-1 rounded-none border-0 bg-transparent px-3 py-2 text-base shadow-none outline-none sm:text-sm;
+  @apply min-w-0 flex-1 rounded-none border-0 bg-transparent px-3 py-2 text-base shadow-none outline-none sm:text-sm;
 
   /* Hide browser default search clear button */
   &::-webkit-search-cancel-button,

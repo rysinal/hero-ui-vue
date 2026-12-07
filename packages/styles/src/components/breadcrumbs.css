@@ -1,20 +1,16 @@
 /* Base breadcrumbs container */
 .breadcrumbs {
-  @apply m-0 flex list-none items-center p-0;
+  @apply m-0 flex list-none items-center gap-1.5 p-0;
 
   /* Breadcrumb link */
   .breadcrumbs__link {
-    @apply relative inline-flex h-5 items-center px-0.5 text-sm leading-5 font-medium text-muted no-underline opacity-100;
+    @apply relative inline-flex h-5 items-center text-sm leading-5 font-medium text-inherit no-underline opacity-100;
 
     cursor: var(--cursor-interactive);
 
     &:hover:not([data-disabled="true"]),
     &[data-hovered="true"]:not([data-disabled="true"]) {
       @apply underline;
-    }
-
-    &[data-current="true"] {
-      @apply text-link opacity-100;
     }
 
     /* React routes breadcrumb items through Link, which carries the focus
@@ -34,7 +30,11 @@
 
   /* Breadcrumb item wrapper */
   .breadcrumbs__item {
-    @apply m-0 inline-flex shrink-0 list-none items-center justify-center gap-0.5 px-0.5 p-0;
+    @apply m-0 flex shrink-0 list-none items-center justify-center gap-1 p-0 text-muted;
+
+    &:has(> [data-current="true"]) {
+      @apply text-link;
+    }
   }
 
   /* Separator icon */

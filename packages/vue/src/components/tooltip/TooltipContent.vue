@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, provide, shallowRef } from 'vue'
 import { TooltipContent as RadixTooltipContent, TooltipPortal } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { TOOLTIP_CONTEXT_KEY, type TooltipPlacement } from './context'
+import { TOOLTIP_ARROW_SIZE_KEY, TOOLTIP_CONTEXT_KEY, type TooltipPlacement } from './context'
 
 defineOptions({ inheritAttrs: false })
 
@@ -29,8 +29,14 @@ const context = inject(TOOLTIP_CONTEXT_KEY, null)
 
 const contentClass = computed(() => composeTwClasses(props.class, context?.slots.value.base()))
 const portalTarget = computed(() => props.portalContainer ?? 'body')
-// React picks 7 when an arrow is shown so the arrow has room, otherwise 3.
-const sideOffset = computed(() => props.offset ?? (props.showArrow ? 7 : 3))
+const arrowSize = shallowRef<{ width: number; height: number }>()
+provide(TOOLTIP_ARROW_SIZE_KEY, (size) => { arrowSize.value = size })
+const sideOffset = computed(() => {
+  const gap = props.offset ?? (props.showArrow ? 7 : 3)
+  const axis = props.placement === 'top' || props.placement === 'bottom' ? 'height' : 'width'
+  // Floating UI already adds the arrow to the gap.
+  return gap - (arrowSize.value?.[axis] ?? 0)
+})
 const contentStyle = computed(() => ({
   '--trigger-anchor-point': 'var(--radix-tooltip-content-transform-origin)',
 }))
@@ -48,6 +54,9 @@ const contentStyle = computed(() => ({
       :side-offset="sideOffset"
       :style="contentStyle"
       data-slot="tooltip"
+      @escape-key-down="context?.dismissWithoutDelay()"
+      @pointer-down-outside="context?.dismissWithoutDelay()"
+      @pointerenter.capture="context?.cancelClose()"
     >
       <slot />
     </RadixTooltipContent>

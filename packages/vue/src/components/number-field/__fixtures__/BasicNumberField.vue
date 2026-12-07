@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Label } from '../../label'
 import { NumberField } from '../index'
 
 interface BasicNumberFieldProps {
@@ -22,6 +23,7 @@ defineProps<BasicNumberFieldProps>()
     :min-value="min"
     :step="step"
   >
+    <Label>Quantity</Label>
     <NumberField.Group>
       <NumberField.Input />
       <NumberField.IncrementButton />

@@ -14,6 +14,33 @@
   container-type: inline-size;
 }
 
+.calendar--week-view .calendar__cell,
+.calendar--day-view .calendar__cell {
+  @apply aspect-square size-auto w-full place-self-center;
+}
+
+.calendar--day-view {
+  .calendar__grid[data-slot="calendar-grid"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .calendar__grid-header[data-slot="calendar-grid-header"],
+  .calendar__grid-body[data-slot="calendar-grid-body"] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    @apply w-full;
+  }
+
+  .calendar__grid-body[data-slot="calendar-grid-body"] {
+    @apply mt-1;
+
+    & > tr:first-child > td {
+      @apply mt-0;
+    }
+  }
+}
+
 /* -----------------------------------------------------------------------------
  * Calendar Header
  * -------------------------------------------------------------------------- */

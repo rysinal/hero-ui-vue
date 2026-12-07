@@ -1,9 +1,7 @@
 <template>
   <div class="demo-alert-dialog-actions">
     <AlertDialog v-for="size in sizes" :key="size">
-      <AlertDialogTrigger>
-        <Button variant="secondary">{{ size.toUpperCase() }}</Button>
-      </AlertDialogTrigger>
+      <Button variant="secondary">{{ size.toUpperCase() }}</Button>
 
       <AlertDialogBackdrop>
         <AlertDialogContainer :size="size">
@@ -40,7 +38,6 @@ import {
   AlertDialogHeader,
   AlertDialogHeading,
   AlertDialogIcon,
-  AlertDialogTrigger,
   Button,
   type AlertDialogSize,
 } from '@rysinal/heroui-vue'

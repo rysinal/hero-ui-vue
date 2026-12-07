@@ -21,7 +21,7 @@
   }
 
   .slider__track {
-    @apply relative rounded-full bg-default;
+    @apply relative rounded-xl bg-default;
 
     grid-area: track;
   }
@@ -30,9 +30,41 @@
     @apply pointer-events-none absolute bg-accent;
   }
 
+  .slider__steps {
+    @apply pointer-events-none absolute inset-0 z-1;
+  }
+
+  .slider__step {
+    @apply absolute size-[3px] rounded-full bg-muted/25;
+
+    &[data-filled="true"] {
+      @apply bg-accent-foreground/25;
+    }
+  }
+
+  .slider__marks {
+    @apply grid;
+
+    grid-area: marks;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .slider__mark {
+    @apply relative w-max text-xs text-muted tabular-nums;
+
+    grid-area: 1 / 1;
+    justify-self: start;
+    transition: color 200ms var(--ease-smooth);
+    @apply motion-reduce:transition-none;
+
+    &[data-filled="true"] {
+      @apply text-foreground;
+    }
+  }
+
   .slider__thumb {
     /* Flex container for centering pseudo-elements */
-    @apply absolute flex cursor-grab items-center justify-center rounded-full bg-accent no-highlight;
+    @apply absolute z-2 flex cursor-grab items-center justify-center rounded-xl bg-accent no-highlight;
 
     /**
    * Transitions
@@ -46,13 +78,13 @@
 
     /* after: Visible thumb element */
     &::after {
-      @apply relative z-10 rounded-full bg-accent-foreground text-black shadow-field;
+      @apply relative z-10 rounded-lg bg-accent-foreground text-black shadow-field;
       content: "";
 
       /**
        * Transitions
        */
-      @apply origin-center transition-all motion-reduce:transition-none;
+      @apply origin-center transition-all;
     }
 
     /* Dragging state - cursor changes and thumb scales down */
@@ -60,11 +92,12 @@
       @apply cursor-grabbing;
 
       &::after {
-        @apply scale-[0.9] motion-reduce:scale-100;
+        @apply scale-[0.9];
       }
     }
 
     /* Focus state - increase z-index */
+    &:focus-visible,
     &[data-focus-visible="true"] {
       @apply z-10 status-focused;
     }
@@ -72,6 +105,16 @@
     /* Disabled state */
     &[data-disabled="true"] {
       @apply cursor-default;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slider__thumb::after {
+      @apply transition-none;
+    }
+
+    .slider__thumb[data-dragging="true"]::after {
+      @apply scale-100;
     }
   }
 
@@ -89,6 +132,30 @@
   /* Horizontal orientation */
   &[data-orientation="horizontal"] {
     flex-direction: column;
+
+    &:has(> .slider__marks) {
+      grid-template-areas:
+        "label output"
+        "track track"
+        "marks marks";
+    }
+
+    .slider__step {
+      @apply top-1/2 -translate-x-1/2 -translate-y-1/2;
+    }
+
+    .slider__marks {
+      @apply mx-3;
+    }
+
+    .slider__mark {
+      @apply -translate-x-1/2;
+    }
+
+    .slider__steps[data-direction="rtl"] .slider__step,
+    .slider__marks[data-direction="rtl"] .slider__mark {
+      @apply translate-x-1/2;
+    }
 
     .slider__track {
       @apply h-5 w-full;
@@ -134,6 +201,32 @@
       "label";
     grid-template-rows: auto 1fr auto;
     grid-template-columns: 1fr;
+
+    &:has(> .slider__marks) {
+      grid-template-areas:
+        "output output"
+        "track marks"
+        "label label";
+      grid-template-columns: auto auto;
+      justify-content: center;
+    }
+
+    .slider__step {
+      @apply left-1/2 -translate-x-1/2 translate-y-1/2;
+    }
+
+    .slider__marks {
+      @apply my-3;
+
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: max-content;
+    }
+
+    .slider__mark {
+      @apply translate-y-1/2;
+
+      align-self: end;
+    }
 
     .slider__output {
       text-align: center;

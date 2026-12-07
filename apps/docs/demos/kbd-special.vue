@@ -10,15 +10,14 @@
     <p class="text-sm">
       Use
       <Kbd><Kbd.Abbr key-value="tab" /></Kbd>
-      to move forward and
+      to navigate between form fields and
       <Kbd><Kbd.Abbr key-value="shift" /><Kbd.Abbr key-value="tab" /></Kbd>
-      to move back.
+      to go back.
     </p>
     <p class="text-sm">
-      <Kbd><Kbd.Abbr key-value="delete" /></Kbd>
-      removes the selection, and
+      Hold
       <Kbd><Kbd.Abbr key-value="space" /></Kbd>
-      toggles it.
+      to temporarily enable panning mode.
     </p>
   </div>
 </template>

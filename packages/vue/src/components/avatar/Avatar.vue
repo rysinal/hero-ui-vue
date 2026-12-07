@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide } from 'vue'
+import { computed, provide, shallowRef } from 'vue'
 import { avatarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses } from '../../utils'
 import { AVATAR_CONTEXT_KEY } from './context'
@@ -22,7 +22,8 @@ const slots = computed(() =>
 )
 
 provide(AVATAR_CONTEXT_KEY, {
-  slots: slots.value,
+  imageLoaded: shallowRef(false),
+  slots,
 })
 
 const avatarClass = computed(() => composeTwClasses(props.class, slots.value.base()))

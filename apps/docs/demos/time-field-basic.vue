@@ -1,5 +1,5 @@
 <template>
-  <TimeField class="w-[256px]" name="time">
+  <TimeField v-bind="$attrs" class="w-[256px] max-w-full" name="time">
     <Label>Time</Label>
     <TimeField.Group>
       <TimeField.Input v-slot="{ segments }">

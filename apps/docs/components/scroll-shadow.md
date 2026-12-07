@@ -30,7 +30,7 @@ demo-preview=../demos/scroll-shadow-orientation.vue
 
 :::preview
 
-demo-preview=../demos/scroll-shadow-custom-size.vue
+demo-preview=../demos/scroll-shadow-size.vue
 
 :::
 
@@ -60,6 +60,14 @@ demo-preview=../demos/scroll-shadow-with-card.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/scroll-shadow-custom-styles.vue
+
+:::
+
 ## API
 
 | Prop | Type | Default | Description |
@@ -76,13 +84,15 @@ demo-preview=../demos/scroll-shadow-with-card.vue
 |-------|---------|-------------|
 | `visibility-change` | `ScrollShadowVisibility` | Fired when the visible shadows change |
 
-Visibility is recalculated on scroll and, via a `ResizeObserver`, whenever the
-container or its content changes size.
+Auto mode uses a native scroll-driven fade where supported. Scroll and content
+changes still update the edge attributes and `visibility-change` event. A
+forced visibility uses the same attributes without animating with scroll.
 
 ### Data attributes
 
 | Attribute | Description |
 |-----------|-------------|
+| `data-scroll-shadow-mode` | `auto` for scroll-driven detection; `manual` otherwise |
 | `data-top-scroll` | More content above |
 | `data-bottom-scroll` | More content below |
 | `data-top-bottom-scroll` | More content in both vertical directions |

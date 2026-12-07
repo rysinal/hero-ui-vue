@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, postcssIsolateStyles } from 'vitepress'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
@@ -25,6 +25,7 @@ const componentSidebar = [
       { text: 'AlertDialog', link: '/components/alert-dialog' },
       { text: 'Autocomplete', link: '/components/autocomplete' },
       { text: 'Avatar', link: '/components/avatar' },
+      { text: 'AvatarGroup', link: '/components/avatar-group' },
       { text: 'Badge', link: '/components/badge' },
       { text: 'Breadcrumbs', link: '/components/breadcrumbs' },
       { text: 'Card', link: '/components/card' },
@@ -32,6 +33,7 @@ const componentSidebar = [
       { text: 'Disclosure', link: '/components/disclosure' },
       { text: 'Disclosure Group', link: '/components/disclosure-group' },
       { text: 'Dropdown', link: '/components/dropdown' },
+      { text: 'Menu', link: '/components/menu' },
       { text: 'Empty State', link: '/components/empty-state' },
       { text: 'Skeleton', link: '/components/skeleton' },
       { text: 'Surface', link: '/components/surface' },
@@ -104,6 +106,7 @@ const componentSidebar = [
       { text: 'Drawer', link: '/components/drawer' },
       { text: 'Pagination', link: '/components/pagination' },
       { text: 'Popover', link: '/components/popover' },
+      { text: 'Sheet', link: '/components/sheet' },
       { text: 'Progress Bar', link: '/components/progress-bar' },
       { text: 'Progress Circle', link: '/components/progress-circle' },
       { text: 'Scroll Shadow', link: '/components/scroll-shadow' },
@@ -115,7 +118,8 @@ const componentSidebar = [
       { text: 'Toggle Button', link: '/components/toggle-button' },
       { text: 'Toggle Button Group', link: '/components/toggle-button-group' },
       { text: 'Toolbar', link: '/components/toolbar' },
-      { text: 'Tooltip', link: '/components/tooltip' }
+      { text: 'Tooltip', link: '/components/tooltip' },
+      { text: 'Typography', link: '/components/typography' }
     ]
   }
 ]
@@ -197,6 +201,14 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    css: {
+      postcss: {
+        plugins: [postcssIsolateStyles({
+          includeFiles: [/theme-default\/styles\/(?:base|components\/vp-doc)\.css$/],
+          prefix: ':not(:where(.vp-raw, .vp-raw *, .vitepress-demo-preview-preview, .vitepress-demo-preview-preview *))',
+        })],
+      },
+    },
     server: {
       port: 5173,
       strictPort: true

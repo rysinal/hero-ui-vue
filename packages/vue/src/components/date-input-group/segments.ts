@@ -13,6 +13,11 @@ export type DateGranularity = 'day' | 'hour' | 'minute' | 'second'
 /** TimeField only ever edits the clock parts, so it has its own granularity. */
 export type TimeGranularity = 'hour' | 'minute' | 'second'
 
+interface SegmentFormatOptions {
+  hideTimeZone?: boolean
+  shouldForceLeadingZeros?: boolean
+}
+
 /**
  * Normalize the whitespace inside date/time separators. Node (full ICU) emits a
  * narrow no-break space (U+202F) where a browser emits a plain space (U+0020) for
@@ -32,6 +37,10 @@ const PLACEHOLDERS: Partial<Record<DateSegmentType, string>> = {
 }
 
 const pad = (value: number, length: number) => String(value).padStart(length, '0')
+const formatNumber = (type: DateSegmentType, value: number, options: SegmentFormatOptions) =>
+  options.shouldForceLeadingZeros !== false || type === 'minute' || type === 'second'
+    ? pad(value, type === 'year' ? 4 : 2)
+    : String(value)
 
 /**
  * Splits a date into the editable parts plus the literals between them, using
@@ -42,8 +51,10 @@ export function buildSegments(
   locale: string,
   granularity: DateGranularity = 'day',
   hourCycle: 12 | 24 = 12,
+  options: SegmentFormatOptions = {},
 ): DateSegment[] {
   const withTime = granularity !== 'day'
+  const zoned = withTime && !options.hideTimeZone && value && 'timeZone' in value ? value : null
 
   const formatter = new Intl.DateTimeFormat(locale, {
     day: '2-digit',
@@ -52,10 +63,12 @@ export function buildSegments(
     // The reference instant below is built with Date.UTC, so the formatter has
     // to read it back in UTC. Without this the local offset shifts the hour and,
     // past a large enough offset, reports the wrong half of the day.
-    timeZone: 'UTC',
+    timeZone: zoned?.timeZone ?? 'UTC',
+    ...(zoned ? { timeZoneName: 'short' } : {}),
     ...(withTime
-      ? { hour: '2-digit', hour12: hourCycle === 12, minute: '2-digit' }
+      ? { hour: '2-digit', hour12: hourCycle === 12 }
       : {}),
+    ...(granularity === 'minute' || granularity === 'second' ? { minute: '2-digit' } : {}),
     ...(granularity === 'second' ? { second: '2-digit' } : {}),
   })
 
@@ -65,7 +78,7 @@ export function buildSegments(
   const reference = value ?? { day: 1, month: 1, year: 2000 }
   const withClock = reference as { hour?: number; minute?: number; second?: number }
   const parts = formatter.formatToParts(
-    new Date(
+    zoned?.toDate() ?? new Date(
       Date.UTC(
         reference.year,
         reference.month - 1,
@@ -115,23 +128,25 @@ export function buildSegments(
     }
   }
 
-  const widthFor = (type: DateSegmentType) => (type === 'year' ? 4 : 2)
-
   return parts
     .filter((part) => part.type !== 'dayPeriod' || hourCycle === 12)
     .map((part) => {
       const type = part.type as DateSegmentType
 
-      if (type === 'literal') {
-        return { isEditable: false, isPlaceholder: false, text: normalizeLiteral(part.value), type }
+      if (part.type === 'literal' || part.type === 'timeZoneName' || part.type === 'era') {
+        return { isEditable: false, isPlaceholder: false, text: normalizeLiteral(part.value), type: 'literal' }
       }
 
       if (type === 'dayPeriod') {
+        const hasClock = value && 'hour' in value
         return {
           isEditable: true,
-          isPlaceholder: value === null,
-          text: value ? part.value : PLACEHOLDERS.dayPeriod!,
+          isPlaceholder: !hasClock,
+          maxValue: 1,
+          minValue: 0,
+          text: hasClock ? part.value : PLACEHOLDERS.dayPeriod!,
           type,
+          value: hasClock ? Number(value.hour >= 12) : undefined,
         }
       }
 
@@ -149,9 +164,9 @@ export function buildSegments(
         ...rangeFor(type),
         isEditable: true,
         isPlaceholder,
-        text: isPlaceholder ? (PLACEHOLDERS[type] ?? part.value) : pad(display!, widthFor(type)),
+        text: isPlaceholder ? (PLACEHOLDERS[type] ?? part.value) : formatNumber(type, display!, options),
         type,
-        value: current,
+        value: display,
       }
     })
 }
@@ -165,15 +180,18 @@ export function buildTimeSegments(
   locale: string,
   granularity: TimeGranularity = 'minute',
   hourCycle: 12 | 24 = 12,
+  options: SegmentFormatOptions = {},
 ): DateSegment[] {
+  const zoned = !options.hideTimeZone && value && 'timeZone' in value ? value : null
   const formatter = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     hour12: hourCycle === 12,
-    minute: '2-digit',
+    ...(granularity !== 'hour' ? { minute: '2-digit' } : {}),
     // The reference instant below is built with Date.UTC, so the formatter has
     // to read it back in UTC. Without this the local offset shifts the hour and
     // flips the day period.
-    timeZone: 'UTC',
+    timeZone: zoned?.timeZone ?? 'UTC',
+    ...(zoned ? { timeZoneName: 'short' } : {}),
     ...(granularity === 'second' ? { second: '2-digit' } : {}),
   })
 
@@ -181,7 +199,7 @@ export function buildTimeSegments(
   // a 12-hour clock in the PM half, so the day period reads back correctly.
   const reference = value ?? new Time(12, 0, 0)
   const parts = formatter.formatToParts(
-    new Date(Date.UTC(2000, 0, 1, reference.hour, reference.minute, reference.second)),
+    zoned?.toDate() ?? new Date(Date.UTC(2000, 0, 1, reference.hour, reference.minute, reference.second)),
   )
 
   const readValue = (type: DateSegmentType): number | undefined => {
@@ -221,16 +239,19 @@ export function buildTimeSegments(
     .map((part) => {
       const type = part.type as DateSegmentType
 
-      if (type === 'literal') {
-        return { isEditable: false, isPlaceholder: false, text: normalizeLiteral(part.value), type }
+      if (part.type === 'literal' || part.type === 'timeZoneName') {
+        return { isEditable: false, isPlaceholder: false, text: normalizeLiteral(part.value), type: 'literal' }
       }
 
       if (type === 'dayPeriod') {
         return {
           isEditable: true,
           isPlaceholder: value === null,
+          maxValue: 1,
+          minValue: 0,
           text: value ? part.value : PLACEHOLDERS.dayPeriod!,
           type,
+          value: value ? Number(value.hour >= 12) : undefined,
         }
       }
 
@@ -248,9 +269,9 @@ export function buildTimeSegments(
         ...rangeFor(type),
         isEditable: true,
         isPlaceholder,
-        text: isPlaceholder ? (PLACEHOLDERS[type] ?? part.value) : pad(display!, 2),
+        text: isPlaceholder ? (PLACEHOLDERS[type] ?? part.value) : formatNumber(type, display!, options),
         type,
-        value: current,
+        value: display,
       }
     })
 }

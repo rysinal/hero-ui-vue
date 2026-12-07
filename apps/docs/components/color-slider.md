@@ -72,6 +72,14 @@ demo-preview=../demos/color-slider-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/color-slider-custom-styles.vue
+
+:::
+
 ## API
 
 ### ColorSlider

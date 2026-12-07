@@ -64,6 +64,17 @@ demo-preview=../demos/toast-placements.vue
 
 :::
 
+## Expanded Stack
+
+The stack expands when hovered or focused. Turn on `isExpanded` to keep all
+visible toasts expanded without pausing their timers.
+
+:::preview
+
+demo-preview=../demos/toast-expanded.vue
+
+:::
+
 ## Promise
 
 A loading toast stays until the promise settles, then is replaced by the
@@ -104,6 +115,14 @@ demo-preview=../demos/toast-custom-indicator.vue
 :::preview
 
 demo-preview=../demos/toast-custom-toast.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/toast-custom-styles.vue
 
 :::
 

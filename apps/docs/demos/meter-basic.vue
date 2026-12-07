@@ -1,10 +1,11 @@
 <template>
-  <div class="grid w-full max-w-md gap-4">
-    <Meter label="CSS compatibility" :value="86" color="success" />
-    <Meter label="Remaining migration" :value="42" color="warning" />
-  </div>
+  <Meter v-bind="$attrs" aria-label="Storage" class="w-64 max-w-full">
+    <Label>Storage</Label>
+    <Meter.Output />
+    <Meter.Track><Meter.Fill /></Meter.Track>
+  </Meter>
 </template>
 
 <script setup>
-import { Meter } from '@rysinal/heroui-vue'
+import { Label, Meter } from '@rysinal/heroui-vue'
 </script>

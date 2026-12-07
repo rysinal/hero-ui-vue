@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, provide, ref, watch } from 'vue'
+import { computed, getCurrentInstance, provide, ref, useId, watch } from 'vue'
 import { searchFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { provideFieldLabels } from '../select/useSelectFieldId'
 import { SEARCH_FIELD_CONTEXT_KEY } from './context'
 
 interface SearchFieldProps {
@@ -79,7 +80,7 @@ const updateValue = (nextValue: string) => {
 }
 
 const clear = () => {
-  if (finalIsDisabled.value) return
+  if (finalIsDisabled.value || props.isReadOnly) return
   updateValue('')
   emit('clear')
   inputRef.value?.focus()
@@ -102,12 +103,14 @@ watch(
   },
 )
 
+provideFieldLabels(ref(`heroui-search-field-${useId()}`))
 provide(SEARCH_FIELD_CONTEXT_KEY, {
   clear,
   inputRef,
   isDisabled: finalIsDisabled,
   isFocused,
   isInvalid: finalIsInvalid,
+  isReadOnly: computed(() => props.isReadOnly),
   isRequired: finalIsRequired,
   name: computed(() => props.name),
   setFocused,

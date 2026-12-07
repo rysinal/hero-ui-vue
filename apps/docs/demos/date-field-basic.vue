@@ -1,5 +1,5 @@
 <template>
-  <DateField class="w-[256px]" name="date">
+  <DateField v-bind="$attrs" class="w-[256px] max-w-full" name="date">
     <Label>Date</Label>
     <DateField.Group>
       <DateField.Input v-slot="{ segments }">

@@ -1,0 +1,17 @@
+[data-scrollbar="thin"] {
+  --scrollbar-width: thin;
+  --scrollbar-color: color-mix(in oklch, var(--foreground) 15%, transparent) transparent;
+  --scrollbar-gutter: auto;
+}
+
+[data-scrollbar="default"] {
+  --scrollbar-width: auto;
+  --scrollbar-color: auto;
+  --scrollbar-gutter: auto;
+}
+
+[data-scrollbar="none"] {
+  --scrollbar-width: none;
+  --scrollbar-color: auto;
+  --scrollbar-gutter: auto;
+}

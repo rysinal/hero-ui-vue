@@ -1,6 +1,6 @@
 /* Switch base styles */
 .switch {
-  @apply inline-flex items-center gap-3 no-highlight;
+  @apply relative flex flex-col items-start gap-1 no-highlight;
 
   /* Cursor */
   cursor: var(--cursor-interactive);
@@ -11,6 +11,21 @@
   --switch-control-bg-pressed: var(--switch-control-bg-hover);
   --switch-control-bg-checked: var(--color-accent);
   --switch-control-bg-checked-hover: var(--color-accent-hover);
+  --switch-help-offset: 3.25rem;
+
+  > [data-slot="switch-input"] {
+    @apply sr-only;
+  }
+
+  > [data-slot="description"],
+  > [data-slot="field-error"] {
+    @apply w-full min-w-0 cursor-default;
+    padding-inline-start: var(--switch-help-offset);
+  }
+
+  &[data-legacy-composed="true"] {
+    @apply flex-row items-center gap-3;
+  }
 
   /* Disabled state */
   &:disabled,
@@ -38,7 +53,7 @@
 
 /* Size variants - default is medium */
 .switch--sm {
-  /* Small size modifier */
+  --switch-help-offset: 2.75rem;
 }
 
 .switch--md {
@@ -46,13 +61,13 @@
 }
 
 .switch--lg {
-  /* Large size modifier */
+  --switch-help-offset: 3.75rem;
 }
 
 /* Switch control (track) */
 .switch__control {
   /* Default size (medium) */
-  @apply relative flex shrink-0 items-center overflow-hidden rounded-full;
+  @apply relative flex shrink-0 items-center overflow-hidden rounded-xl;
   height: 1.25rem; /* 20px on desktop (14px base), 20px on mobile (16px base) - scales with font-size */
   width: 2.5rem; /* 35px on desktop, 40px on mobile - scales with font-size */
 
@@ -69,6 +84,7 @@
 
   /* Focus states */
   .switch:focus-visible &,
+  .switch:has(> [data-slot="switch-input"]:focus-visible) &,
   .switch[data-focus-visible="true"] & {
     @apply status-focused;
   }
@@ -111,6 +127,7 @@
 
 /* Size-specific control dimensions */
 .switch--sm .switch__control {
+  @apply rounded-lg;
   height: 1rem; /* ~14px on desktop, ~16px on mobile */
   width: 2rem; /* ~32px on desktop, ~36px on mobile */
 }
@@ -126,8 +143,9 @@
 
 /* Switch thumb */
 .switch__thumb {
-  /* Default size (medium) with margin-based positioning */
-  @apply ms-0.5 flex origin-center rounded-full bg-white text-black shadow-field;
+  @apply relative ms-0.5 flex origin-center transform-gpu rounded-lg bg-white text-black shadow-field;
+  --switch-thumb-offset: calc(100% - 1.375rem - var(--spacing));
+  inset-inline-start: 0;
   height: 1rem; /* ~14px on desktop, ~16px on mobile */
   width: 1.375rem; /* ~19px on desktop, ~22px on mobile */
 
@@ -136,46 +154,36 @@
    * CRITICAL: motion-reduce must be AFTER transition for correct override specificity
    */
   transition:
-    margin 300ms var(--ease-out-fluid),
+    inset-inline-start 300ms var(--ease-out-fluid),
     background-color 200ms var(--ease-out);
   @apply motion-reduce:transition-none;
 
-  /* Selected/checked state - use margin instead of translate */
+  /* Selected/checked state */
   .switch[aria-checked="true"] &,
   .switch[data-selected="true"] & {
-    @apply ms-[calc(100%-1.5rem)] bg-accent-foreground text-accent;
+    @apply bg-accent-foreground text-accent;
+    inset-inline-start: var(--switch-thumb-offset);
     box-shadow:
       0px 0px 5px 0px rgb(0 0 0 / 0.02),
       0px 2px 10px 0px rgb(0 0 0 / 0.06),
       0px 0px 1px 0px rgb(0 0 0 / 0.3);
   }
 
-  .switch:active &,
-  .switch[data-pressed="true"] & {
-  }
 }
 
 /* Size-specific thumb dimensions */
 .switch--sm .switch__thumb {
+  @apply rounded-md;
   height: 0.75rem; /* ~10.5px on desktop, ~12px on mobile */
   width: 1.03125rem; /* ~14.4px on desktop, ~16.5px on mobile - maintains 1.375:1 ratio */
-
-  /* Small selected state positioning */
-  .switch[aria-checked="true"] &,
-  .switch[data-selected="true"] & {
-    @apply ms-[calc(100%-1.15625rem)];
-  }
+  --switch-thumb-offset: calc(100% - 1.03125rem - var(--spacing));
 }
 
 .switch--lg .switch__thumb {
+  @apply rounded-xl;
   height: 1.25rem; /* ~17.5px on desktop, ~20px on mobile */
   width: 1.71875rem; /* ~24px on desktop, ~27.5px on mobile - maintains 1.375:1 ratio */
-
-  /* Large selected state positioning */
-  .switch[aria-checked="true"] &,
-  .switch[data-selected="true"] & {
-    @apply ms-[calc(100%-1.84375rem)];
-  }
+  --switch-thumb-offset: calc(100% - 1.71875rem - var(--spacing));
 }
 
 /* Switch thumb content container */
@@ -190,7 +198,9 @@
 
 /* Switch content */
 .switch__content {
-  @apply flex flex-col gap-0;
-  align-items: flex-start;
-  text-align: start;
+  @apply relative inline-flex cursor-[inherit] items-center gap-3 text-start text-sm font-medium text-foreground outline-none select-none no-highlight;
+
+  .switch[data-legacy-composed="true"] & {
+    @apply flex-col items-start gap-0;
+  }
 }

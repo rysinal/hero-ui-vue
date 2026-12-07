@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { TooltipContent as RadixTooltipContent } from 'radix-vue'
 import BasicTooltip from './__fixtures__/BasicTooltip.vue'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 200))
@@ -10,9 +11,11 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 200))
  * rather than unmounting between cases.
  */
 describe('Tooltip', () => {
+  let sideOffset: number | undefined
   beforeAll(async () => {
-    mount(BasicTooltip, { attachTo: document.body })
+    const wrapper = mount(BasicTooltip, { attachTo: document.body })
     await flush()
+    sideOffset = wrapper.getComponent(RadixTooltipContent).props('sideOffset')
   })
 
   it('renders its content when open', () => {
@@ -38,6 +41,7 @@ describe('Tooltip', () => {
 
     expect(arrow).not.toBeNull()
     expect(arrow?.querySelector('[data-slot="overlay-arrow"]')).not.toBeNull()
+    expect(sideOffset).toBe(-5)
   })
 
   it('resolves every dotted part to a real component', () => {

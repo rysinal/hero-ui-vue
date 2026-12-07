@@ -1,29 +1,19 @@
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+  <form class="flex flex-col gap-4" @submit.prevent="submit">
     <SwitchGroup>
-      <Switch name="notifications" value="on">
-        <Switch.Control><Switch.Thumb /></Switch.Control>
-        <Switch.Content><Label class="text-sm">Notifications</Label></Switch.Content>
-      </Switch>
-      <Switch default-selected name="marketing" value="on">
-        <Switch.Control><Switch.Thumb /></Switch.Control>
-        <Switch.Content><Label class="text-sm">Marketing emails</Label></Switch.Content>
-      </Switch>
+      <Switch name="notifications" value="on">Enable notifications</Switch>
+      <Switch name="newsletter" value="on" default-selected>Subscribe to newsletter</Switch>
+      <Switch name="marketing" value="on">Receive marketing updates</Switch>
     </SwitchGroup>
-    <Button class="w-fit" type="submit">Submit</Button>
-    <p v-if="submitted" class="text-sm text-muted">Submitted: {{ submitted }}</p>
+    <Button class="mt-4" size="sm" type="submit" variant="primary">Submit</Button>
   </form>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Button, Label, Switch, SwitchGroup } from '@rysinal/heroui-vue'
+import { Button, Switch, SwitchGroup } from '@rysinal/heroui-vue'
 
-const submitted = ref('')
-
-const handleSubmit = (event: Event) => {
-  const formData = new FormData(event.target as HTMLFormElement)
-  submitted.value =
-    [...formData.entries()].map(([key, value]) => `${key}: ${value}`).join(', ') || 'nothing'
+function submit(event: SubmitEvent) {
+  const values = [...new FormData(event.currentTarget as HTMLFormElement).entries()]
+  window.alert(`Form submitted with:\n${values.map(([key, value]) => `${key}: ${value}`).join('\n')}`)
 }
 </script>

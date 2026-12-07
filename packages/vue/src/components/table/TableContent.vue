@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, inject, watchEffect } from 'vue'
 import { composeTwClasses } from '../../utils'
-import { TABLE_CONTEXT_KEY, type TableKey, type TableSelectionMode } from './context'
+import { TABLE_CONTEXT_KEY, type TableKey, type TableSelectionMode, type TableSortDescriptor } from './context'
 
 interface TableContentProps {
   class?: string
   /** React declares selection on Content rather than the root. */
   selectionMode?: TableSelectionMode
   selectedKeys?: TableKey[]
+  sortDescriptor?: TableSortDescriptor
 }
 
 const props = withDefaults(defineProps<TableContentProps>(), {
@@ -18,6 +19,8 @@ const props = withDefaults(defineProps<TableContentProps>(), {
 const emit = defineEmits<{
   'update:selectedKeys': [keys: TableKey[]]
   selectionChange: [keys: TableKey[]]
+  'update:sortDescriptor': [descriptor: TableSortDescriptor]
+  sortChange: [descriptor: TableSortDescriptor]
 }>()
 
 const context = inject(TABLE_CONTEXT_KEY, null)
@@ -28,8 +31,13 @@ watchEffect(() => {
       emit('update:selectedKeys', keys)
       emit('selectionChange', keys)
     },
+    onSortChange: (descriptor) => {
+      emit('update:sortDescriptor', descriptor)
+      emit('sortChange', descriptor)
+    },
     selectedKeys: props.selectedKeys,
     selectionMode: props.selectionMode,
+    sortDescriptor: props.sortDescriptor,
   })
 })
 const contentClass = computed(() => composeTwClasses(props.class, context?.slots.value.content()))

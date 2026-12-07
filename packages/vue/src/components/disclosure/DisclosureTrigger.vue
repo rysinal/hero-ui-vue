@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, inject, type ButtonHTMLAttributes } from 'vue'
+import { computed, inject, type ButtonHTMLAttributes, type Component } from 'vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { DISCLOSURE_CONTEXT_KEY } from './context'
 
 interface DisclosureTriggerProps {
-  as?: string
+  as?: string | Component
   class?: string
   disabled?: boolean
   isDisabled?: boolean
@@ -41,7 +41,7 @@ const onClick = () => {
     :data-disabled="dataAttr(isDisabled)"
     :data-expanded="dataAttr(disclosureContext?.isExpanded.value)"
     :disabled="isDisabled"
-    :type="props.as === 'button' ? props.type : undefined"
+    :type="typeof props.as !== 'string' || props.as === 'button' ? props.type : undefined"
     data-slot="disclosure-trigger"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"

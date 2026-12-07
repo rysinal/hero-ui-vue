@@ -1,9 +1,5 @@
 <template>
-  <div class="flex flex-col gap-3">
-    <Input placeholder="Primary input" />
-    <Input variant="secondary" placeholder="Secondary input" />
-    <Input placeholder="Disabled" :disabled="true" />
-  </div>
+  <Input v-bind="$attrs" aria-label="Name" class="w-64 max-w-full" placeholder="Enter your name" />
 </template>
 
 <script setup>

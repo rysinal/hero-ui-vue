@@ -96,6 +96,14 @@ demo-preview=../demos/input-otp-on-surface.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/input-otp-custom-styles.vue
+
+:::
+
 ## Styling
 
 Use `InputOTP` for value ownership and `InputOTPSlot` for visual digits. Demo layout CSS is included in each source panel.

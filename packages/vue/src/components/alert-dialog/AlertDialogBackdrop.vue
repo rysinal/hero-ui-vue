@@ -118,7 +118,7 @@ watch(
       document.addEventListener('keydown', onKeydown)
 
       void focusTrap.activate(
-        overlayRef.value?.querySelector<HTMLElement>('[data-slot="alert-dialog-dialog"]'),
+        () => overlayRef.value?.querySelector<HTMLElement>('[data-slot="alert-dialog-dialog"]'),
       )
       // Hide the rest of the page from AT once the overlay is in the DOM.
       void nextTick(() => setOutsideInert(overlayRef.value, true))

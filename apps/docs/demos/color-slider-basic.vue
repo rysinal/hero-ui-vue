@@ -1,5 +1,5 @@
 <template>
-  <ColorSlider channel="hue" class="w-full max-w-xs" default-value="hsl(0, 100%, 50%)">
+  <ColorSlider v-bind="$attrs" class="w-full max-w-xs" default-value="hsl(0, 100%, 50%)">
     <Label>Hue</Label>
     <ColorSlider.Output />
     <ColorSlider.Track>

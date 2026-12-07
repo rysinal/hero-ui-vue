@@ -1,5 +1,5 @@
 <template>
-  <ColorArea default-value="rgb(116, 52, 255)">
+  <ColorArea v-bind="$attrs" default-value="rgb(116, 52, 255)">
     <ColorArea.Thumb />
   </ColorArea>
 </template>

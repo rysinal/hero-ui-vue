@@ -3,6 +3,9 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import BasicSlider from './__fixtures__/BasicSlider.vue'
 import RangeSlider from './__fixtures__/RangeSlider.vue'
+import SliderIndicators from './__fixtures__/SliderIndicators.vue'
+import { stepValues } from './indicators'
+import { Slider } from './index'
 
 // radix's Slider measures its track; jsdom has no ResizeObserver.
 class ResizeObserverStub {
@@ -125,5 +128,31 @@ describe('Slider dragging state', () => {
 
     // A drag released after teardown must not reach the removed listeners.
     expect(() => document.dispatchEvent(new PointerEvent('pointerup'))).not.toThrow()
+  })
+})
+
+describe('Slider indicators', () => {
+  it('uses exact decimal steps without adding an off-step endpoint', () => {
+    expect(stepValues(0, 0.3, 0.1)).toEqual([0, 0.1, 0.2, 0.3])
+    expect(stepValues(-0.05, 0.27, 0.1)).toEqual([-0.05, 0.05, 0.15, 0.25])
+    expect(stepValues(0, 1000, 1)).toEqual([])
+    expect(stepValues(0, 1, 0)).toEqual([])
+  })
+
+  it('labels thumbs, ignores out-of-range marks and highlights only the selected range', async () => {
+    const wrapper = mount(SliderIndicators, { attachTo: document.body })
+    await nextTick()
+    const thumbs = wrapper.findAll('[role="slider"]')
+    expect(thumbs.map((thumb) => thumb.attributes('aria-valuenow'))).toEqual(['0.2', '0.8'])
+    expect(thumbs.map((thumb) => thumb.attributes('aria-valuemax'))).toEqual(['0.8', '1'])
+    expect(thumbs[0]?.attributes('aria-labelledby')).toBe(wrapper.get('label').attributes('id'))
+    expect(wrapper.findAll('[data-slot="slider-mark"]').map((mark) => mark.text())).toEqual(['0', 'Midpoint', '1'])
+    expect(wrapper.get('[data-slot="slider-steps"]').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.findAll('[data-slot="slider-step"][data-filled="true"]')).toHaveLength(7)
+
+    await thumbs[0]?.trigger('keydown', { key: 'End' })
+    expect(thumbs.map((thumb) => thumb.attributes('aria-valuenow'))).toEqual(['0.8', '0.8'])
+    expect(wrapper.getComponent(Slider).emitted('change-end')?.at(-1)).toEqual([[0.8, 0.8]])
+    expect(wrapper.findAll('[data-slot="slider-step"][data-filled="true"]')).toHaveLength(1)
   })
 })

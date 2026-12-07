@@ -62,7 +62,7 @@ const states = [
       </Autocomplete.Indicator>
     </Autocomplete.Trigger>
     <Autocomplete.Popover portal-container="#autocomplete-portal">
-      <Autocomplete.Filter :filter="props.filtered ? contains : undefined">
+      <Autocomplete.Filter v-slot="{ inputValue }" :filter="props.filtered ? contains : undefined">
         <SearchField variant="secondary">
           <SearchFieldGroup>
             <SearchFieldInput placeholder="Search..." />
@@ -79,6 +79,7 @@ const states = [
             {{ state.name }}
             <ListBoxItemIndicator />
           </ListBoxItem>
+          <p v-if="!states.some((item) => contains(item.name, inputValue))">No results found</p>
         </ListBox>
       </Autocomplete.Filter>
     </Autocomplete.Popover>

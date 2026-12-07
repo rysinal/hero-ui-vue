@@ -15,6 +15,8 @@ import TableLoadMoreItem from './TableLoadMoreItem.vue'
 import TableResizableContainer from './TableResizableContainer.vue'
 import TableRow from './TableRow.vue'
 import TableScrollContainer from './TableScrollContainer.vue'
+import TableSortableColumnHeader from './TableSortableColumnHeader.vue'
+import TableVirtualBody from './TableVirtualBody.vue'
 
 type TableCompound = typeof Table & {
   Body: typeof TableBody
@@ -31,6 +33,8 @@ type TableCompound = typeof Table & {
   Root: typeof Table
   Row: typeof TableRow
   ScrollContainer: typeof TableScrollContainer
+  SortableColumnHeader: typeof TableSortableColumnHeader
+  VirtualBody: typeof TableVirtualBody
 }
 
 export const TableNamespace: TableCompound = Object.assign(Table, {
@@ -48,4 +52,6 @@ export const TableNamespace: TableCompound = Object.assign(Table, {
   Root: Table,
   Row: TableRow,
   ScrollContainer: TableScrollContainer,
+  SortableColumnHeader: TableSortableColumnHeader,
+  VirtualBody: TableVirtualBody,
 })

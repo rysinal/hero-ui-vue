@@ -17,10 +17,12 @@ export type SelectValue = SelectKey | SelectKey[] | null
 /** The subset of props every Select-shaped root accepts. */
 export interface SelectStateProps {
   defaultOpen?: boolean
+  defaultSelectedKey?: SelectKey | null
   defaultValue?: SelectValue
   disabledKeys?: SelectKey[]
   isOpen?: boolean
   modelValue?: SelectValue
+  selectedKey?: SelectKey | null
   selectionMode?: SelectSelectionMode
   value?: SelectValue
 }
@@ -42,6 +44,7 @@ export interface SelectStateOptions {
 }
 
 export interface SelectStateReturn {
+  clearSelection: () => void
   context: SelectContext
   /** Values mirrored into hidden inputs so native form submission works. */
   hiddenInputValues: ComputedRef<string[]>
@@ -74,6 +77,14 @@ const collectSlotLabels = (nodes: unknown, into: Map<SelectKey, string>, depth =
   const rawKey = vnodeProps.value ?? vnodeProps.id
   const textValue = vnodeProps['text-value'] ?? vnodeProps.textValue
 
+  if (Array.isArray(vnodeProps.items)) {
+    for (const item of vnodeProps.items) {
+      if (item && (typeof item.id === 'string' || typeof item.id === 'number') && typeof item.textValue === 'string') {
+        into.set(item.id, item.textValue)
+      }
+    }
+  }
+
   if ((typeof rawKey === 'string' || typeof rawKey === 'number') && typeof textValue === 'string') {
     into.set(rawKey, textValue)
   }
@@ -90,7 +101,7 @@ const collectSlotLabels = (nodes: unknown, into: Map<SelectKey, string>, depth =
 
       if (typeof child === 'function') {
         try {
-          collectSlotLabels((child as (scope: object) => unknown)({}), into, depth + 1)
+          collectSlotLabels((child as (scope: object) => unknown)({ inputValue: '' }), into, depth + 1)
         } catch {
           // Slots that read scope props can throw when rendered eagerly; the
           // registry populated on open still covers those.
@@ -123,6 +134,7 @@ export function useSelectState(
   }
 
   const selectionMode = computed<SelectSelectionMode>(() => props.selectionMode ?? 'single')
+  const controlled = () => hasProp('modelValue') || hasProp('value') || hasProp('selectedKey')
 
   const normalizeValue = (
     value: SelectValue | undefined,
@@ -138,7 +150,8 @@ export function useSelectState(
     selectionMode.value === 'multiple' ? [...keys] : (keys[0] ?? null)
 
   const internalOpen = ref(props.defaultOpen ?? false)
-  const internalSelectedKeys = ref<SelectKey[]>(normalizeValue(props.defaultValue))
+  const initialValue = () => props.defaultValue ?? props.defaultSelectedKey
+  const internalSelectedKeys = ref<SelectKey[]>(normalizeValue(initialValue()))
   const pendingSelectedKeys = ref<SelectKey[] | null>(null)
   const itemMap = shallowRef(new Map<SelectKey, SelectItemRecord>())
   const triggerElement = shallowRef<HTMLElement | null>(null)
@@ -154,7 +167,7 @@ export function useSelectState(
       ? normalizeValue(props.modelValue)
       : hasProp('value')
         ? normalizeValue(props.value)
-        : internalSelectedKeys.value
+        : hasProp('selectedKey') ? normalizeValue(props.selectedKey) : internalSelectedKeys.value
   })
   const selectedKeySet = computed(() => new Set(selectedKeys.value))
 
@@ -182,7 +195,7 @@ export function useSelectState(
 
   const focusTrigger = () => {
     nextTick(() => {
-      triggerElement.value?.focus()
+      if (!isOpen.value) triggerElement.value?.focus()
     })
   }
 
@@ -200,7 +213,7 @@ export function useSelectState(
     setOpen(false)
   }
 
-  const setSelectedKeys = (keys: SelectKey[]) => {
+  const setSelectedKeys = (keys: SelectKey[], closeAfterSelection = true) => {
     if (options.isDisabled.value) return
 
     const nextKeys = normalizeValue(keys, selectionMode.value).filter(
@@ -209,13 +222,13 @@ export function useSelectState(
 
     pendingSelectedKeys.value = nextKeys
 
-    if (!hasProp('modelValue') && !hasProp('value')) {
+    if (!controlled()) {
       internalSelectedKeys.value = nextKeys
     }
 
     options.onSelectionChange(nextKeys, toEmitValue(nextKeys))
 
-    if (selectionMode.value === 'single') {
+    if (closeAfterSelection && selectionMode.value === 'single') {
       close()
       focusTrigger()
     }
@@ -245,16 +258,16 @@ export function useSelectState(
   )
 
   watch(
-    () => props.defaultValue,
+    initialValue,
     (defaultValue) => {
-      if (!hasProp('modelValue') && !hasProp('value')) {
+      if (!controlled()) {
         internalSelectedKeys.value = normalizeValue(defaultValue)
       }
     },
   )
 
   watch(
-    () => [props.modelValue, props.value, selectionMode.value] as const,
+    () => [props.modelValue, props.value, props.selectedKey, selectionMode.value] as const,
     () => {
       pendingSelectedKeys.value = null
     },
@@ -283,5 +296,5 @@ export function useSelectState(
     unregisterItem,
   }
 
-  return { context, hiddenInputValues, isOpen, selectedItems, selectedKeys, setOpen }
+  return { clearSelection: () => setSelectedKeys([], false), context, hiddenInputValues, isOpen, selectedItems, selectedKeys, setOpen }
 }

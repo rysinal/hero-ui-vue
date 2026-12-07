@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import BasicDropdown from './__fixtures__/BasicDropdown.vue'
 import MultipleSelectableDropdown from './__fixtures__/MultipleSelectableDropdown.vue'
 import SelectableDropdown from './__fixtures__/SelectableDropdown.vue'
+import { Dropdown, DropdownItem, DropdownMenu, DropdownPopover, DropdownSubmenuTrigger, DropdownTrigger } from './index'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 120))
 
@@ -89,5 +90,35 @@ describe('Dropdown', () => {
       expect(item.getAttribute('role')).toBe('menuitem')
       expect(item.getAttribute('aria-checked')).toBeNull()
     }
+  })
+
+  it('limits submenu trigger semantics to the parent item', async () => {
+    const wrapper = mount({
+      components: { Dropdown, DropdownItem, DropdownMenu, DropdownPopover, DropdownSubmenuTrigger, DropdownTrigger },
+      template: `
+        <Dropdown default-open>
+          <DropdownTrigger><button>Actions</button></DropdownTrigger>
+          <DropdownPopover>
+            <DropdownMenu>
+              <DropdownSubmenuTrigger>
+                <template #trigger><DropdownItem value="more">More</DropdownItem></template>
+                <DropdownMenu><DropdownItem value="rename">Rename</DropdownItem></DropdownMenu>
+              </DropdownSubmenuTrigger>
+            </DropdownMenu>
+          </DropdownPopover>
+        </Dropdown>
+      `,
+    }, { attachTo: document.body })
+    await flush()
+    const trigger = document.querySelector<HTMLElement>('[data-slot="menu-item"]')
+    expect(trigger?.getAttribute('aria-haspopup')).toBe('menu')
+    trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    await flush()
+
+    const child = [...document.querySelectorAll<HTMLElement>('[data-slot="menu-item"]')]
+      .find((item) => item.textContent?.trim() === 'Rename')
+    expect(child?.getAttribute('role')).toBe('menuitem')
+    expect(child?.hasAttribute('aria-haspopup')).toBe(false)
+    wrapper.unmount()
   })
 })

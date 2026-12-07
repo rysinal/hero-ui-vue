@@ -11,8 +11,16 @@
       to open the command palette.
     </p>
     <p class="text-sm">
+      Navigate with
+      <Kbd><Kbd.Abbr key-value="up" /></Kbd>
+      and
+      <Kbd><Kbd.Abbr key-value="down" /></Kbd>
+      arrow keys.
+    </p>
+    <p class="text-sm">
       Save your work with
-      <Kbd><Kbd.Abbr key-value="command" /><Kbd.Content>S</Kbd.Content></Kbd>.
+      <Kbd><Kbd.Abbr key-value="command" /><Kbd.Content>S</Kbd.Content></Kbd>
+      regularly.
     </p>
   </div>
 </template>

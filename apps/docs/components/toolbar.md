@@ -36,6 +36,14 @@ demo-preview=../demos/toolbar-with-button-group.vue
 
 :::preview
 
+demo-preview=../demos/toolbar-attached.vue
+
+:::
+
+## With Alignment
+
+:::preview
+
 demo-preview=../demos/toolbar-custom-styles.vue
 
 :::

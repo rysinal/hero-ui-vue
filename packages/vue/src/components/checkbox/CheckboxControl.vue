@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeMount } from 'vue'
+import { computed, inject } from 'vue'
 import { composeTwClasses } from '../../utils'
-import { CHECKBOX_CONTEXT_KEY } from './context'
+import { CHECKBOX_CONTENT_KEY, CHECKBOX_CONTEXT_KEY } from './context'
 
 interface CheckboxControlProps {
   class?: string
@@ -9,9 +9,8 @@ interface CheckboxControlProps {
 
 const props = defineProps<CheckboxControlProps>()
 const context = inject(CHECKBOX_CONTEXT_KEY, null)
-
-// Tell the root to drop its default control markup.
-onBeforeMount(() => context?.registerControl())
+const insideContent = inject(CHECKBOX_CONTENT_KEY, false)
+const element = computed(() => context && !context.labelRoot.value && !insideContent ? 'label' : 'span')
 
 const controlClass = computed(() =>
   composeTwClasses(props.class, context?.slots.value.control()),
@@ -19,7 +18,7 @@ const controlClass = computed(() =>
 </script>
 
 <template>
-  <span :class="controlClass" data-slot="checkbox-control">
+  <component :is="element" :class="controlClass" :for="element === 'label' ? context?.inputId.value : undefined" data-slot="checkbox-control">
     <slot />
-  </span>
+  </component>
 </template>

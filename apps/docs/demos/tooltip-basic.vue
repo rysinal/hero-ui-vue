@@ -11,7 +11,7 @@
         <InfoIcon />
       </Button>
       <Tooltip.Content>
-        <p>Helpful information</p>
+        <p>More information</p>
       </Tooltip.Content>
     </Tooltip>
   </div>

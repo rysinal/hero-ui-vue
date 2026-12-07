@@ -13,7 +13,7 @@
   </a>
 </p>
 
-**HeroUI Vue** is a beautiful and modern Vue 3 UI library - a complete port of HeroUI React to Vue 3 with Composition API.
+**HeroUI Vue** brings HeroUI React components to Vue 3 using the Composition API.
 
 Documentation: [https://hero-ui-vue.pages.dev](https://hero-ui-vue.pages.dev)
 
@@ -105,25 +105,25 @@ import { Button } from '@rysinal/heroui-vue';
 
 ## Documentation
 
-Visit the [documentation site](https://hero-ui-vue.pages.dev) for full documentation.
+Visit the [documentation site](https://hero-ui-vue.pages.dev) for usage, API references, and live examples. To test unreleased changes, open the preview link in the Cloudflare Pages check on the [`develop` commit](https://github.com/rysinal/hero-ui-vue/commits/develop/). Docs previews can contain components that are not yet in the published npm packages.
 
 ## Component Coverage
 
-Baseline: HeroUI React v3.0.4 docs list 71 React components. HeroUI Vue currently has docs-backed parity entries for all 71, plus 5 additional Vue primitives used by the docs.
+Baseline: HeroUI React v3.2.8 (`9adb9c893`). All 73 open-source component pages and their 703 live examples have Vue counterparts, including the Button ripple example. The Vue docs also provide 26 interactive configuration panels. Coverage counts do not imply identical behavior in every browser or configuration.
 
-### React parity implemented (71/71)
+### Documented React counterparts (73/73)
 
-Accordion, Alert, AlertDialog, Autocomplete, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Calendar, Card, Checkbox, CheckboxGroup, Chip, CloseButton, ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, ComboBox, DateField, DatePicker, DateRangePicker, Description, Disclosure, DisclosureGroup, Drawer, Dropdown, ErrorMessage, FieldError, Fieldset, Form, Input, InputGroup, InputOTP, Kbd, Label, Link, ListBox, Meter, Modal, NumberField, Pagination, Popover, ProgressBar, ProgressCircle, RadioGroup, RangeCalendar, ScrollShadow, SearchField, Select, Separator, Skeleton, Slider, Spinner, Surface, Switch, Table, Tabs, TagGroup, Text, TextArea, TextField, TimeField, Toast, Toolbar, ToggleButton, ToggleButtonGroup, Tooltip.
+Accordion, Alert, AlertDialog, Autocomplete, Avatar, AvatarGroup, Badge, Breadcrumbs, Button, ButtonGroup, Calendar, Card, Checkbox, CheckboxGroup, Chip, CloseButton, ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, ComboBox, DateField, DatePicker, DateRangePicker, Description, Disclosure, DisclosureGroup, Drawer, Dropdown, ErrorMessage, FieldError, Fieldset, Form, Input, InputGroup, InputOTP, Kbd, Label, Link, ListBox, Meter, Modal, NumberField, Pagination, Popover, ProgressBar, ProgressCircle, RadioGroup, RangeCalendar, ScrollShadow, SearchField, Select, Separator, Sheet, Skeleton, Slider, Spinner, Surface, Switch, Table, Tabs, TagGroup, TextArea, TextField, TimeField, Toast, Toolbar, ToggleButton, ToggleButtonGroup, Tooltip, Typography.
 
 ### Additional Vue docs components
 
-EmptyState, Header, Radio, SwitchGroup, Tag.
+- [Menu](apps/docs/components/menu.md): standalone Menu, MenuItem, and MenuSection, with nine demos covering actions, selection, dynamic collections, and Popover composition. React exports these primitives without a separate web docs page.
+
+EmptyState, Header, Radio, SwitchGroup, Tag, Text (retained for compatibility).
 
 ### Known gaps
 
-Every React component has a Vue counterpart with a docs page, and every demo in
-the React docs has a Vue equivalent bar one: **`button/ripple-effect`**, which is
-intentionally not ported.
+The `data-vibrant-palette` theme opt-in and the release-note comparison demo for ListBox scrollbar modes are not yet ported. Real-device touch, other browsers, and some advanced interaction combinations remain unverified.
 
 ## Development
 

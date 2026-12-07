@@ -1,5 +1,5 @@
 <template>
-  <DatePicker class="w-64" name="date">
+  <DatePicker v-bind="$attrs" class="w-72 max-w-full" name="date">
     <Label>Date</Label>
     <DateField.Group full-width>
       <DateField.Input v-slot="{ segments }">

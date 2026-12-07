@@ -1,19 +1,21 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
+import { Description } from '../description'
+import ComposedSwitch from './__fixtures__/ComposedSwitch.vue'
 import Switch from './Switch.vue'
 
-const control = (wrapper: ReturnType<typeof mount>) => wrapper.find('button[role="switch"]')
+const control = (wrapper: ReturnType<typeof mount>) => wrapper.get<HTMLInputElement>('input[role="switch"]')
 
 describe('Switch controlled state', () => {
   it('stays off when controlled via :checked and the parent does not commit the change', async () => {
-    const wrapper = mount(Switch, { props: { checked: false } })
+    const wrapper = mount(Switch, { props: { checked: false }, attachTo: document.body })
 
     await control(wrapper).trigger('click')
     await nextTick()
 
     // Controlled: without the parent updating `checked`, the switch must not flip itself.
-    expect(control(wrapper).attributes('aria-checked')).toBe('false')
+    expect(control(wrapper).element.checked).toBe(false)
     wrapper.unmount()
   })
 
@@ -23,44 +25,42 @@ describe('Switch controlled state', () => {
     await wrapper.setProps({ checked: true })
     await nextTick()
 
-    expect(control(wrapper).attributes('aria-checked')).toBe('true')
+    expect(control(wrapper).element.checked).toBe(true)
     wrapper.unmount()
   })
 
   it('stays off when controlled via :is-selected and the parent does not commit', async () => {
-    const wrapper = mount(Switch, { props: { isSelected: false } })
+    const wrapper = mount(Switch, { props: { isSelected: false }, attachTo: document.body })
 
     await control(wrapper).trigger('click')
     await nextTick()
 
-    expect(control(wrapper).attributes('aria-checked')).toBe('false')
+    expect(control(wrapper).element.checked).toBe(false)
     wrapper.unmount()
   })
 
   it('stays controlled when :checked is explicitly passed as undefined', async () => {
-    // Regression: `undefined` reaching radix's v-model made it fall back to
-    // passive/uncontrolled mode, so the switch silently flipped itself.
-    // Checkbox guards this with `?? false`; Switch must behave the same.
     const wrapper = mount({
       components: { Switch },
       template: `<Switch :checked="undefined" />`,
-    })
-    const el = wrapper.find('button[role="switch"]')
+    }, { attachTo: document.body })
+    const el = control(wrapper)
 
     await el.trigger('click')
     await nextTick()
 
-    expect(el.attributes('aria-checked')).toBe('false')
+    expect(el.element.checked).toBe(false)
     wrapper.unmount()
   })
 
   it('still toggles freely when uncontrolled', async () => {
-    const wrapper = mount(Switch)
+    const wrapper = mount(Switch, { attachTo: document.body })
 
     await control(wrapper).trigger('click')
     await nextTick()
 
-    expect(control(wrapper).attributes('aria-checked')).toBe('true')
+    expect(control(wrapper).element.checked).toBe(true)
+    expect(wrapper.emitted('change')).toEqual([[true]])
     wrapper.unmount()
   })
 
@@ -68,7 +68,7 @@ describe('Switch controlled state', () => {
     const wrapper = mount(Switch, { props: { defaultSelected: true } })
     await nextTick()
 
-    expect(control(wrapper).attributes('aria-checked')).toBe('true')
+    expect(control(wrapper).element.checked).toBe(true)
     wrapper.unmount()
   })
 })
@@ -80,5 +80,38 @@ describe('Switch composition', () => {
     expect(wrapper.find('[data-slot="switch-control"]').exists()).toBe(true)
     expect(wrapper.find('[data-slot="switch-thumb"]').exists()).toBe(true)
     expect(wrapper.find('[data-slot="switch-content"]').text()).toBe('Wi-Fi')
+  })
+
+  it('preserves separate composed control and content parts', () => {
+    const wrapper = mount(ComposedSwitch)
+    expect(wrapper.findAll('[data-slot="switch-control"]')).toHaveLength(1)
+    expect(wrapper.findAll('[data-slot="switch-thumb"]')).toHaveLength(1)
+    expect(wrapper.get('[data-slot="switch-content"]').text()).toBe('Wi-Fi')
+  })
+
+  it('submits only selected values and does not toggle from help text or read-only labels', async () => {
+    const wrapper = mount({
+      render: () => h('form', [
+        h(Switch, { name: 'wifi', value: 'on' }, () => ['Wi-Fi', h(Description, () => 'Wireless networks')]),
+        h(Switch, { name: 'readonly', isReadOnly: true, defaultSelected: true }, () => 'Locked'),
+      ]),
+    }, { attachTo: document.body })
+    try {
+      await nextTick()
+      const form = wrapper.element as HTMLFormElement
+      const values = () => Object.fromEntries(new FormData(form))
+      wrapper.get<HTMLElement>('[data-slot="description"]').element.click()
+      expect(values()).toEqual({ readonly: 'on' })
+      const [wifiLabel, readonlyLabel] = wrapper.findAll<HTMLLabelElement>('label')
+      wifiLabel!.element.click()
+      readonlyLabel!.element.click()
+      await nextTick()
+      expect(values()).toEqual({ wifi: 'on', readonly: 'on' })
+      form.reset()
+      await nextTick()
+      expect(values()).toEqual({ readonly: 'on' })
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

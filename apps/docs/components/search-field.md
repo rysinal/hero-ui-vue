@@ -150,6 +150,14 @@ demo-preview=../demos/search-field-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/search-field-custom-styles.vue
+
+:::
+
 ## Styling
 
 Use component props for state and variant behavior first. Demo-only layout styles are included in each demo source.

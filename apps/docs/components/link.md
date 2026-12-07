@@ -64,6 +64,14 @@ demo-preview=../demos/link-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/link-custom-styles.vue
+
+:::
+
 ## API
 
 ### Link

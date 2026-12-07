@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
+import { computed, provide, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
 import { RadioGroupRoot } from 'radix-vue'
 import { radioGroupVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { LABEL_TEXT_ONLY_KEY } from '../label/context'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { RADIO_GROUP_CONTEXT_KEY } from './context'
 
 interface RadioGroupProps {
   /** Element to render as the root. React exposes this as `render`. */
   as?: string
   class?: string
+  id?: string
   variant?: 'primary' | 'secondary'
   modelValue?: string
   value?: string
@@ -42,13 +45,25 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
   'update:value': [value: string]
   change: [value: string]
+  invalid: [event: Event]
 }>()
 
 const internalValue = ref(props.defaultValue)
 const selectedValue = computed(() => props.modelValue ?? props.value ?? internalValue.value)
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
 const finalIsReadOnly = computed(() => props.readonly ?? props.isReadOnly)
-const finalIsInvalid = computed(() => props.isInvalid)
+const internalIsInvalid = ref(false)
+const finalIsInvalid = computed(() => props.isInvalid || internalIsInvalid.value)
+const root = useTemplateRef<InstanceType<typeof RadioGroupRoot>>('root')
+const attrs = useAttrs()
+const generatedId = useId()
+const groupId = computed(() => props.id ?? `heroui-radio-group-${generatedId}`)
+const labelId = ref<string>()
+const descriptionId = ref<string>()
+const errorId = ref<string>()
+const describedBy = computed(() => [attrs['aria-describedby'], descriptionId.value, errorId.value].filter(Boolean).join(' ') || undefined)
+provide(LABEL_TEXT_ONLY_KEY, 'group')
+provide(SELECT_FIELD_CONTEXT_KEY, { labelId, descriptionId, errorId, triggerId: groupId, valueId: groupId })
 
 watch(
   () => props.defaultValue,
@@ -58,9 +73,11 @@ watch(
 )
 
 provide(RADIO_GROUP_CONTEXT_KEY, {
+  describedBy,
   isDisabled: finalIsDisabled,
   isInvalid: finalIsInvalid,
   isReadOnly: finalIsReadOnly,
+  name: computed(() => props.name ?? groupId.value),
   selectedValue,
 })
 
@@ -77,16 +94,41 @@ const handleValueChange = (value: string) => {
   emit('update:value', value)
   emit('change', value)
 }
+
+watch(selectedValue, (value) => { if (value) internalIsInvalid.value = false })
+watch(() => (root.value?.$el as HTMLElement | undefined)?.closest('form'), (form, _, cleanup) => {
+  if (!form) return
+  const reset = () => {
+    if (props.modelValue === undefined && props.value === undefined) internalValue.value = props.defaultValue
+    internalIsInvalid.value = false
+  }
+  form.addEventListener('reset', reset)
+  cleanup(() => form.removeEventListener('reset', reset))
+})
+
+function handleInvalid(event: Event) {
+  if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'radio') return
+  event.preventDefault()
+  if (internalIsInvalid.value) return
+  internalIsInvalid.value = true
+  const group = root.value?.$el as HTMLElement | undefined
+  group?.querySelector<HTMLElement>('[data-slot="radio-input"]:not(:disabled)')?.focus()
+  emit('invalid', event)
+}
 </script>
 
 <template>
   <RadioGroupRoot
+    :id="groupId"
+    ref="root"
     :as="props.as"
     :class="radioGroupClass"
     :model-value="selectedValue"
     :default-value="defaultValue"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-invalid="dataAttr(finalIsInvalid)"
+    :aria-labelledby="(attrs['aria-labelledby'] as string | undefined) ?? labelId"
+    :aria-describedby="describedBy"
     :aria-readonly="dataAttr(finalIsReadOnly)"
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-invalid="dataAttr(finalIsInvalid)"
@@ -98,8 +140,9 @@ const handleValueChange = (value: string) => {
     :orientation="orientation"
     :loop="loop"
     data-slot="radio-group"
+    @invalid.capture="handleInvalid"
     @update:model-value="handleValueChange"
   >
-    <slot />
+    <slot :value="selectedValue" :is-invalid="finalIsInvalid" />
   </RadioGroupRoot>
 </template>

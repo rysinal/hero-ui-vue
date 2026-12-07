@@ -62,6 +62,25 @@ demo-preview=../demos/tabs-secondary-vertical.vue
 
 :::
 
+## Overflow
+
+`Tabs.ListContainer` reveals scroll controls when the labels do not fit. Scroll
+without changing the selected panel, or use the usual tab navigation keys.
+
+:::preview
+
+demo-preview=../demos/tabs-overflow.vue
+
+:::
+
+## Alignment
+
+:::preview
+
+demo-preview=../demos/tabs-vertical-alignment.vue
+
+:::
+
 ## With Separator
 
 :::preview
@@ -105,6 +124,8 @@ demo-preview=../demos/tabs-custom-render-function.vue
 | `value` | `string` | `undefined` | Controlled selected tab. Supports `v-model:value` |
 | `defaultValue` | `string` | `undefined` | Initial selected tab |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout direction |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignment of content in each tab |
+| `keyboardActivation` | `'automatic' \| 'manual'` | `'automatic'` | Select on focus, or wait for Enter/Space |
 | `variant` | `'primary' \| 'secondary'` | `'primary'` | Visual style |
 | `isDisabled` | `boolean` | `undefined` | Disables every tab |
 | `class` | `string` | `undefined` | Additional classes |

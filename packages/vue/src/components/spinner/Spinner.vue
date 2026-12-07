@@ -24,7 +24,7 @@ const spinnerClass = computed(() => {
 </script>
 
 <template>
-  <div :aria-label="props.label" :class="spinnerClass" data-slot="spinner" role="status">
+  <span :aria-label="props.label ?? 'Loading'" :class="spinnerClass" data-slot="spinner" role="status">
     <svg
       aria-hidden="true"
       data-slot="spinner-icon"
@@ -57,5 +57,5 @@ const spinnerClass = computed(() => {
       </g>
     </svg>
     <span v-if="props.label" class="sr-only">{{ props.label }}</span>
-  </div>
+  </span>
 </template>

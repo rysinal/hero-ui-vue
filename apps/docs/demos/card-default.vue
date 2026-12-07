@@ -9,6 +9,7 @@
     </CardHeader>
     <CardFooter>
       <Link
+        class="text-sm"
         aria-label="Go to Acme Creator Hub"
         href="https://heroui.com"
         rel="noopener noreferrer"

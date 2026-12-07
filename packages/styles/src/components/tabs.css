@@ -9,33 +9,104 @@
 
   &[data-orientation="vertical"] {
     @apply flex-row;
+
+    > .tabs__list-container {
+      @apply max-w-1/2 shrink-0;
+    }
+
+    > .tabs__panel {
+      @apply min-w-0;
+      overflow-wrap: anywhere;
+    }
   }
 }
 
 /* Tab list container */
 .tabs__list-container {
-  @apply relative;
+  @apply relative min-w-0 max-w-full bg-default;
+
+  border-radius: calc(var(--radius) * 2.5);
+
+  > .tabs__list-container__scroller[data-orientation="vertical"] {
+    @apply h-full;
+  }
+
+  > .tabs__list-container__scroll-prev,
+  > .tabs__list-container__scroll-next {
+    @apply absolute z-2 hidden size-4 items-center justify-center rounded-full border-0 bg-transparent p-0 text-foreground outline-none;
+    cursor: var(--cursor-interactive);
+    transition: opacity 150ms var(--ease-smooth);
+    @apply motion-reduce:transition-none;
+
+    &:focus-visible {
+      @apply status-focused;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        @apply opacity-70;
+      }
+    }
+  }
+
+  &:has(> [data-orientation="horizontal"]) {
+    > .tabs__list-container__scroll-prev {
+      @apply start-1 top-1/2 -translate-y-1/2 rtl:rotate-180;
+    }
+
+    > .tabs__list-container__scroll-next {
+      @apply end-1 top-1/2 -translate-y-1/2 rtl:rotate-180;
+    }
+  }
+
+  &:has(> [data-orientation="vertical"]) {
+    > .tabs__list-container__scroll-prev {
+      @apply top-1 left-1/2 -translate-x-1/2;
+    }
+
+    > .tabs__list-container__scroll-next {
+      @apply bottom-1 left-1/2 -translate-x-1/2;
+    }
+  }
+
+  &:has(> :is([data-left-scroll="true"], [data-left-right-scroll="true"], [data-top-scroll="true"], [data-top-bottom-scroll="true"]))
+    > .tabs__list-container__scroll-prev,
+  &:has(> :is([data-right-scroll="true"], [data-left-right-scroll="true"], [data-bottom-scroll="true"], [data-top-bottom-scroll="true"]))
+    > .tabs__list-container__scroll-next {
+    @apply inline-flex;
+  }
 }
 
 /* Tab list */
 .tabs__list {
-  @apply inline-flex bg-default p-1;
-
-  border-radius: calc(var(--radius-2xl) + 0.25rem);
+  @apply inline-flex p-1;
 
   /* Horizontal orientation */
   &[data-orientation="horizontal"] {
-    @apply w-full flex-row;
+    @apply w-max min-w-full flex-row;
   }
 
   /* Vertical orientation */
   &[data-orientation="vertical"] {
-    @apply flex-col gap-1;
+    @apply max-w-full flex-col gap-1;
 
     .tabs__tab {
       @apply min-w-20;
+
+      @media (max-width: 640px) {
+        @apply h-auto min-h-8 min-w-0 py-1;
+        overflow-wrap: anywhere;
+      }
     }
   }
+}
+
+.tabs--align-start > .tabs__list-container .tabs__tab {
+  @apply justify-start text-start;
+}
+
+.tabs--align-end > .tabs__list-container .tabs__tab {
+  @apply justify-end text-end;
 }
 
 /* Individual tab */
@@ -111,7 +182,7 @@
 
   /* Horizontal tabs - vertical separator */
   .tabs__list[data-orientation="horizontal"] & {
-    left: 0;
+    inset-inline-start: 0;
     top: 25%;
     width: 1px;
     height: 50%;
@@ -120,7 +191,7 @@
   /* Vertical tabs - horizontal separator */
   .tabs__list[data-orientation="vertical"] & {
     top: 0;
-    left: 5%;
+    inset-inline-start: 5%;
     width: 90%;
     height: 1px;
   }
@@ -145,7 +216,7 @@
   }
 
   &[data-orientation="vertical"] {
-    @apply ml-4;
+    @apply ms-4;
   }
 }
 
@@ -154,7 +225,7 @@
   box-shadow: var(--shadow-surface);
   position: absolute;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: -1;
   border-radius: var(--radius-3xl);
   width: 100%;
@@ -177,29 +248,11 @@
    ========================================================================== */
 
 .tabs--secondary {
-  /* Tab list - remove background, add bottom/left border */
-  > .tabs__list-container > .tabs__list {
-    @apply bg-transparent p-0;
+  > .tabs__list-container {
+    @apply rounded-none bg-transparent;
 
-    border-radius: 0;
-
-    /* Horizontal orientation - bottom border, scrollable */
-    &[data-orientation="horizontal"] {
-      @apply border-b border-border;
-
-      max-width: 100%;
-      overflow-x: auto;
-      overflow-y: clip;
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
-
-    /* Vertical orientation - left border */
-    &[data-orientation="vertical"] {
-      @apply border-l border-border;
+    .tabs__list {
+      @apply p-0;
     }
   }
 
@@ -227,17 +280,20 @@
   }
 
   /* Horizontal orientation - bottom line indicator */
-  &[data-orientation="horizontal"] > .tabs__list-container .tabs__indicator {
-    top: auto;
-    bottom: 0;
-    height: 2px;
+  &[data-orientation="horizontal"] > .tabs__list-container {
+    @apply border-b border-border;
+
+    .tabs__indicator {
+      @apply top-auto bottom-0 h-0.5;
+    }
   }
 
   /* Vertical orientation - left line indicator */
-  &[data-orientation="vertical"] > .tabs__list-container .tabs__indicator {
-    left: 0;
-    top: 0;
-    width: 2px;
-    height: 100%;
+  &[data-orientation="vertical"] > .tabs__list-container {
+    @apply border-s border-border;
+
+    .tabs__indicator {
+      @apply start-0 top-0 h-full w-0.5;
+    }
   }
 }

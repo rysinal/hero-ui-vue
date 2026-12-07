@@ -84,11 +84,19 @@ demo-preview=../demos/list-box-custom-render-function.vue
 
 ## Virtualization
 
-The Vue version currently shows the same large-list interaction shape with a scrollable list. A true virtualization adapter still needs to be added before claiming parity with React Aria `Virtualizer`.
+Place `ListBox.VirtualRows` inside a scrollable `ListBox`. Pass items with an `id` and `textValue`, and set `rowHeight` to the option height. The default slot receives the full item. Selection and keyboard navigation include options that are not currently rendered.
 
 :::preview
 
 demo-preview=../demos/list-box-virtualization.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/list-box-custom-styles.vue
 
 :::
 

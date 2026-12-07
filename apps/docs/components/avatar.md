@@ -63,11 +63,13 @@ demo-preview=../demos/avatar-fallback.vue
 
 :::
 
-### Avatar Group
+## Customization
+
+### Custom Image Component
 
 :::preview
 
-demo-preview=../demos/avatar-group.vue
+demo-preview=../demos/avatar-custom-image-component.vue
 
 :::
 
@@ -130,6 +132,7 @@ demo-preview=../demos/avatar-custom-styles.vue
 | `alt` | `string` | `undefined` | Alternative text |
 | `crossorigin` | `'anonymous' \| 'use-credentials'` | `undefined` | CORS setting |
 | `loading` | `'eager' \| 'lazy'` | `undefined` | Native image loading strategy |
+| `asChild` | `boolean` | `false` | Applies image behavior to the single child in the default slot |
 | `class` | `string` | `undefined` | Additional classes for the image |
 
 ### AvatarImage Events
@@ -153,3 +156,5 @@ demo-preview=../demos/avatar-custom-styles.vue
 |---|---|---|
 | `Avatar` | `default` | Image and fallback content |
 | `AvatarFallback` | `default` | Text, icon, or custom fallback content |
+
+See [AvatarGroup](/components/avatar-group) for stacked and grid layouts.

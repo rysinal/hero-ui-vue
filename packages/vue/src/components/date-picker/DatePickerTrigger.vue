@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, ref } from 'vue'
+import { computed, inject, onMounted, ref, useAttrs, useId } from 'vue'
 import { PopoverTrigger } from 'radix-vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { DATE_FIELD_CONTEXT_KEY } from '../date-field/context'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { DATE_PICKER_CONTEXT_KEY } from './context'
 
 interface DatePickerTriggerProps {
@@ -18,6 +19,12 @@ const props = withDefaults(defineProps<DatePickerTriggerProps>(), {
 
 const picker = inject(DATE_PICKER_CONTEXT_KEY, null)
 const field = inject(DATE_FIELD_CONTEXT_KEY, null)
+const labels = inject(SELECT_FIELD_CONTEXT_KEY, null)
+const attrs = useAttrs()
+const id = `heroui-calendar-trigger-${useId()}`
+const labelledBy = () => !attrs['aria-label'] && labels?.labelId.value
+  ? `${attrs.id ?? id} ${labels.labelId.value}`
+  : undefined
 
 const isDisabled = computed(() => props.isDisabled ?? field?.isDisabled.value ?? false)
 const triggerClass = computed(() =>
@@ -38,7 +45,10 @@ onMounted(() => {
 <template>
   <PopoverTrigger
     ref="element"
+    :id="id"
     :aria-disabled="dataAttr(isDisabled)"
+    aria-label="Calendar"
+    :aria-labelledby="labelledBy()"
     :class="triggerClass"
     :data-disabled="dataAttr(isDisabled)"
     :data-open="dataAttr(picker?.isOpen.value)"

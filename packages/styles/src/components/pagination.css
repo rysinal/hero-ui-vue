@@ -14,7 +14,7 @@
 
 /* Content - container for pagination items */
 .pagination__content {
-  @apply m-0 flex list-none items-center gap-1 self-start p-0 sm:self-center;
+  @apply m-0 flex max-w-full list-none flex-wrap items-center gap-1 self-start p-0 sm:self-center;
 }
 
 /* Item - list item wrapper */

@@ -32,6 +32,8 @@ const props = withDefaults(defineProps<ScrollShadowProps>(), {
 
 const rootRef = ref<HTMLDivElement | null>(null)
 const currentVisibility = ref<ScrollShadowVisibility>('none')
+const measured = ref(false)
+const automatic = computed(() => props.isEnabled && props.visibility === 'auto')
 
 const shadowClass = computed(() =>
   composeTwClasses(
@@ -45,43 +47,37 @@ const shadowClass = computed(() =>
 )
 
 const controlledVisibility = computed(() =>
-  props.visibility === 'auto' ? currentVisibility.value : props.visibility,
+  props.visibility === 'auto' ? (props.isEnabled ? currentVisibility.value : 'none') : props.visibility,
 )
+
+const shadowAttrs = computed(() => {
+  const vertical = props.orientation === 'vertical'
+  const before = vertical ? 'top' : 'left'
+  const after = vertical ? 'bottom' : 'right'
+  const visible = controlledVisibility.value
+  if (visible === 'both') return { [`data-${before}-${after}-scroll`]: 'true' }
+  if (automatic.value && measured.value) {
+    return { [`data-${before}-scroll`]: String(visible === before), [`data-${after}-scroll`]: String(visible === after) }
+  }
+  return visible === before || visible === after ? { [`data-${visible}-scroll`]: 'true' } : {}
+})
 
 const updateVisibility = () => {
   const el = rootRef.value
 
-  if (!el || !props.isEnabled) {
+  if (!el || !automatic.value) {
     currentVisibility.value = 'none'
+    measured.value = false
     return
   }
-
-  if (props.orientation === 'vertical') {
-    const canScrollTop = el.scrollTop > props.offset
-    const canScrollBottom = el.scrollTop + el.clientHeight < el.scrollHeight - props.offset
-
-    currentVisibility.value =
-      canScrollTop && canScrollBottom
-        ? 'both'
-        : canScrollTop
-          ? 'top'
-          : canScrollBottom
-            ? 'bottom'
-            : 'none'
-    return
-  }
-
-  const canScrollLeft = el.scrollLeft > props.offset
-  const canScrollRight = el.scrollLeft + el.clientWidth < el.scrollWidth - props.offset
-
-  currentVisibility.value =
-    canScrollLeft && canScrollRight
-      ? 'both'
-      : canScrollLeft
-        ? 'left'
-        : canScrollRight
-          ? 'right'
-          : 'none'
+  const vertical = props.orientation === 'vertical'
+  const start = vertical ? el.scrollTop : Math.abs(el.scrollLeft)
+  const visibleSize = vertical ? el.clientHeight : el.clientWidth
+  const contentSize = vertical ? el.scrollHeight : el.scrollWidth
+  const before = start > props.offset
+  const after = start + visibleSize + props.offset < contentSize - 1
+  currentVisibility.value = before && after ? 'both' : before ? (vertical ? 'top' : 'left') : after ? (vertical ? 'bottom' : 'right') : 'none'
+  measured.value = true
 }
 
 // Report visibility changes so callers can react, matching React's
@@ -93,7 +89,7 @@ watch(controlledVisibility, (visibility) => {
 // Batch scroll-driven recalculation into a frame.
 let frameId: number | null = null
 const scheduleUpdate = () => {
-  if (frameId !== null) return
+  if (!automatic.value || frameId !== null) return
   frameId = requestAnimationFrame(() => {
     frameId = null
     updateVisibility()
@@ -101,23 +97,31 @@ const scheduleUpdate = () => {
 }
 
 let resizeObserver: ResizeObserver | undefined
+let mutationObserver: MutationObserver | undefined
 
 onMounted(() => {
   void nextTick(updateVisibility)
 
   // Content and size changes both alter whether the element can scroll.
-  if (rootRef.value && typeof ResizeObserver !== 'undefined') {
+  const el = rootRef.value
+  if (!el) return
+  if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(scheduleUpdate)
-    resizeObserver.observe(rootRef.value)
-    for (const child of Array.from(rootRef.value.children)) {
+    resizeObserver.observe(el)
+    for (const child of Array.from(el.children)) {
       resizeObserver.observe(child)
     }
+  }
+  if (typeof MutationObserver !== 'undefined') {
+    // A fixed-size viewport does not resize when its contents are replaced.
+    mutationObserver = new MutationObserver(scheduleUpdate)
+    mutationObserver.observe(el, { subtree: true, childList: true, characterData: true, attributeFilter: ['class', 'style'] })
   }
 })
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
-  resizeObserver = undefined
+  mutationObserver?.disconnect()
   if (frameId !== null) cancelAnimationFrame(frameId)
 })
 
@@ -130,41 +134,14 @@ watch(
 <template>
   <div
     ref="rootRef"
+    v-bind="shadowAttrs"
     :class="shadowClass"
-    :data-bottom-scroll="
-      props.orientation === 'vertical' &&
-      (controlledVisibility === 'bottom' || controlledVisibility === 'both')
-        ? 'true'
-        : undefined
-    "
-    :data-left-scroll="
-      props.orientation === 'horizontal' &&
-      (controlledVisibility === 'left' || controlledVisibility === 'both')
-        ? 'true'
-        : undefined
-    "
-    :data-left-right-scroll="
-      props.orientation === 'horizontal' && controlledVisibility === 'both' ? 'true' : undefined
-    "
     :data-orientation="props.orientation"
-    :data-right-scroll="
-      props.orientation === 'horizontal' &&
-      (controlledVisibility === 'right' || controlledVisibility === 'both')
-        ? 'true'
-        : undefined
-    "
+    :data-scroll-shadow-mode="automatic ? 'auto' : 'manual'"
     :data-scroll-shadow-size="props.size"
-    :data-top-bottom-scroll="
-      props.orientation === 'vertical' && controlledVisibility === 'both' ? 'true' : undefined
-    "
-    :data-top-scroll="
-      props.orientation === 'vertical' &&
-      (controlledVisibility === 'top' || controlledVisibility === 'both')
-        ? 'true'
-        : undefined
-    "
-    :style="{ '--scroll-shadow-size': `${props.size}px` }"
-    @scroll="scheduleUpdate"
+    :style="{ '--scroll-shadow-size': `${props.size}px`, '--scroll-shadow-offset': `${props.offset}px` }"
+    data-slot="scroll-shadow"
+    @scroll.passive="scheduleUpdate"
   >
     <slot />
   </div>

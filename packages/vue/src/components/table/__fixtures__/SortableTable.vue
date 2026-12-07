@@ -18,11 +18,13 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <Table v-model:sort-descriptor="sort" :default-selected-keys="[2]" selection-mode="multiple">
+  <Table :default-selected-keys="[2]" selection-mode="multiple">
     <Table.ScrollContainer>
-      <Table.Content>
+      <Table.Content v-model:sort-descriptor="sort">
         <Table.Header>
-          <Table.Column id="name" allows-sorting is-row-header>Name</Table.Column>
+          <Table.Column id="name" v-slot="{ sortDirection }" allows-sorting is-row-header>
+            <Table.SortableColumnHeader :sort-direction="sortDirection">Name</Table.SortableColumnHeader>
+          </Table.Column>
           <Table.Column id="role">Role</Table.Column>
         </Table.Header>
         <Table.Body>

@@ -183,6 +183,14 @@ demo-preview=../demos/input-group-on-surface.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/input-group-custom-styles.vue
+
+:::
+
 ## API
 
 ### InputGroup

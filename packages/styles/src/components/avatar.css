@@ -1,6 +1,10 @@
 /* Base avatar styles */
 .avatar {
-  @apply relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-default;
+  --avatar-size: 2.5rem;
+  --avatar-radius: calc(var(--radius) * 3);
+
+  @apply relative flex size-10 shrink-0 items-center justify-center overflow-hidden bg-default;
+  border-radius: var(--avatar-radius);
 }
 
 /* Avatar fallback element */
@@ -20,7 +24,13 @@
 
 /* Size modifiers */
 .avatar--sm {
+  --avatar-size: 2rem;
+  --avatar-radius: calc(var(--radius) * 2);
   @apply size-8;
+
+  .avatar__fallback {
+    @apply text-xs;
+  }
 }
 
 .avatar--md {
@@ -28,6 +38,7 @@
 }
 
 .avatar--lg {
+  --avatar-size: 3rem;
   @apply size-12;
 
   .avatar__fallback {
@@ -37,23 +48,23 @@
 
 /* Color modifiers for fallback */
 .avatar__fallback--accent {
-  @apply text-accent;
+  @apply text-accent-soft-foreground;
 }
 
 .avatar__fallback--default {
-  @apply text-default-foreground;
+  @apply text-default-soft-foreground;
 }
 
 .avatar__fallback--success {
-  @apply text-success;
+  @apply text-success-soft-foreground;
 }
 
 .avatar__fallback--warning {
-  @apply text-warning;
+  @apply text-warning-soft-foreground;
 }
 
 .avatar__fallback--danger {
-  @apply text-danger;
+  @apply text-danger-soft-foreground;
 }
 
 /* Variant modifiers */
@@ -71,6 +82,10 @@
 
 .avatar--soft .avatar__fallback--warning {
   @apply bg-warning-soft text-warning-soft-foreground;
+}
+
+.avatar--soft .avatar__fallback--default {
+  @apply bg-default-soft text-default-soft-foreground;
 }
 
 .avatar--soft .avatar__fallback--danger {

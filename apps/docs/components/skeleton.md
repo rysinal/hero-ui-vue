@@ -75,6 +75,14 @@ demo-preview=../demos/skeleton-single-shimmer.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/skeleton-custom-styles.vue
+
+:::
+
 ## API
 
 | Prop | Type | Default | Description |

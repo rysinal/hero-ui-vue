@@ -58,9 +58,16 @@ const finalSideOffset = computed(() => requestedSideOffset.value - arrowMainAxis
 const finalAvoidCollisions = computed(() => props.avoidCollisions ?? props.shouldFlip)
 // radix PopoverContent already renders role="dialog"; label that single dialog
 // layer with the heading id, but defer to an explicit consumer attribute.
-const ariaLabelledBy = computed(
-  () => context?.headingId.value ?? (attrs['aria-labelledby'] as string | undefined),
-)
+const ariaLabelledBy = () => (attrs['aria-labelledby'] as string | undefined)
+  ?? (attrs['aria-label'] ? undefined : context?.headingId.value)
+
+const focusDialog = (event: Event) => {
+  if (event.defaultPrevented || !(event.target instanceof HTMLElement)) return
+  const dialog = event.target.querySelector<HTMLElement>('[data-slot="popover-dialog"]')
+  if (!dialog) return
+  event.preventDefault()
+  dialog.focus({ preventScroll: true })
+}
 
 provide(POPOVER_CONTENT_CONTEXT_KEY, {
   arrowHeight,
@@ -78,7 +85,7 @@ provide(POPOVER_CONTENT_CONTEXT_KEY, {
       v-bind="attrs"
       :align="align"
       :align-offset="alignOffset"
-      :aria-labelledby="ariaLabelledBy"
+      :aria-labelledby="ariaLabelledBy()"
       :arrow-padding="arrowPadding"
       :avoid-collisions="finalAvoidCollisions"
       :class="contentClass"
@@ -89,6 +96,7 @@ provide(POPOVER_CONTENT_CONTEXT_KEY, {
       :side="placement"
       :side-offset="finalSideOffset"
       data-slot="popover-content"
+      @open-auto-focus="focusDialog"
     >
       <slot :close="context?.close" />
     </PopoverContent>

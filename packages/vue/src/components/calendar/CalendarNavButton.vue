@@ -35,12 +35,13 @@ const navigate = () => {
 
 const slotName = computed(() => calendarSlotName(context, 'nav-button'))
 const iconSlotName = computed(() => calendarSlotName(context, 'nav-button-icon'))
+const navigationUnit = computed(() => context?.view.value.kind === 'months' ? 'month' : 'page')
 </script>
 
 <template>
   <button
     :slot="props.slot"
-    :aria-label="isPrevious ? 'Previous month' : 'Next month'"
+    :aria-label="`${isPrevious ? 'Previous' : 'Next'} ${navigationUnit}`"
     :class="buttonClass"
     :data-disabled="dataAttr(isDisabled)"
     :disabled="isDisabled"

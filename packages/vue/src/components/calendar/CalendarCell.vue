@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, nextTick } from 'vue'
 import { getLocalTimeZone, isSameDay, isSameMonth, today, type CalendarDate } from '@internationalized/date'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { CALENDAR_CONTEXT_KEY, CALENDAR_GRID_CONTEXT_KEY, calendarSlotName } from './context'
@@ -14,14 +14,18 @@ const context = inject(CALENDAR_CONTEXT_KEY, null)
 const grid = inject(CALENDAR_GRID_CONTEXT_KEY, null)
 
 const isOutsideMonth = computed(() =>
-  grid?.month.value ? !isSameMonth(props.date, grid.month.value) : false,
+  context?.view.value.kind === 'months' && grid?.month.value ? !isSameMonth(props.date, grid.month.value) : false,
 )
+const isOutsideView = computed(() => {
+  const view = context?.view.value
+  return Boolean(view && (props.date.compare(view.start) < 0 || props.date.compare(view.end) > 0))
+})
 const isUnavailable = computed(() => context?.isDateUnavailable(props.date) ?? false)
 const isOutOfRange = computed(() => context?.isDateOutOfRange(props.date) ?? false)
 const isDisabled = computed(
-  () => (context?.isDisabled.value ?? false) || isOutOfRange.value || isUnavailable.value,
+  () => (context?.isDisabled.value ?? false) || isOutOfRange.value || isUnavailable.value || isOutsideView.value,
 )
-const isSelected = computed(() => context?.isSelected(props.date) ?? false)
+const isSelected = computed(() => !isDisabled.value && (context?.isSelected(props.date) ?? false))
 const isToday = computed(() => isSameDay(props.date, today(getLocalTimeZone())))
 
 // Range highlighting only exists when a RangeCalendar supplies it.
@@ -63,7 +67,7 @@ const choose = () => {
 
 /** Roving tabindex: only the focused date is a tab stop within the grid. */
 const isFocused = computed(() =>
-  context?.focusedDate.value ? isSameDay(props.date, context.focusedDate.value) : false,
+  !isOutsideMonth.value && context?.focusedDate.value ? isSameDay(props.date, context.focusedDate.value) : false,
 )
 
 const fullDateLabel = computed(() =>
@@ -94,7 +98,9 @@ const handleKeydown = (event: KeyboardEvent) => {
   ]
   if (navigationKeys.includes(event.key)) {
     event.preventDefault()
+    const calendar = (event.currentTarget as HTMLElement).closest('[data-slot="calendar"], [data-slot="range-calendar"]')
     context?.moveFocusedDate(event.key, props.date, event.shiftKey)
+    nextTick(() => calendar?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')?.focus())
   }
 }
 </script>
@@ -105,11 +111,13 @@ const handleKeydown = (event: KeyboardEvent) => {
     :aria-label="fullDateLabel"
     :aria-selected="isSelected"
     :class="cellClass"
+    :data-date="props.date.toString()"
     :data-disabled="dataAttr(isDisabled)"
     :data-outside-month="dataAttr(isOutsideMonth)"
+    :data-outside-visible-range="dataAttr(isOutsideView)"
     :data-selection-end="dataAttr(isRangeEnd)"
     :data-selection-start="dataAttr(isRangeStart)"
-    :data-selected="dataAttr(isSelected || isInRange)"
+    :data-selected="dataAttr(isSelected || (isInRange && !isDisabled))"
     :data-today="dataAttr(isToday)"
     :data-unavailable="dataAttr(isUnavailable)"
     :tabindex="isDisabled || !isFocused ? -1 : 0"
@@ -118,6 +126,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     v-bind="interactionAttrs"
     @click="choose"
     @keydown="handleKeydown"
+    @pointerenter="!isDisabled && context?.highlight?.(props.date)"
     v-on="interactionHandlers"
   >
     <!-- Range cells carry an inner span the CSS styles; plain cells do not. -->

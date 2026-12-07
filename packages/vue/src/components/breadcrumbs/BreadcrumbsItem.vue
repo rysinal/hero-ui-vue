@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, defineComponent, inject } from 'vue'
+import { computed, defineComponent, inject, type Component } from 'vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { BREADCRUMBS_CONTEXT_KEY } from './context'
 
 interface BreadcrumbsItemProps {
+  as?: string | Component
   class?: string
   href?: string
   isCurrent?: boolean
@@ -41,7 +42,7 @@ const handleClick = (event: MouseEvent) => {
 </script>
 
 <template>
-  <li :class="itemClass" data-slot="breadcrumbs-item">
+  <component :is="as ?? 'li'" :class="itemClass" data-slot="breadcrumbs-item">
     <component
       :is="linkTag"
       :class="linkClass"
@@ -76,5 +77,5 @@ const handleClick = (event: MouseEvent) => {
       </svg>
       <span v-else>/</span>
     </span>
-  </li>
+  </component>
 </template>

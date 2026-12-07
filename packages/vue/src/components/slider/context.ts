@@ -1,4 +1,4 @@
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { ComputedRef, InjectionKey, ShallowRef } from 'vue'
 import type { sliderVariants } from '@rysinal/heroui-vue-styles'
 
 export type SliderOrientation = 'horizontal' | 'vertical'
@@ -17,8 +17,15 @@ export interface SliderState {
 }
 
 export interface SliderContextValue {
+  ariaLabel: ComputedRef<string | undefined>
+  labelledBy: ComputedRef<string | undefined>
+  labelId: ShallowRef<string | undefined>
+  direction: ComputedRef<'ltr' | 'rtl'>
+  bounds: ComputedRef<{ min: number; max: number; step: number }>
+  formatValue: (value: number) => string
   slots: ComputedRef<ReturnType<typeof sliderVariants>>
   state: ComputedRef<SliderState>
+  setKeyboardValue: (index: number, value: number) => void
 }
 
 export const SLIDER_CONTEXT_KEY: InjectionKey<SliderContextValue> = Symbol('HeroUISliderContext')

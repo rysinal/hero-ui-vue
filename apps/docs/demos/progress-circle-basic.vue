@@ -1,9 +1,10 @@
 <template>
-  <div class="flex items-center gap-5">
-    <ProgressCircle :value="32" size="sm" />
-    <ProgressCircle :value="68" color="success" />
-    <ProgressCircle color="warning" size="lg" />
-  </div>
+  <ProgressCircle v-bind="$attrs" aria-label="Loading">
+    <ProgressCircle.Track>
+      <ProgressCircle.TrackCircle />
+      <ProgressCircle.FillCircle />
+    </ProgressCircle.Track>
+  </ProgressCircle>
 </template>
 
 <script setup>

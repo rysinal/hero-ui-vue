@@ -120,7 +120,23 @@ demo-preview=../demos/radio-group-on-surface.vue
 
 :::preview
 
-demo-preview=../demos/radio-group-delivery-payment.vue
+demo-preview=../demos/radio-group-delivery-and-payment.vue
+
+:::
+
+### Render Function
+
+:::preview
+
+demo-preview=../demos/radio-group-custom-render-function.vue
+
+:::
+
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/radio-group-custom-styles.vue
 
 :::
 

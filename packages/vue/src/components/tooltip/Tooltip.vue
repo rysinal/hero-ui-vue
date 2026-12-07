@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, provide, useSlots } from 'vue'
+import { computed, onBeforeUnmount, provide, ref, useSlots, watch } from 'vue'
 import { TooltipProvider, TooltipRoot } from 'radix-vue'
 import { tooltipVariants } from '@rysinal/heroui-vue-styles'
+import { useCSSVariable } from '../../composables'
 import TooltipTrigger from './TooltipTrigger.vue'
 import { TOOLTIP_CONTEXT_KEY } from './context'
 
@@ -17,9 +18,9 @@ interface TooltipProps {
 }
 
 const props = withDefaults(defineProps<TooltipProps>(), {
-  closeDelay: 0,
+  closeDelay: undefined,
   defaultOpen: false,
-  delay: 700,
+  delay: undefined,
   isDisabled: false,
   isOpen: undefined,
 })
@@ -30,8 +31,53 @@ const emit = defineEmits<{
 }>()
 
 const slots = computed(() => tooltipVariants())
+const delayToken = useCSSVariable('--tooltip-delay')
+const closeDelayToken = useCSSVariable('--tooltip-close-delay')
+const cssTime = (token: string | undefined, fallback: number) => {
+  const time = Number.parseFloat(token ?? '')
+  if (!Number.isFinite(time)) return fallback
+  return Math.max(0, token?.endsWith('s') && !token.endsWith('ms') ? time * 1000 : time)
+}
+const openingDelay = computed(() => props.delay ?? cssTime(delayToken.value, 1500))
+const closingDelay = computed(() => props.closeDelay ?? cssTime(closeDelayToken.value, 500))
+const internalOpen = ref(props.defaultOpen)
+const isOpen = computed(() => props.isOpen ?? internalOpen.value)
+let closeTimer: ReturnType<typeof setTimeout> | undefined
+let hoverClose = false
 
-provide(TOOLTIP_CONTEXT_KEY, { slots })
+const cancelClose = () => {
+  clearTimeout(closeTimer)
+  closeTimer = undefined
+}
+
+const commitOpen = (value: boolean) => {
+  cancelClose()
+  if (value === isOpen.value) return
+  if (props.isOpen === undefined) internalOpen.value = value
+  emit('update:isOpen', value)
+  emit('openChange', value)
+}
+
+provide(TOOLTIP_CONTEXT_KEY, {
+  slots,
+  beginHover(event) {
+    if (event.pointerType === 'touch') return
+    hoverClose = true
+    cancelClose()
+  },
+  cancelClose,
+  dismissWithoutDelay() {
+    hoverClose = false
+    if (closeTimer !== undefined) commitOpen(false)
+  },
+  leaveTrigger(event) {
+    const next = event.relatedTarget
+    if (next instanceof Element && next.closest('[data-tooltip-trigger]')) hoverClose = false
+  },
+})
+
+watch(() => props.isOpen, cancelClose)
+onBeforeUnmount(cancelClose)
 
 const slotContent = useSlots()
 
@@ -56,17 +102,19 @@ const hasComposedTrigger = computed(() => {
 })
 
 const handleOpenChange = (value: boolean) => {
-  emit('update:isOpen', value)
-  emit('openChange', value)
+  if (value || !hoverClose || closingDelay.value <= 0) {
+    commitOpen(value)
+  } else if (isOpen.value && closeTimer === undefined) {
+    closeTimer = setTimeout(() => commitOpen(false), closingDelay.value)
+  }
 }
 </script>
 
 <template>
-  <TooltipProvider :delay-duration="props.delay" :skip-delay-duration="props.closeDelay">
+  <TooltipProvider :delay-duration="openingDelay" :skip-delay-duration="500">
     <TooltipRoot
-      :default-open="props.defaultOpen"
       :disabled="props.isDisabled"
-      :open="props.isOpen"
+      :open="isOpen"
       data-slot="tooltip-root"
       @update:open="handleOpenChange"
     >

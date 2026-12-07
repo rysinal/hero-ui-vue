@@ -94,21 +94,23 @@
   );
 
   /* Soft Colors */
-  --color-accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
-  --color-accent-soft-foreground: var(--accent);
-  --color-accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
+  --color-default-soft: var(--default-soft);
+  --color-default-soft-foreground: var(--default-soft-foreground);
+  --color-accent-soft: var(--accent-soft, color-mix(in oklab, var(--accent) 15%, transparent));
+  --color-accent-soft-foreground: var(--accent-soft-foreground, var(--accent));
+  --color-accent-soft-hover: var(--accent-soft-hover, color-mix(in oklab, var(--accent) 20%, transparent));
 
   --color-danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
-  --color-danger-soft-foreground: var(--danger);
+  --color-danger-soft-foreground: var(--danger-soft-foreground, var(--danger));
   --color-danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
 
-  --color-warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
-  --color-warning-soft-foreground: var(--warning);
-  --color-warning-soft-hover: color-mix(in oklab, var(--warning) 20%, transparent);
+  --color-warning-soft: var(--warning-soft, color-mix(in oklab, var(--warning) 15%, transparent));
+  --color-warning-soft-foreground: var(--warning-soft-foreground, var(--warning));
+  --color-warning-soft-hover: var(--warning-soft-hover, color-mix(in oklab, var(--warning) 20%, transparent));
 
-  --color-success-soft: color-mix(in oklab, var(--success) 15%, transparent);
-  --color-success-soft-foreground: var(--success);
-  --color-success-soft-hover: color-mix(in oklab, var(--success) 20%, transparent);
+  --color-success-soft: var(--success-soft, color-mix(in oklab, var(--success) 15%, transparent));
+  --color-success-soft-foreground: var(--success-soft-foreground, var(--success));
+  --color-success-soft-hover: var(--success-soft-hover, color-mix(in oklab, var(--success) 20%, transparent));
 
   /* Separator Colors - Levels */
   --color-separator-secondary: color-mix(
@@ -175,7 +177,7 @@
 
   @keyframes skeleton {
     100% {
-      transform: translateX(200%);
+      transform: translateX(calc(var(--skeleton-shimmer-direction, 1) * 200%));
     }
   }
 
@@ -263,18 +265,20 @@
       var(--field-border, var(--border)) 74%,
       var(--field-foreground, var(--foreground)) 22%
     );
-    --color-accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
-    --color-accent-soft-foreground: var(--accent);
-    --color-accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
+    --color-default-soft: var(--default-soft);
+    --color-default-soft-foreground: var(--default-soft-foreground);
+    --color-accent-soft: var(--accent-soft, color-mix(in oklab, var(--accent) 15%, transparent));
+    --color-accent-soft-foreground: var(--accent-soft-foreground, var(--accent));
+    --color-accent-soft-hover: var(--accent-soft-hover, color-mix(in oklab, var(--accent) 20%, transparent));
     --color-danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
-    --color-danger-soft-foreground: var(--danger);
+    --color-danger-soft-foreground: var(--danger-soft-foreground, var(--danger));
     --color-danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
-    --color-warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
-    --color-warning-soft-foreground: var(--warning);
-    --color-warning-soft-hover: color-mix(in oklab, var(--warning) 20%, transparent);
-    --color-success-soft: color-mix(in oklab, var(--success) 15%, transparent);
-    --color-success-soft-foreground: var(--success);
-    --color-success-soft-hover: color-mix(in oklab, var(--success) 20%, transparent);
+    --color-warning-soft: var(--warning-soft, color-mix(in oklab, var(--warning) 15%, transparent));
+    --color-warning-soft-foreground: var(--warning-soft-foreground, var(--warning));
+    --color-warning-soft-hover: var(--warning-soft-hover, color-mix(in oklab, var(--warning) 20%, transparent));
+    --color-success-soft: var(--success-soft, color-mix(in oklab, var(--success) 15%, transparent));
+    --color-success-soft-foreground: var(--success-soft-foreground, var(--success));
+    --color-success-soft-hover: var(--success-soft-hover, color-mix(in oklab, var(--success) 20%, transparent));
     --color-separator-secondary: color-mix(
       in oklab,
       var(--surface) 85%,
@@ -296,6 +300,8 @@
     --radius-3xl: calc(var(--radius) * 3);
     --radius-4xl: calc(var(--radius) * 4);
     --ease-smooth: ease;
+    --ease-linear: linear;
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
     --ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19);
     --ease-in-quart: cubic-bezier(0.895, 0.03, 0.685, 0.22);

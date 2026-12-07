@@ -1,13 +1,11 @@
-<template>
-  <div class="flex gap-3">
-    <ToggleButton default-selected>Bold</ToggleButton>
-    <ToggleButton variant="ghost">Italic</ToggleButton>
-    <ToggleButton :is-icon-only="true" aria-label="Star">
-      ★
-    </ToggleButton>
-  </div>
-</template>
-
-<script setup>
+<script setup lang="ts">
 import { ToggleButton } from '@rysinal/heroui-vue'
+import HeartIcon from './toggle-button-heart-icon.vue'
 </script>
+
+<template>
+  <ToggleButton v-bind="$attrs">
+    <HeartIcon />
+    Like
+  </ToggleButton>
+</template>

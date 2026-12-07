@@ -2,7 +2,9 @@
   <CheckboxGroup
     v-slot="{ value }"
     v-model="selectedInterests"
+    as="div"
     class="demo-checkbox-group-render"
+    data-custom="foo"
     name="interests"
   >
     <Label>Select your interests</Label>
@@ -23,7 +25,7 @@
       <Description>Passionate about content creation</Description>
     </Checkbox>
 
-    <Description>Rendered with scoped slot value: {{ value.join(', ') || 'None' }}</Description>
+    <p class="text-xs text-muted">Selected: {{ value.join(', ') || 'None' }}</p>
   </CheckboxGroup>
 </template>
 

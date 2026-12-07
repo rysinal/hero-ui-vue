@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, provide, ref, shallowRef, useId, watch } from 'vue'
 import type { DateValue } from '@internationalized/date'
 import { datePickerVariants } from '@rysinal/heroui-vue-styles'
 import { PopoverRoot } from 'radix-vue'
@@ -8,7 +8,10 @@ import { DATE_FIELD_CONTEXT_KEY } from '../date-field/context'
 import { DATE_SELECTION_HOST_KEY } from '../calendar/context'
 import { buildSegments, type DateGranularity } from '../date-input-group/segments'
 import type { DateSegmentType } from '../date-input-group/context'
-import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
+import { adjustDateSegment, replaceCalendarDate, setDateSegment } from '../date-input-group/date-edits'
+import { LABEL_TEXT_ONLY_KEY } from '../label/context'
+import { provideFieldLabels } from '../select/useSelectFieldId'
+import { getLocalTimeZone, today } from '@internationalized/date'
 import { DATE_PICKER_CONTEXT_KEY } from './context'
 
 interface DatePickerProps {
@@ -20,6 +23,8 @@ interface DatePickerProps {
   maxValue?: DateValue
   granularity?: DateGranularity
   hourCycle?: 12 | 24
+  hideTimeZone?: boolean
+  shouldForceLeadingZeros?: boolean
   locale?: string
   name?: string
   isDisabled?: boolean
@@ -36,6 +41,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   defaultValue: null,
   granularity: 'day',
   hourCycle: 12,
+  shouldForceLeadingZeros: undefined,
   isDisabled: false,
   isInvalid: false,
   isOpen: undefined,
@@ -96,7 +102,7 @@ watch(isOpen, (open) => {
 onBeforeUnmount(() => window.removeEventListener('keydown', markKeyboardIntent, true))
 
 const segments = computed(() =>
-  buildSegments(value.value, props.locale, props.granularity, props.hourCycle),
+  buildSegments(value.value, props.locale, props.granularity, props.hourCycle, props),
 )
 
 const isOutOfRange = computed(() => {
@@ -123,32 +129,22 @@ const applySegment = (type: DateSegmentType, apply: (current: DateValue) => Date
 }
 
 const setSegment = (type: DateSegmentType, next: number) => {
-  applySegment(type, (current) => {
-    const base = new CalendarDate(current.year, current.month, current.day)
-    if (type === 'year') return base.set({ year: next })
-    if (type === 'month') return base.set({ month: next })
-    if (type === 'day') return base.set({ day: next })
-    return base
-  })
+  applySegment(type, (current) => setDateSegment(current, type, next, props.hourCycle))
 }
 
 const adjustSegment = (type: DateSegmentType, delta: number) => {
-  applySegment(type, (current) => {
-    const base = new CalendarDate(current.year, current.month, current.day)
-    if (type === 'year') return base.add({ years: delta })
-    if (type === 'month') return base.add({ months: delta })
-    if (type === 'day') return base.add({ days: delta })
-    return base
-  })
+  applySegment(type, (current) => adjustDateSegment(current, type, delta))
 }
 
 /** Picking a day in the calendar fills the field and dismisses the popover. */
 const selectFromCalendar = (next: DateValue) => {
-  commit(next)
+  commit(replaceCalendarDate(value.value, next))
   setOpen(false)
 }
 
 // The field parts read from this, so DateField.Group works unchanged inside.
+provideFieldLabels(ref(`heroui-date-picker-${useId()}`))
+provide(LABEL_TEXT_ONLY_KEY, 'group')
 provide(DATE_FIELD_CONTEXT_KEY, {
   adjustSegment,
   isDisabled: computed(() => props.isDisabled),

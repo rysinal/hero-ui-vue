@@ -50,6 +50,10 @@ demo-preview=../demos/date-picker-form-example.vue
 
 ## Format Options
 
+Set `granularity` and `hourCycle` to choose the clock precision and cycle.
+Use `hideTimeZone` to hide the display of a zoned value's time zone without
+changing the stored value, and `shouldForceLeadingZeros` to control padding.
+
 :::preview
 
 demo-preview=../demos/date-picker-format-options.vue
@@ -85,5 +89,13 @@ demo-preview=../demos/date-picker-with-custom-indicator.vue
 :::preview
 
 demo-preview=../demos/date-picker-with-validation.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/date-picker-custom-styles.vue
 
 :::

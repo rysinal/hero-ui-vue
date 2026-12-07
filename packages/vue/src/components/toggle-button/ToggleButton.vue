@@ -12,6 +12,7 @@ interface ToggleButtonProps {
   class?: string
   defaultSelected?: boolean
   disabled?: boolean
+  fullWidth?: boolean
   /** Identifies this button inside a ToggleButtonGroup that drives selection. */
   id?: ToggleButtonGroupKey
   isDisabled?: boolean
@@ -44,6 +45,7 @@ const group = inject(TOGGLE_BUTTON_GROUP_CONTEXT_KEY, null)
 const isGroupControlled = computed(
   () => group !== null && group.selectionMode.value !== undefined && props.id !== undefined,
 )
+const isRadio = computed(() => group?.selectionMode.value === 'single')
 
 const internalSelected = ref(props.defaultSelected)
 const controlledSelected = computed(() => props.selected ?? props.isSelected)
@@ -54,10 +56,17 @@ const isSelected = computed(() => {
 })
 
 const finalIsDisabled = computed(
-  () => props.disabled ?? props.isDisabled ?? group?.isDisabled.value,
+  () => group?.isDisabled.value || (props.disabled ?? props.isDisabled),
 )
 const finalSize = computed(() => props.size ?? group?.size.value)
-const { interactionAttrs, interactionHandlers } = useInteractionStates(() => finalIsDisabled.value)
+const {
+  interactionAttrs,
+  interactionHandlers,
+  isFocused,
+  isFocusVisible,
+  isHovered,
+  isPressed,
+} = useInteractionStates(() => finalIsDisabled.value)
 
 watch(
   () => props.defaultSelected,
@@ -70,6 +79,7 @@ const toggleClass = computed(() =>
   composeTwClasses(
     props.class,
     toggleButtonVariants({
+      fullWidth: props.fullWidth,
       isIconOnly: props.isIconOnly,
       size: finalSize.value,
       variant: props.variant,
@@ -90,10 +100,19 @@ const handlePressedChange = (nextPressed: boolean) => {
   emit('update:selected', nextPressed)
   emit('change', nextPressed)
 }
+
+function syncFocusVisible(event: Event) {
+  if (isFocused.value && event.currentTarget instanceof Element) {
+    isFocusVisible.value = event.currentTarget.matches(':focus-visible')
+  }
+}
 </script>
 
 <template>
   <Toggle
+    :role="isRadio ? 'radio' : undefined"
+    :aria-checked="isRadio ? isSelected : undefined"
+    :aria-pressed="isRadio ? undefined : isSelected"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :class="toggleClass"
     :data-disabled="dataAttr(finalIsDisabled)"
@@ -103,8 +122,17 @@ const handlePressedChange = (nextPressed: boolean) => {
     data-slot="toggle-button"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"
+    @keyup="syncFocusVisible"
+    @pointerup="syncFocusVisible"
     @update:pressed="handlePressedChange"
   >
-    <slot :is-selected="isSelected" />
+    <slot
+      :is-disabled="Boolean(finalIsDisabled)"
+      :is-focused="isFocused"
+      :is-focus-visible="isFocusVisible"
+      :is-hovered="isHovered"
+      :is-pressed="isPressed"
+      :is-selected="isSelected"
+    />
   </Toggle>
 </template>

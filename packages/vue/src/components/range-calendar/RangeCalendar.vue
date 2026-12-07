@@ -4,8 +4,8 @@ import {
   CalendarDate,
   getLocalTimeZone,
   isSameDay,
-  startOfMonth,
   today,
+  toCalendarDate,
   type DateValue,
 } from '@internationalized/date'
 import { rangeCalendarVariants } from '@rysinal/heroui-vue-styles'
@@ -13,6 +13,7 @@ import { composeTwClasses, dataAttr, getGregorianYearOffset } from '../../utils'
 import { YEAR_PICKER_CONTEXT_KEY } from '../calendar-year-picker/context'
 import { createCalendarKeyboard } from '../calendar/calendarKeyboard'
 import { CALENDAR_CONTEXT_KEY, type DayOfWeek } from '../calendar/context'
+import { clampCalendarDate, useCalendarView, type CalendarSelectionAlignment, type CalendarVisibleDuration } from '../calendar/useCalendarView'
 import { RANGE_SELECTION_HOST_KEY } from './context'
 
 export interface DateRange {
@@ -24,18 +25,23 @@ interface RangeCalendarProps {
   class?: string
   /** Selected range. Supports `v-model`. */
   modelValue?: DateRange | null
+  value?: DateRange | null
   defaultValue?: DateRange | null
   focusedValue?: DateValue
   defaultFocusedValue?: DateValue
   minValue?: DateValue
   maxValue?: DateValue
-  isDateUnavailable?: (date: DateValue) => boolean
+  isDateUnavailable?: (date: DateValue, anchorDate: CalendarDate | null) => boolean
   isDisabled?: boolean
   isReadOnly?: boolean
   isInvalid?: boolean
   /** Lets a range span days that are themselves unavailable. */
   allowsNonContiguousRanges?: boolean
   visibleMonths?: number
+  visibleDuration?: CalendarVisibleDuration
+  weeksInMonth?: number
+  selectionAlignment?: CalendarSelectionAlignment
+  pageBehavior?: 'visible' | 'single'
   locale?: string
   /** Starts each week on this day instead of the one the locale implies. */
   firstDayOfWeek?: DayOfWeek
@@ -71,8 +77,7 @@ const emit = defineEmits<{
   yearPickerOpenChange: [value: boolean]
 }>()
 
-const toCalendar = (date: DateValue): CalendarDate =>
-  new CalendarDate(date.year, date.month, date.day)
+const clampDate = (date: DateValue) => clampCalendarDate(toCalendarDate(date), props.minValue, props.maxValue)
 
 const internalValue = shallowRef<DateRange | null>(props.defaultValue)
 // A host such as DateRangePicker owns the range and merely borrows this
@@ -80,28 +85,22 @@ const internalValue = shallowRef<DateRange | null>(props.defaultValue)
 const host = inject(RANGE_SELECTION_HOST_KEY, null)
 const value = computed(() => {
   if (host) return host.value.value
-  return props.modelValue === undefined ? internalValue.value : props.modelValue
+  if (props.modelValue !== undefined) return props.modelValue
+  return props.value === undefined ? internalValue.value : props.value
 })
 
 /** The first click of a new range, before the second click completes it. */
 const anchor = shallowRef<CalendarDate | null>(null)
+const hoveredEnd = shallowRef<CalendarDate | null>(null)
 
 const initialFocus =
-  props.defaultFocusedValue ?? props.defaultValue?.start ?? today(getLocalTimeZone())
-const internalFocused = shallowRef<CalendarDate>(toCalendar(initialFocus))
+  props.defaultFocusedValue ?? value.value?.start ?? today(getLocalTimeZone())
+const internalFocused = shallowRef<CalendarDate>(clampDate(initialFocus))
 const focusedDate = computed(() =>
-  props.focusedValue === undefined ? internalFocused.value : toCalendar(props.focusedValue),
+  clampDate(props.focusedValue ?? internalFocused.value),
 )
 
 const slots = computed(() => rangeCalendarVariants())
-const calendarClass = computed(() => composeTwClasses(props.class, slots.value.base()))
-
-const visibleMonths = computed(() => {
-  const first = startOfMonth(focusedDate.value)
-  return Array.from({ length: props.visibleMonths }, (_, index) =>
-    startOfMonth(first.add({ months: index })),
-  )
-})
 
 const isDateOutOfRange = (date: DateValue) => {
   if (props.minValue && date.compare(props.minValue) < 0) return true
@@ -109,9 +108,10 @@ const isDateOutOfRange = (date: DateValue) => {
   return false
 }
 
-const isDateUnavailable = (date: DateValue) => props.isDateUnavailable?.(date) ?? false
+const isDateUnavailable = (date: DateValue) => props.isDateUnavailable?.(date, anchor.value) ?? false
 
 const setFocusedDate = (date: CalendarDate) => {
+  hoveredEnd.value = null
   if (props.focusedValue === undefined) internalFocused.value = date
   emit('update:focusedValue', date)
 }
@@ -119,13 +119,20 @@ const setFocusedDate = (date: CalendarDate) => {
 const isSelectableDay = (date: CalendarDate) =>
   !props.isDisabled && !isDateOutOfRange(date) && !isDateUnavailable(date)
 
+const viewContext = useCalendarView(props, focusedDate, setFocusedDate)
+const { view, visibleMonths } = viewContext
+const calendarClass = computed(() => composeTwClasses(props.class, slots.value.base()))
+
 // APG date-grid keys, shared with Calendar.
 const moveFocusedDate = createCalendarKeyboard({
-  locale: props.locale,
-  firstDayOfWeek: props.firstDayOfWeek,
+  locale: () => props.locale,
+  firstDayOfWeek: () => props.firstDayOfWeek,
   isSelectable: isSelectableDay,
   isOutOfRange: isDateOutOfRange,
   setFocusedDate,
+  view,
+  nextPage: viewContext.goToNextMonth,
+  previousPage: viewContext.goToPreviousMonth,
 })
 
 const commit = (range: DateRange) => {
@@ -133,7 +140,7 @@ const commit = (range: DateRange) => {
     host.select(range)
     return
   }
-  if (props.modelValue === undefined) internalValue.value = range
+  if (props.modelValue === undefined && props.value === undefined) internalValue.value = range
   emit('update:modelValue', range)
   emit('change', range)
 }
@@ -142,10 +149,10 @@ const commit = (range: DateRange) => {
 const spanIsSelectable = (start: DateValue, end: DateValue) => {
   if (props.allowsNonContiguousRanges || !props.isDateUnavailable) return true
 
-  let cursor = toCalendar(start)
-  const last = toCalendar(end)
+  let cursor = toCalendarDate(start)
+  const last = toCalendarDate(end)
   while (cursor.compare(last) <= 0) {
-    if (props.isDateUnavailable(cursor)) return false
+    if (isDateUnavailable(cursor)) return false
     cursor = cursor.add({ days: 1 })
   }
   return true
@@ -163,63 +170,51 @@ const select = (date: CalendarDate) => {
   }
 
   const [start, end] = anchor.value.compare(date) <= 0 ? [anchor.value, date] : [date, anchor.value]
+  const canSelect = spanIsSelectable(start, end)
   anchor.value = null
+  hoveredEnd.value = null
 
-  if (!spanIsSelectable(start, end)) return
+  if (!canSelect) return
 
   commit({ end, start })
   setFocusedDate(date)
 }
 
-const canGoPrevious = computed(() => {
-  if (!props.minValue) return true
-  const previous = startOfMonth(focusedDate.value).subtract({ months: 1 })
-  return previous.add({ months: 1 }).subtract({ days: 1 }).compare(props.minValue) >= 0
-})
-
-const canGoNext = computed(() => {
-  if (!props.maxValue) return true
-  return startOfMonth(focusedDate.value)
-    .add({ months: props.visibleMonths })
-    .compare(props.maxValue) <= 0
+const highlightedRange = computed(() => {
+  const start = anchor.value
+  if (!start) return value.value
+  const end = hoveredEnd.value ?? focusedDate.value
+  const [from, to] = start.compare(end) <= 0 ? [start, end] : [end, start]
+  return spanIsSelectable(from, to) ? { start: from, end: to } : { start, end: start }
 })
 
 const inRange = (date: DateValue) => {
-  const range = value.value
+  const range = highlightedRange.value
   if (!range) return false
-  return date.compare(range.start) >= 0 && date.compare(range.end) <= 0
+  return !isDateUnavailable(date) && date.compare(range.start) >= 0 && date.compare(range.end) <= 0
 }
 
 // Reuse Calendar's context so every Calendar part works unchanged.
 provide(CALENDAR_CONTEXT_KEY, {
-  canGoNext,
-  canGoPrevious,
+  ...viewContext,
   firstDayOfWeek: computed(() => props.firstDayOfWeek),
   focusedDate,
-  goToNextMonth: () => {
-    if (canGoNext.value) setFocusedDate(startOfMonth(focusedDate.value).add({ months: 1 }))
-  },
-  goToPreviousMonth: () => {
-    if (canGoPrevious.value) setFocusedDate(startOfMonth(focusedDate.value).subtract({ months: 1 }))
-  },
+  highlight: (date) => { if (anchor.value && isSelectableDay(date)) hoveredEnd.value = date },
   isDateOutOfRange,
   isDateUnavailable,
   isDisabled: computed(() => props.isDisabled),
+  isMultiSelectable: computed(() => false),
   isInRange: inRange,
-  isRangeEnd: (date) => (value.value ? isSameDay(date, value.value.end) : false),
-  isRangeStart: (date) => (value.value ? isSameDay(date, value.value.start) : false),
+  isRangeEnd: (date) => (highlightedRange.value ? isSameDay(date, highlightedRange.value.end) : false),
+  isRangeStart: (date) => (highlightedRange.value ? isSameDay(date, highlightedRange.value.start) : false),
   isReadOnly: computed(() => props.isReadOnly),
-  isSelected: (date) => {
-    if (anchor.value && isSameDay(date, anchor.value)) return true
-    return inRange(date)
-  },
+  isSelected: inRange,
   locale: computed(() => props.locale),
   moveFocusedDate,
   select,
   setFocusedDate,
   slotPrefix: computed(() => 'range-calendar' as const),
   slots: computed(() => slots.value as never),
-  visibleMonths,
 })
 
 // Year picker. The parts are optional, so this is provided unconditionally and
@@ -258,12 +253,12 @@ provide(YEAR_PICKER_CONTEXT_KEY, {
 <template>
   <div
     ref="calendarRef"
-    :class="calendarClass"
+    :class="[calendarClass, { 'range-calendar--day-view': view.kind === 'days', 'range-calendar--week-view': view.kind === 'weeks' }]"
     :data-disabled="dataAttr(props.isDisabled)"
     :data-invalid="dataAttr(props.isInvalid)"
     data-slot="range-calendar"
     role="group"
   >
-    <slot :focused-date="focusedDate" :value="value" :visible-months="visibleMonths" />
+    <slot :focused-date="focusedDate" :value="value" :visible-months="visibleMonths" :visible-range="view" />
   </div>
 </template>

@@ -224,7 +224,7 @@ export class Color {
       return new Color(rgb.red, rgb.green, rgb.blue, this.alpha, this.format)
     }
 
-    if (channel === 'brightness' || (channel === 'saturation' && this.format === 'hsb')) {
+    if (channel === 'brightness' || (this.format === 'hsb' && (channel === 'saturation' || channel === 'hue'))) {
       const hsb = { ...rgbToHsb(this.red, this.green, this.blue), ...exactOf(this) }
       const updated = { ...hsb, [channel]: next }
       const rgb = hsbToRgb(updated.hue, updated.saturation, updated.brightness)
@@ -250,11 +250,16 @@ export class Color {
   }
 
   toFormat(format: ColorFormat): Color {
-    return new Color(this.red, this.green, this.blue, this.alpha, format, exactOf(this))
+    const exact = exactOf(this)
+    // HSL 和 HSB 的饱和度不是同一个数；跨色域时从 RGB 重新计算。
+    const changesPolarSpace = (format === 'hsb' && exact.lightness !== undefined)
+      || (format === 'hsl' && exact.brightness !== undefined)
+    return new Color(this.red, this.green, this.blue, this.alpha, format, changesPolarSpace ? { hue: exact.hue } : exact)
   }
 
-  toString(format: ColorFormat | 'css' = 'css'): string {
-    const target = format === 'css' ? this.format : format
+  toString(format: ColorFormat | 'css' = this.format): string {
+    const cssFormat = this.format === 'hsb' || (this.format === 'hex' && this.alpha < 1) ? 'rgb' : this.format
+    const target = format === 'css' ? cssFormat : format
 
     if (target === 'hex') {
       const hex = (value: number) => value.toString(16).padStart(2, '0')

@@ -11,12 +11,15 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.1",
+    "@lucide/vue": "1.86.0",
     "@rysinal/heroui-vue-styles": "workspace:*",
     "@rysinal/heroui-vue": "workspace:*",
     "vue": "^3.5.13"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.2.4",
+    "@tanstack/vue-table": "9.3.1",
+    "@tanstack/vue-virtual": "3.13.24",
     "@vitepress-demo-preview/component": "^2.6.2",
     "@vitepress-demo-preview/core": "^0.3.0",
     "@vitepress-demo-preview/plugin": "^1.4.1",

@@ -16,6 +16,22 @@ demo-preview=../demos/fieldset-basic.vue
 
 :::
 
+## On Surface
+
+:::preview
+
+demo-preview=../demos/fieldset-on-surface.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/fieldset-custom-styles.vue
+
+:::
+
 ## API
 
 | Prop | Type | Default | Description |

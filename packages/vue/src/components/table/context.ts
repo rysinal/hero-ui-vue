@@ -1,4 +1,4 @@
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { ComputedRef, InjectionKey, ShallowRef } from 'vue'
 import type { tableVariants } from '@rysinal/heroui-vue-styles'
 
 export type TableKey = string | number
@@ -14,6 +14,8 @@ export interface TableContentSelection {
   selectionMode?: TableSelectionMode
   selectedKeys?: TableKey[]
   onSelectionChange?: (keys: TableKey[]) => void
+  sortDescriptor?: TableSortDescriptor
+  onSortChange?: (descriptor: TableSortDescriptor) => void
 }
 
 export interface TableContextValue {
@@ -29,3 +31,5 @@ export interface TableContextValue {
 }
 
 export const TABLE_CONTEXT_KEY: InjectionKey<TableContextValue> = Symbol('HeroUITableContext')
+export const TABLE_SCROLL_CONTEXT_KEY: InjectionKey<Readonly<ShallowRef<HTMLElement | null>>> = Symbol('HeroUITableScrollContext')
+export const TABLE_COLUMN_RESIZE_KEY: InjectionKey<(width: number) => void> = Symbol('HeroUITableColumnResize')

@@ -91,6 +91,7 @@ describe('Popover', () => {
     expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
     expect(document.querySelector('[data-slot="popover-overlay-arrow"]')).not.toBeNull()
     expect(document.querySelector('[data-test="heading"]')?.tagName).toBe('H3')
+    expect(document.activeElement).toBe(dialog)
   })
 
   it('supports custom heading level and custom content attributes', async () => {

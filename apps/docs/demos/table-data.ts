@@ -23,3 +23,10 @@ export const columns = [
   { id: 'status', name: 'Status' },
   { id: 'email', name: 'Email' },
 ] as const
+
+export const paginatedUsers: TableUser[] = [
+  ...users.slice(0, 5),
+  { email: 'davis@acme.com', id: 6, name: 'Davis Wilson', role: 'Lead Designer', status: 'Active' },
+  { email: 'olivia@acme.com', id: 7, name: 'Olivia Martinez', role: 'Frontend Engineer', status: 'Active' },
+  { email: 'james@acme.com', id: 8, name: 'James Taylor', role: 'Backend Engineer', status: 'Active' },
+]

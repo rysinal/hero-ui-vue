@@ -26,7 +26,7 @@ const fillStyle = computed(() => {
 
   return isVertical
     ? { bottom: round(start), height: size }
-    : { left: round(start), width: size }
+    : { [state.value && context?.direction.value === 'rtl' ? 'right' : 'left']: round(start), width: size }
 })
 </script>
 

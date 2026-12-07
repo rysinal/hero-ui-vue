@@ -64,6 +64,14 @@ body {
   font-weight: 560;
 }
 
+.VPNavBarMenu.menu {
+  width: auto;
+  flex-direction: row;
+  gap: 0;
+  overflow: visible;
+  padding: 0;
+}
+
 .VPSidebar {
   background: var(--doc-sidebar) !important;
   border-right: 1px solid color-mix(in oklch, var(--vp-c-divider), transparent 35%);
@@ -84,29 +92,29 @@ body {
   max-width: 960px !important;
 }
 
-.vp-doc h1 {
+.vp-doc h1:not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   margin-bottom: 10px;
   letter-spacing: 0;
   font-size: clamp(2.25rem, 4vw, 4.4rem);
   line-height: 0.96;
 }
 
-.vp-doc h2 {
+.vp-doc h2:not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   margin-top: 56px;
   padding-top: 18px;
   border-top: 1px solid color-mix(in oklch, var(--vp-c-divider), transparent 35%);
   letter-spacing: 0;
 }
 
-.vp-doc h3 {
+.vp-doc h3:not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   letter-spacing: 0;
 }
 
-.vp-doc p {
+.vp-doc p:not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   line-height: 1.75;
 }
 
-.vp-doc table {
+.vp-doc table:not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   display: table;
   width: 100%;
   overflow: hidden;
@@ -116,12 +124,19 @@ body {
   box-shadow: 0 1px 0 oklch(100% 0 0 / 50%) inset;
 }
 
-.vp-doc tr:nth-child(2n) {
+@media (max-width: 640px) {
+  .vp-doc > div > table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+.vp-doc tr:nth-child(2n):not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   background: color-mix(in oklch, var(--vp-c-bg-soft), transparent 40%);
 }
 
-.vp-doc th,
-.vp-doc td {
+.vp-doc :is(th, td):not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   border-color: color-mix(in oklch, var(--vp-c-divider), transparent 32%);
 }
 
@@ -132,7 +147,7 @@ body {
   box-shadow: 0 12px 32px oklch(36% 0.05 260 / 8%);
 }
 
-.vp-doc :not(pre) > code {
+.vp-doc :not(pre) > code:not(:where(.vp-raw *, .vitepress-demo-preview-preview *)) {
   border: 1px solid color-mix(in oklch, var(--vp-c-brand-3), transparent 55%);
   border-radius: 8px;
   background: color-mix(in oklch, var(--vp-c-brand-3), transparent 88%);
@@ -196,6 +211,7 @@ body {
   border-radius: 22px;
   background: var(--color-background);
   color: var(--color-foreground);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   box-shadow: var(--doc-shadow);
   text-align: left;
 }
@@ -241,13 +257,6 @@ body {
 .vitepress-demo-preview__ant-design__container [data-slot="radio-group"],
 .vitepress-demo-preview-preview [data-slot="radio-group"] {
   align-items: flex-start;
-}
-
-.vitepress-demo-preview__ant-design__container > section,
-.vitepress-demo-preview-preview > div,
-.vitepress-demo-preview__element > div,
-.demo-preview > div {
-  max-width: 100%;
 }
 
 /*

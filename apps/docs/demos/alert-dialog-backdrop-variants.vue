@@ -1,9 +1,7 @@
 <template>
   <div class="demo-alert-dialog-actions">
     <AlertDialog v-for="variant in variants" :key="variant">
-      <AlertDialogTrigger>
-        <Button variant="secondary">{{ labels[variant] }}</Button>
-      </AlertDialogTrigger>
+      <Button variant="secondary">{{ labels[variant] }}</Button>
 
       <AlertDialogBackdrop :variant="variant">
         <AlertDialogContainer>
@@ -39,7 +37,6 @@ import {
   AlertDialogHeader,
   AlertDialogHeading,
   AlertDialogIcon,
-  AlertDialogTrigger,
   Button,
   type AlertDialogBackdropVariant,
 } from '@rysinal/heroui-vue'

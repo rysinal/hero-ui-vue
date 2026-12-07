@@ -6,6 +6,7 @@ export interface SearchFieldContext {
   isDisabled: ComputedRef<boolean | undefined>
   isFocused: Ref<boolean>
   isInvalid: ComputedRef<boolean | undefined>
+  isReadOnly: ComputedRef<boolean | undefined>
   isRequired: ComputedRef<boolean | undefined>
   name: ComputedRef<string | undefined>
   setFocused: (focused: boolean) => void

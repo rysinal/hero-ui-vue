@@ -80,6 +80,7 @@ describe('AlertDialog animation state', () => {
     const dialog = document.querySelector('[data-slot="alert-dialog-dialog"]')
     const heading = document.querySelector('[data-slot="alert-dialog-heading"]')
 
+    expect(document.activeElement).toBe(dialog)
     expect(heading?.id).toBeTruthy()
     expect(dialog?.getAttribute('aria-labelledby')).toBe(heading?.id)
   })

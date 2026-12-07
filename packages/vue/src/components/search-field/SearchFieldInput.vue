@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { SEARCH_FIELD_CONTEXT_KEY } from './context'
 
 interface SearchFieldInputProps {
@@ -17,6 +18,10 @@ const emit = defineEmits<{
 }>()
 
 const searchFieldContext = inject(SEARCH_FIELD_CONTEXT_KEY, null)
+const labels = inject(SELECT_FIELD_CONTEXT_KEY, null)
+const describedBy = computed(() => [
+  labels?.descriptionId.value, labels?.errorId.value,
+].filter(Boolean).join(' ') || undefined)
 const inputClass = computed(() =>
   composeTwClasses(props.class, searchFieldContext?.slots.value.input()),
 )
@@ -46,9 +51,10 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 <template>
   <input
-    :id="props.id"
+    :id="props.id ?? labels?.triggerId.value"
     :ref="(element) => { if (searchFieldContext) searchFieldContext.inputRef.value = element as HTMLInputElement | null }"
     :aria-disabled="dataAttr(searchFieldContext?.isDisabled.value)"
+    :aria-describedby="describedBy"
     :aria-invalid="dataAttr(searchFieldContext?.isInvalid.value)"
     :class="inputClass"
     :data-disabled="dataAttr(searchFieldContext?.isDisabled.value)"
@@ -57,6 +63,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     :disabled="searchFieldContext?.isDisabled.value"
     :name="searchFieldContext?.name.value"
     :placeholder="props.placeholder"
+    :readonly="searchFieldContext?.isReadOnly.value"
     :required="searchFieldContext?.isRequired.value"
     :value="searchFieldContext?.value.value"
     data-slot="search-field-input"

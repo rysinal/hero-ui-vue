@@ -90,6 +90,38 @@ demo-preview=../demos/button-social.vue
 
 :::
 
+### Render Function
+
+:::preview
+
+demo-preview=../demos/button-render-function.vue
+
+:::
+
+### Custom Variants
+
+:::preview
+
+demo-preview=../demos/button-custom-variants.vue
+
+:::
+
+### Adding Ripple Effect
+
+:::preview
+
+demo-preview=../demos/button-ripple-effect.vue
+
+:::
+
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/button-custom-styles.vue
+
+:::
+
 ## Styling
 
 ### Passing Tailwind CSS classes
@@ -139,10 +171,11 @@ The Vue button emits the same state attributes expected by the React CSS source:
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `variant` | `'primary' \| 'secondary' \| 'tertiary' \| 'danger' \| 'danger-soft' \| 'outline' \| 'ghost'` | `undefined` | Visual style variant |
+| `as` | `string \| Component` | `'button'` | Render as another element or Vue component |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button size |
 | `disabled` | `boolean` | `false` | Whether the button is disabled |
 | `isDisabled` | `boolean` | `false` | React-style disabled alias |
-| `isPending` | `boolean` | `false` | Emits pending state and prevents pointer interaction |
+| `isPending` | `boolean` | `false` | Prevents activation without removing keyboard focus |
 | `fullWidth` | `boolean` | `false` | Whether the button takes full width |
 | `isIconOnly` | `boolean` | `false` | Whether the button is icon-only |
 

@@ -7,7 +7,7 @@ export type ListBoxSelectionMode = 'none' | 'single' | 'multiple'
 /** The navigation surface each option needs; subset of the composable return. */
 export type ListBoxNavigation = Pick<
   UseCollectionNavigationReturn,
-  'activeElement' | 'activeKey' | 'clear' | 'isActive' | 'onKeydown' | 'register' | 'unregister'
+  'activeElement' | 'activeKey' | 'clear' | 'isActive' | 'onKeydown' | 'register' | 'setActive' | 'setVirtualCollection' | 'unregister'
 >
 
 export interface ListBoxContext {

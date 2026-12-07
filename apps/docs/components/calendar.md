@@ -16,6 +16,38 @@ demo-preview=../demos/calendar-basic.vue
 
 :::
 
+## Weeks in Month
+
+:::preview
+
+demo-preview=../demos/calendar-weeks-in-month.vue
+
+:::
+
+## Week View
+
+:::preview
+
+demo-preview=../demos/calendar-week-view.vue
+
+:::
+
+## Day View
+
+:::preview
+
+demo-preview=../demos/calendar-day-view.vue
+
+:::
+
+## Multiple Selection
+
+:::preview
+
+demo-preview=../demos/calendar-multiple-selection.vue
+
+:::
+
 ## Booking Calendar
 
 :::preview
@@ -127,3 +159,14 @@ demo-preview=../demos/calendar-with-indicators.vue
 demo-preview=../demos/calendar-year-picker.vue
 
 :::
+
+## Visible Range and Selection
+
+`visibleDuration` accepts `{ months: n }`, `{ weeks: n }`, or `{ days: n }`.
+Navigation advances by the visible duration unless `pageBehavior="single"`.
+`selectionAlignment` can be `start`, `center`, or `end`.
+`weeksInMonth` fixes the number of rows in the month view.
+`Calendar.Grid` accepts `weekdayStyle` (`short`, `narrow`, or `long`).
+
+Use `selectionMode="multiple"` with an array of dates in `v-model`, `value`,
+or `defaultValue`. Clicking or pressing Space on a selected date removes it.

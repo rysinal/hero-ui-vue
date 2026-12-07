@@ -48,6 +48,14 @@ demo-preview=../demos/color-picker-with-swatches.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/color-picker-custom-styles.vue
+
+:::
+
 ## API
 
 ### ColorPicker

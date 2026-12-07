@@ -131,6 +131,14 @@ demo-preview=../demos/textfield-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/text-field-custom-styles.vue
+
+:::
+
 ## API
 
 ### TextField

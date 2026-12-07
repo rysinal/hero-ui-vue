@@ -1,5 +1,5 @@
 <template>
-  <Switch>
+  <Switch v-bind="$attrs">
     <Label class="text-sm">Enable notifications</Label>
   </Switch>
 </template>

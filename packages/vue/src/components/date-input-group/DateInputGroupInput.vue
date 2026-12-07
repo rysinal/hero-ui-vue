@@ -24,6 +24,7 @@ const segments = computed(() => {
 
 <template>
   <div
+    :aria-label="props.slot === 'start' ? 'Start date' : props.slot === 'end' ? 'End date' : undefined"
     :class="inputClass"
     :data-disabled="dataAttr(context?.isDisabled.value)"
     :data-slot-name="props.slot"

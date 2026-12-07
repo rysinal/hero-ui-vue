@@ -56,7 +56,9 @@
   @apply block size-full;
 
   /* Inherit border-radius from item */
+  background-color: var(--color-swatch-current, transparent);
   border-radius: inherit;
+  forced-color-adjust: none;
   /**
   * Transitions
   * CRITICAL: motion-reduce must be AFTER transition for correct override specificity

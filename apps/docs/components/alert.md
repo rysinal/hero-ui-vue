@@ -16,6 +16,14 @@ demo-preview=../demos/alert-basic.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/alert-custom-styles.vue
+
+:::
+
 ## Anatomy
 
 ```vue

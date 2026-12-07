@@ -4,11 +4,11 @@
       <Label>Select your interests</Label>
       <Description>Choose all that apply</Description>
       <Checkbox v-for="item in interests" :key="item.value" :value="item.value">
-        <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>
         <Checkbox.Content>
-          <Label>{{ item.title }}</Label>
-          <Description>{{ item.description }}</Description>
+          <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>
+          {{ item.title }}
         </Checkbox.Content>
+        <Description>{{ item.description }}</Description>
       </Checkbox>
     </CheckboxGroup>
   </Surface>
@@ -19,7 +19,7 @@ import { Checkbox, CheckboxGroup, Description, Label, Surface } from '@rysinal/h
 
 const interests = [
   { description: 'Love building software', title: 'Coding', value: 'coding' },
-  { description: 'Exploring new places', title: 'Travel', value: 'travel' },
-  { description: 'Trying new recipes', title: 'Cooking', value: 'cooking' },
+  { description: 'Enjoy creating beautiful interfaces', title: 'Design', value: 'design' },
+  { description: 'Passionate about content creation', title: 'Writing', value: 'writing' },
 ]
 </script>

@@ -60,7 +60,8 @@ demo-preview=../demos/table-selection.vue
 ## Sorting
 
 Mark a column `allows-sorting` and give it an `id`. The table reports the sort
-descriptor; the ordering itself stays with your data.
+descriptor; the ordering itself stays with your data. Pass the column slot's
+`sortDirection` to `Table.SortableColumnHeader` to show the sort indicator.
 
 :::preview
 
@@ -118,6 +119,9 @@ demo-preview=../demos/table-async-loading.vue
 
 ## Virtualization
 
+Use `Table.VirtualBody` in a height-constrained `Table.ScrollContainer`.
+The slot renders the cells for a row; the window renders only nearby rows.
+
 :::preview
 
 demo-preview=../demos/table-virtualization.vue
@@ -129,6 +133,14 @@ demo-preview=../demos/table-virtualization.vue
 :::preview
 
 demo-preview=../demos/table-tanstack-table.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/table-custom-styles.vue
 
 :::
 
@@ -151,8 +163,8 @@ demo-preview=../demos/table-tanstack-table.vue
 
 ### Table.Content
 
-Renders the `table` element. Also accepts `selectionMode` and `selectedKeys`,
-which is where React declares them.
+Renders the `table` element. Also accepts `selectionMode`, `selectedKeys`, and
+`sortDescriptor` with `v-model:sort-descriptor`.
 
 ### Table.Column
 
@@ -163,7 +175,20 @@ which is where React declares them.
 | `isRowHeader` | `boolean` | `false` | Marks it as the row's header cell |
 | `width` | `string \| number` | `undefined` | Fixed width |
 
-Clicking a sortable column sorts ascending, then flips to descending.
+Clicking or pressing Enter/Space on a sortable column sorts ascending, then
+flips to descending. Use `is-row-header` on a `Table.Cell` for a row header.
+
+### Table.SortableColumnHeader
+
+Accepts `sortDirection` and `showIndicator`. The optional `indicator` slot
+replaces the default chevron.
+
+### Table.VirtualBody
+
+Accepts `items` with unique `id` values, `columnCount`, `rowHeight`,
+`headerHeight`, and `overscan`. The default slot receives `item` and `index`.
+Match the configured row and header heights to the rendered dimensions and
+set `aria-rowcount` on the table to the number of records plus header rows.
 
 ### Table.Row
 

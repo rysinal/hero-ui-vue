@@ -1,0 +1,69 @@
+.avatar-group {
+  --avatar-group-overlap: 0.5rem;
+  --avatar-group-seam: 2px;
+  @apply inline-flex items-center;
+}
+
+.avatar-group--grid {
+  @apply flex-wrap gap-3;
+}
+
+.avatar-group:not(.avatar-group--grid) > .avatar + .avatar,
+.avatar-group:not(.avatar-group--grid) > .avatar + .avatar-group__count {
+  margin-inline-start: calc(-1 * var(--avatar-group-overlap, 0.5rem));
+}
+
+.avatar-group__count {
+  @apply shrink-0;
+}
+
+.avatar-group--ring:not(.avatar-group--grid) > .avatar {
+  position: relative;
+  box-shadow: 0 0 0 var(--avatar-group-seam, 2px) var(--background);
+}
+
+/* 用两个矩形和四个圆角拼出镂空轮廓，主题修改圆角时边缘也会跟着变化。 */
+.avatar-group--clip:not(.avatar-group--grid) > .avatar:not(:last-child) {
+  --avatar-group-cut-size: calc(var(--avatar-size, 2.5rem) + 2 * var(--avatar-group-seam, 2px));
+  --avatar-group-cut-radius: calc(
+    min(var(--avatar-radius, calc(var(--avatar-size, 2.5rem) / 2)), calc(var(--avatar-size, 2.5rem) / 2)) +
+      var(--avatar-group-seam, 2px)
+  );
+  --avatar-group-cut-diameter: calc(2 * var(--avatar-group-cut-radius));
+  --avatar-group-cut-span: calc(var(--avatar-group-cut-size) - var(--avatar-group-cut-diameter));
+  --avatar-group-cut-x: calc(
+    var(--avatar-size, 2.5rem) - var(--avatar-group-overlap, 0.5rem) - var(--avatar-group-seam, 2px)
+  );
+  --avatar-group-cut-y: calc(-1 * var(--avatar-group-seam, 2px));
+  --avatar-group-cut-x2: calc(var(--avatar-group-cut-x) + var(--avatar-group-cut-span));
+  --avatar-group-cut-y2: calc(var(--avatar-group-cut-y) + var(--avatar-group-cut-span));
+  --avatar-group-cut-fill: linear-gradient(#000 0 0);
+  --avatar-group-cut-arc: radial-gradient(circle closest-side, #000 99%, #0000);
+
+  mask:
+    var(--avatar-group-cut-fill) 0 0 / 100% 100% no-repeat exclude,
+    var(--avatar-group-cut-fill) calc(var(--avatar-group-cut-x) + var(--avatar-group-cut-radius))
+      var(--avatar-group-cut-y) / var(--avatar-group-cut-span) var(--avatar-group-cut-size) no-repeat add,
+    var(--avatar-group-cut-fill) var(--avatar-group-cut-x)
+      calc(var(--avatar-group-cut-y) + var(--avatar-group-cut-radius)) /
+      var(--avatar-group-cut-size) var(--avatar-group-cut-span) no-repeat add,
+    var(--avatar-group-cut-arc) var(--avatar-group-cut-x) var(--avatar-group-cut-y) /
+      var(--avatar-group-cut-diameter) var(--avatar-group-cut-diameter) no-repeat add,
+    var(--avatar-group-cut-arc) var(--avatar-group-cut-x2) var(--avatar-group-cut-y) /
+      var(--avatar-group-cut-diameter) var(--avatar-group-cut-diameter) no-repeat add,
+    var(--avatar-group-cut-arc) var(--avatar-group-cut-x) var(--avatar-group-cut-y2) /
+      var(--avatar-group-cut-diameter) var(--avatar-group-cut-diameter) no-repeat add,
+    var(--avatar-group-cut-arc) var(--avatar-group-cut-x2) var(--avatar-group-cut-y2) /
+      var(--avatar-group-cut-diameter) var(--avatar-group-cut-diameter) no-repeat add;
+}
+
+.avatar-group--clip:not(.avatar-group--grid):dir(rtl) > .avatar:not(:last-child) {
+  --avatar-group-cut-x: calc(
+    var(--avatar-group-overlap, 0.5rem) - var(--avatar-size, 2.5rem) - var(--avatar-group-seam, 2px)
+  );
+}
+
+.avatar-group--clip:not(.avatar-group--grid) > .avatar:not(:last-child) .avatar__fallback {
+  box-sizing: border-box;
+  padding-inline-end: calc(var(--avatar-group-overlap, 0.5rem) * 0.35);
+}

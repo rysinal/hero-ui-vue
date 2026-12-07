@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, inject, provide } from 'vue'
+import { computed, inject, provide, useAttrs } from 'vue'
 import { dateInputGroupVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { DATE_FIELD_CONTEXT_KEY } from '../date-field/context'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { TIME_FIELD_CONTEXT_KEY } from '../time-field/context'
 import { DATE_INPUT_GROUP_KEY } from './context'
 
@@ -26,6 +27,13 @@ const field = computed(() => dateField ?? timeField)
 // A range picker provides this context itself, since one value feeds two
 // inputs and there is no single field above the group. Its state is kept.
 const host = inject(DATE_INPUT_GROUP_KEY, null)
+const labels = inject(SELECT_FIELD_CONTEXT_KEY, null)
+const attrs = useAttrs()
+const hasField = computed(() => Boolean(field.value || host?.segmentsFor))
+const describedBy = computed(() => [
+  labels?.descriptionId.value,
+  labels?.errorId.value,
+].filter(Boolean).join(' ') || undefined)
 
 const slots = computed(() =>
   dateInputGroupVariants({ fullWidth: props.fullWidth, variant: props.variant }),
@@ -57,10 +65,14 @@ const groupClass = computed(() => composeTwClasses(props.class, slots.value.base
 
 <template>
   <div
+    :aria-describedby="hasField ? describedBy : undefined"
+    :aria-invalid="hasField ? dataAttr(isInvalid) : undefined"
+    :aria-labelledby="hasField && !attrs['aria-label'] ? labels?.labelId.value : undefined"
     :data-disabled="dataAttr(isDisabled)"
     :data-invalid="dataAttr(isInvalid)"
     :class="groupClass"
     data-slot="date-input-group"
+    :role="hasField ? 'group' : undefined"
   >
     <slot />
   </div>

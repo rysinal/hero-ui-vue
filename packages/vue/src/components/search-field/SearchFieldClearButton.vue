@@ -18,7 +18,8 @@ const clearButtonClass = computed(() => {
   return composeTwClasses(props.class, classes)
 })
 const isDisabled = computed(
-  () => searchFieldContext?.isDisabled.value || !searchFieldContext || searchFieldContext.value.value.length === 0,
+  () => !searchFieldContext || searchFieldContext.isDisabled.value
+    || searchFieldContext.isReadOnly.value || searchFieldContext.value.value.length === 0,
 )
 const { interactionAttrs, interactionHandlers } = useInteractionStates(() => isDisabled.value)
 </script>

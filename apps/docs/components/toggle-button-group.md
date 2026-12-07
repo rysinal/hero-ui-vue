@@ -118,6 +118,14 @@ demo-preview=../demos/toggle-button-group-without-separator.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/toggle-button-group-custom-styles.vue
+
+:::
+
 ## API
 
 ### ToggleButtonGroup

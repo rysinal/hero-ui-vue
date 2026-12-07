@@ -9,6 +9,7 @@ import type { ListBoxKey, ListBoxSelectionMode } from './context'
 
 interface ListBoxProps {
   ariaLabel?: string
+  autoFocus?: boolean
   class?: string
   defaultSelectedKeys?: ListBoxKey[]
   disabled?: boolean
@@ -21,6 +22,7 @@ interface ListBoxProps {
 }
 
 const props = withDefaults(defineProps<ListBoxProps>(), {
+  autoFocus: true,
   defaultSelectedKeys: () => [],
   disabled: undefined,
   disabledKeys: () => [],
@@ -134,8 +136,8 @@ const navigation = selectContext?.collectionNavigation ?? ownNavigation
 // keeps focus on its input, so there the highlight is set without focusing.
 onMounted(() => {
   nextTick(() => {
-    navigation.reset()
-    if (!isActivedescendant) navigation.focusActive()
+    if (selectContext?.initialHighlight !== false) navigation.reset(selectContext?.openingFocus?.value)
+    if (!isActivedescendant && props.autoFocus) navigation.focusActive()
   })
 })
 
@@ -148,8 +150,8 @@ if (selectContext) {
         return
       }
       nextTick(() => {
-        navigation.reset()
-        if (!isActivedescendant) navigation.focusActive()
+        if (selectContext.initialHighlight !== false) navigation.reset(selectContext.openingFocus?.value)
+        if (!isActivedescendant && props.autoFocus) navigation.focusActive()
       })
     },
   )
@@ -158,7 +160,7 @@ if (selectContext) {
 const handleContainerKeydown = (event: KeyboardEvent) => {
   // In combobox mode the owning input handles keys, so the listbox ignores them
   // to avoid double-handling when an option's keydown bubbles through here.
-  if (isActivedescendant) return
+  if (event.defaultPrevented || isActivedescendant) return
   // The collection model owns navigation keys; Enter/Space stay on the option.
   navigation.onKeydown(event)
 }
@@ -181,6 +183,7 @@ provide(LIST_BOX_CONTEXT_KEY, {
     :id="selectContext?.listboxId"
     :aria-disabled="dataAttr(finalIsDisabled)"
     :aria-label="props.ariaLabel"
+    :aria-labelledby="props.ariaLabel ? undefined : selectContext?.labelId?.value"
     :aria-multiselectable="selectionMode === 'multiple' ? 'true' : undefined"
     :class="listBoxClass"
     :data-disabled="dataAttr(finalIsDisabled)"

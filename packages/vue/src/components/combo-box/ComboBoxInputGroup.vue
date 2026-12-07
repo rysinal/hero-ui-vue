@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { PopoverAnchor } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { COMBO_BOX_CONTEXT_KEY } from './context'
 
 interface ComboBoxInputGroupProps {
@@ -10,74 +11,96 @@ interface ComboBoxInputGroupProps {
 
 const props = defineProps<ComboBoxInputGroupProps>()
 const context = inject(COMBO_BOX_CONTEXT_KEY, null)
+const field = inject(SELECT_FIELD_CONTEXT_KEY, null)
 const groupRef = ref<HTMLElement | null>(null)
+let initialDescription: string | null = null
 
 const groupClass = computed(() =>
   composeTwClasses(props.class, context?.slots.value.inputGroup()),
 )
 
-/**
- * The input lives in the caller's markup, so listen on the group and drive the
- * ComboBox from whichever input is inside it.
- */
 const handleInput = (event: Event) => {
-  const target = event.target as HTMLInputElement | null
-  if (target?.tagName === 'INPUT') context?.setInputValue(target.value)
+  if (event.target instanceof HTMLInputElement) context?.setInputValue(event.target.value)
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
-  // Arrows/Enter/Escape/Tab are all part of the combobox key model.
-  context?.onInputKeydown(event)
+  if (event.target instanceof HTMLInputElement) context?.onInputKeydown(event)
 }
 
-/**
- * APG combobox roles: the text input is role="combobox", controls the listbox
- * and names the highlighted option through aria-activedescendant. Applied to
- * whichever input the caller renders inside the group.
- */
-const applyComboboxSemantics = (input: HTMLInputElement) => {
-  const ctx = context
-  input.setAttribute('role', 'combobox')
-  input.setAttribute('aria-autocomplete', 'list')
-  input.setAttribute('aria-expanded', String(Boolean(ctx?.isOpen.value)))
-  input.setAttribute('aria-haspopup', 'listbox')
-  if (ctx?.listboxId) input.setAttribute('aria-controls', ctx.listboxId)
+function handleFocus(event: FocusEvent) {
+  if (event.target instanceof HTMLInputElement) context?.onInputFocusChange(true)
 }
 
-const syncActiveDescendant = () => {
-  const input = groupRef.value?.querySelector<HTMLInputElement>('input')
-  if (!input || !context) return
-  const id = context.activeDescendantId.value
-  if (id) input.setAttribute('aria-activedescendant', id)
-  else input.removeAttribute('aria-activedescendant')
-  input.setAttribute('aria-expanded', String(Boolean(context.isOpen.value)))
+function handleBlur(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && groupRef.value?.contains(event.relatedTarget)) return
+  if (event.target instanceof HTMLInputElement) context?.onInputFocusChange(false)
+}
+
+function handleInvalid(event: Event) {
+  if (!context || !(event.target instanceof HTMLInputElement)) return
+  const input = event.target
+  if (!context.nativeMode.value || (!context.nativeValidation.value && !input.validity.valueMissing)) return
+  event.preventDefault()
+  context.nativeInputError.value = input.validationMessage
+  context.validationAttempted.value = true
+  const controls = input.form ? Array.from(input.form.elements) : [input]
+  const first = controls.find((control) => 'willValidate' in control && control.willValidate &&
+    'validity' in control && !(control.validity as ValidityState).valid)
+  if (first === input) input.focus()
+}
+
+function reflect(input: HTMLInputElement, name: string, value?: string | boolean) {
+  if (value) input.setAttribute(name, String(value))
+  else input.removeAttribute(name)
+}
+
+// 原生 input 也可放入输入组，挂载后给它和 HeroUI Input 同样的语义与约束。
+function sync() {
+  const input = context?.inputElement.value
+  if (!context || !input) return
+  reflect(input, 'aria-expanded', String(context.isOpen.value))
+  reflect(input, 'aria-activedescendant', context.activeDescendantId.value)
+  reflect(input, 'aria-required', context.nativeMode.value ? undefined : dataAttr(context.isRequired.value))
+  reflect(input, 'aria-invalid', dataAttr(context.isInvalid.value))
+  const described = [initialDescription, context.describedBy.value].filter(Boolean).join(' ')
+  reflect(input, 'aria-describedby', described)
+  if (input.dataset.slot !== 'input') {
+    if (context.isDisabled.value !== undefined) input.disabled = context.isDisabled.value
+    input.readOnly = context.isReadOnly.value
+  }
+  if (input.value !== context.inputValue.value) input.value = context.inputValue.value
+  if (!input.placeholder && context.placeholder.value) input.placeholder = context.placeholder.value
+  input.required = context.nativeRequired.value
+  input.setCustomValidity(context.nativeValidation.value)
 }
 
 onMounted(() => {
-  const input = groupRef.value?.querySelector<HTMLInputElement>('input')
-  if (input) applyComboboxSemantics(input)
-  nextTick(syncActiveDescendant)
+  const input = groupRef.value?.querySelector('input')
+  if (!input || !context) return
+  context.inputElement.value = input
+  if (field) {
+    if (input.id) field.triggerId.value = input.id
+    else input.id = field.triggerId.value
+  }
+  initialDescription = input.getAttribute('aria-describedby')
+  reflect(input, 'role', 'combobox')
+  reflect(input, 'aria-autocomplete', 'list')
+  reflect(input, 'aria-haspopup', 'listbox')
+  reflect(input, 'aria-controls', context.listboxId)
+  if (!input.hasAttribute('autocomplete')) input.autocomplete = 'off'
+  if (!input.hasAttribute('autocorrect')) input.setAttribute('autocorrect', 'off')
+  if (!input.hasAttribute('spellcheck')) input.spellcheck = false
+  sync()
 })
 
-// The highlight and the expanded state both live on the input, so mirror them
-// whenever the popup opens, the filtered highlight moves, or the query changes.
-watch(
-  () => [context?.isOpen.value, context?.activeDescendantId.value, context?.inputValue.value],
-  () => nextTick(syncActiveDescendant),
-)
+onBeforeUnmount(() => { if (context) context.inputElement.value = null })
 
-/**
- * The input belongs to the caller, so push the ComboBox value into it whenever
- * the selection changes rather than requiring them to bind it themselves.
- */
-watch(
-  () => context?.inputValue.value,
-  (value) => {
-    const input = groupRef.value?.querySelector('input')
-    if (input && value !== undefined && input.value !== value) input.value = value
-  },
-  { flush: 'post' },
-)
+watch(() => [
+  context?.isOpen.value, context?.activeDescendantId.value, context?.inputValue.value,
+  context?.isDisabled.value, context?.isReadOnly.value, context?.isInvalid.value,
+  context?.isRequired.value, context?.describedBy.value, context?.nativeValidation.value,
+  context?.nativeMode.value, context?.nativeRequired.value,
+], sync, { flush: 'post' })
 </script>
 
 <template>
@@ -88,7 +111,10 @@ watch(
       :data-disabled="dataAttr(context?.isDisabled.value)"
       :data-invalid="dataAttr(context?.isInvalid.value)"
       data-slot="combo-box-input-group"
+      @focusin="handleFocus"
+      @focusout="handleBlur"
       @input="handleInput"
+      @invalid.capture="handleInvalid"
       @keydown="handleKeydown"
     >
       <slot />

@@ -1,16 +1,20 @@
 <template>
   <div class="flex flex-col gap-4">
     <Switch>
-      <Label class="text-sm">Label after</Label>
+      <Switch.Content>
+        <Switch.Control><Switch.Thumb /></Switch.Control>
+        Label after
+      </Switch.Content>
     </Switch>
-    <Switch class="flex-row-reverse">
-      <template #default="{ checked }">
-        <Label class="text-sm">Label before {{ checked ? 'on' : 'off' }}</Label>
-      </template>
+    <Switch>
+      <Switch.Content>
+        Label before
+        <Switch.Control><Switch.Thumb /></Switch.Control>
+      </Switch.Content>
     </Switch>
   </div>
 </template>
 
 <script setup>
-import { Label, Switch } from '@rysinal/heroui-vue'
+import { Switch } from '@rysinal/heroui-vue'
 </script>

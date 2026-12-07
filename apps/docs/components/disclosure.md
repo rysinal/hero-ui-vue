@@ -67,6 +67,14 @@ demo-preview=../demos/disclosure-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/disclosure-custom-styles.vue
+
+:::
+
 ## Styling
 
 Use `DisclosureTrigger`, `DisclosureIndicator`, and `DisclosureContent` for component behavior. Demo-only layout and trigger visual styling are included in each demo source.

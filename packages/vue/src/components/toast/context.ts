@@ -12,14 +12,16 @@ export type ToastPlacement =
 
 export interface ToastProviderContextValue {
   slots: ComputedRef<ReturnType<typeof toastVariants>>
-  queue: ToastQueue
+  queue: ComputedRef<ToastQueue>
   placement: ComputedRef<ToastPlacement>
+  region: Readonly<{ value: HTMLElement | null }>
 }
 
 export interface ToastItemContextValue {
   slots: ComputedRef<ReturnType<typeof toastVariants>>
   toast: ComputedRef<QueuedToast>
   close: () => void
+  interactive: ComputedRef<boolean>
 }
 
 export const TOAST_PROVIDER_KEY: InjectionKey<ToastProviderContextValue> =

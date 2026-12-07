@@ -39,7 +39,7 @@ const popoverClass = computed(() => composeTwClasses(props.class, picker?.slots.
 const portalTarget = computed(() => props.portalContainer ?? 'body')
 const finalSideOffset = computed(() => props.sideOffset ?? props.offset ?? 8)
 
-const contentRef = ref<HTMLElement | null>(null)
+const contentRef = ref<{ $el: HTMLElement } | null>(null)
 
 /**
  * Focus the calendar's roving day cell (selected/today) instead of radix's
@@ -48,8 +48,8 @@ const contentRef = ref<HTMLElement | null>(null)
  */
 const focusCalendar = () => {
   nextTick(() => {
-    const root = contentRef.value
-    if (!root) return
+    const root = contentRef.value?.$el
+    if (!(root instanceof HTMLElement)) return
     const target =
       root.querySelector<HTMLElement>('[data-slot$="calendar-cell"][tabindex="0"]') ??
       root.querySelector<HTMLElement>('[role="grid"]')

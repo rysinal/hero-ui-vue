@@ -1,10 +1,16 @@
 <template>
-  <div class="flex w-[280px] flex-col gap-3">
-    <Textarea full-width placeholder="Two rows" :rows="2" />
-    <Textarea full-width placeholder="Six rows" :rows="6" />
+  <div class="flex w-96 max-w-full flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <Label for="textarea-rows-3">Short feedback</Label>
+      <Textarea id="textarea-rows-3" placeholder="This week's highlights..." :rows="3" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <Label for="textarea-rows-6">Detailed notes</Label>
+      <Textarea id="textarea-rows-6" class="resize-y" placeholder="Write out the full meeting notes..." :rows="6" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Textarea } from '@rysinal/heroui-vue'
+import { Label, Textarea } from '@rysinal/heroui-vue'
 </script>

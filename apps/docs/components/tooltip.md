@@ -65,6 +65,14 @@ demo-preview=../demos/tooltip-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/tooltip-custom-styles.vue
+
+:::
+
 ## API
 
 ### Tooltip
@@ -73,8 +81,8 @@ demo-preview=../demos/tooltip-custom-render-function.vue
 |------|------|---------|-------------|
 | `isOpen` | `boolean` | `undefined` | Controlled open state. Supports `v-model:is-open` |
 | `defaultOpen` | `boolean` | `false` | Initial open state |
-| `delay` | `number` | `700` | Delay before opening, in milliseconds |
-| `closeDelay` | `number` | `0` | Grace period before a later tooltip skips the delay |
+| `delay` | `number` | `1500` | Hover delay in milliseconds; defaults to the theme's `--tooltip-delay`. |
+| `closeDelay` | `number` | `500` | Wait after leaving with the pointer; defaults to the theme's `--tooltip-close-delay`. |
 | `isDisabled` | `boolean` | `false` | Prevents the tooltip from opening |
 
 | Event | Payload | Description |

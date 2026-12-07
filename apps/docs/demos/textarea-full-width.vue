@@ -1,6 +1,6 @@
 <template>
-  <div class="w-[400px]">
-    <Textarea full-width placeholder="Full width textarea" :rows="4" />
+  <div class="w-[400px] max-w-full">
+    <Textarea full-width placeholder="Full width textarea" />
   </div>
 </template>
 

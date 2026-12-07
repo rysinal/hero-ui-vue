@@ -52,6 +52,22 @@ demo-preview=../demos/breadcrumbs-disabled.vue
 
 :::
 
+### Render Function
+
+:::preview
+
+demo-preview=../demos/breadcrumbs-render-function.vue
+
+:::
+
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/breadcrumbs-custom-styles.vue
+
+:::
+
 ## Anatomy
 
 ```vue
@@ -70,6 +86,7 @@ demo-preview=../demos/breadcrumbs-disabled.vue
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `as` | `string \| Component` | `'ol'` | Element or Vue component used to render the list. |
 | `separator` | `'chevron' \| 'slash'` | `'chevron'` | Built-in separator shown between items. Use the `separator` slot for custom icons. |
 | `isDisabled` | `boolean` | `false` | Disable every breadcrumb link. |
 | `class` | `string` | `undefined` | Additional classes for the list. |
@@ -78,8 +95,9 @@ demo-preview=../demos/breadcrumbs-disabled.vue
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `href` | `string` | `undefined` | Link destination. Items without `href` are current page labels. |
-| `isCurrent` | `boolean` | `undefined` | Force current page state. |
+| `as` | `string \| Component` | `'li'` | Element or Vue component used to render the item. |
+| `href` | `string` | `undefined` | Link destination. Items without a destination render as text. |
+| `isCurrent` | `boolean` | `undefined` | Overrides the default current state, which belongs to the last item. |
 | `isDisabled` | `boolean` | `false` | Disable this item. |
 | `target` | `string` | `undefined` | Anchor target. |
 | `rel` | `string` | `undefined` | Anchor relationship. |

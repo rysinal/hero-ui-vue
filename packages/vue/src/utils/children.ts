@@ -1,5 +1,5 @@
-import type { VNode, VNodeTypes } from 'vue'
-import { Comment, Fragment, Text, isVNode } from 'vue'
+import type { FunctionalComponent, VNode, VNodeTypes } from 'vue'
+import { Comment, Fragment, Text, h, isVNode } from 'vue'
 
 export function getValidChildren(children: VNode[]): VNode[] {
   return children.filter((child) => {
@@ -11,6 +11,21 @@ export function getValidChildren(children: VNode[]): VNode[] {
     return true
   })
 }
+
+export function splitFieldSlot(nodes: VNode[], parts: { content: VNodeTypes; control: VNodeTypes; help: VNodeTypes[] }) {
+  const flat = (children: VNode[]): VNode[] => children.flatMap((child) => (
+    child.type === Fragment && Array.isArray(child.children) ? flat(child.children as VNode[]) : [child]
+  ))
+  const children = flat(nodes)
+  return {
+    content: children.filter((child) => !parts.help.includes(child.type)),
+    help: children.filter((child) => parts.help.includes(child.type)),
+    explicitContent: children.some((child) => child.type === parts.content),
+    control: children.some((child) => child.type === parts.control),
+  }
+}
+
+export const FieldSlotNodes: FunctionalComponent<{ nodes: VNode[] }> = ({ nodes }) => h(Fragment, null, nodes)
 
 export function pickChildren<T extends VNode>(
   children: VNode[] | undefined,

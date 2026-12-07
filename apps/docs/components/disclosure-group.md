@@ -52,6 +52,14 @@ demo-preview=../demos/disclosure-group-controlled.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/disclosure-group-custom-styles.vue
+
+:::
+
 ## Related Showcases
 
 <div class="related-showcases">

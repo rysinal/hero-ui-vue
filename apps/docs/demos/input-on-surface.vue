@@ -1,6 +1,6 @@
 <template>
-  <Surface class="flex h-[180px] w-[280px] items-center justify-center rounded-3xl p-4">
-    <Input class="w-full" placeholder="Your name" variant="secondary" />
+  <Surface class="flex h-[180px] w-[280px] max-w-full items-center justify-center rounded-3xl p-4">
+    <Input full-width placeholder="Your name" variant="secondary" />
   </Surface>
 </template>
 

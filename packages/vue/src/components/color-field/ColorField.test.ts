@@ -14,7 +14,10 @@ describe('ColorField', () => {
 
     expect(wrapper.html()).not.toMatch(/<colorfield\.[a-z]+/i)
     expect(wrapper.find('[data-slot="color-input-group"]').exists()).toBe(true)
-    expect((wrapper.get('input[type="text"]').element as HTMLInputElement).value).toBe('#0485f7')
+    const input = wrapper.get<HTMLInputElement>('input[type="text"]')
+    expect(input.element.value).toBe('#0485f7')
+    expect(input.attributes('id')).toBeTruthy()
+    expect(wrapper.get('label').attributes('for')).toBe(input.attributes('id'))
   })
 
   it('parses what the user types', async () => {
@@ -97,7 +100,7 @@ describe('ColorSwatchPicker', () => {
     const wrapper = mount(BasicPicker, { attachTo: document.body })
     await nextTick()
 
-    const swatch = wrapper.get('[data-slot="color-swatch-picker-swatch"]')
+    const swatch = wrapper.get('[data-slot="color-swatch-picker-item"]')
     expect(swatch.attributes('style')).toContain('--color-swatch-current')
   })
 })

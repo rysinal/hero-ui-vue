@@ -54,6 +54,11 @@ const handleKeydown = (event: KeyboardEvent) => {
     context?.adjustSegment(props.segment.type, -1, props.segment.end)
     return
   }
+  if (props.segment.type === 'dayPeriod' && /^[ap]$/i.test(event.key)) {
+    event.preventDefault()
+    context?.setSegment('dayPeriod', Number(event.key.toLowerCase() === 'p'), props.segment.end)
+    return
+  }
   if (/^[0-9]$/.test(event.key)) {
     event.preventDefault()
     commitTyped(typed.value + event.key)
@@ -73,6 +78,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     :aria-valuemax="props.segment.maxValue"
     :aria-valuemin="props.segment.minValue"
     :aria-valuenow="props.segment.value"
+    :aria-valuetext="props.segment.type === 'dayPeriod' ? props.segment.text : undefined"
     :class="segmentClass"
     :data-disabled="dataAttr(isDisabled)"
     :data-placeholder="dataAttr(props.segment.isPlaceholder)"

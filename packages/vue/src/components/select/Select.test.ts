@@ -1,8 +1,11 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
+import { Description } from '../description'
+import { FieldError } from '../field-error'
+import { Label } from '../label'
 import { ListBox, ListBoxItem, ListBoxItemIndicator } from '../list-box'
-import { Select, SelectIndicator, SelectPopover, SelectTrigger, SelectValue } from './index'
+import { Select, SelectClearButton, SelectIndicator, SelectPopover, SelectTrigger, SelectValue } from './index'
 
 enableAutoUnmount(afterEach)
 
@@ -35,17 +38,114 @@ const flushSelect = async () => {
 }
 
 const components = {
+  Description,
+  FieldError,
+  Label,
   ListBox,
   ListBoxItem,
   ListBoxItemIndicator,
   Select,
+  SelectClearButton,
   SelectIndicator,
   SelectPopover,
   SelectTrigger,
   SelectValue,
 }
 
+const keyboardSelect = (attrs = '', isClearable = true, triggerAttrs = '') => ({
+  components,
+  template: `
+    <Select ${attrs}>
+      <Label>State</Label>
+      <SelectTrigger id="state-trigger" ${triggerAttrs}>
+        <SelectValue id="state-value" />
+        ${isClearable ? '<SelectClearButton />' : ''}
+      </SelectTrigger>
+      <SelectPopover portal-container="#select-portal">
+        <ListBox>
+          <ListBoxItem id="california" text-value="California">California</ListBoxItem>
+          <ListBoxItem id="washington" text-value="Washington">Washington</ListBoxItem>
+        </ListBox>
+      </SelectPopover>
+    </Select>
+  `,
+})
+
 describe('Select', () => {
+  it('describes the trigger with the helper text or visible validation error', async () => {
+    const invalid = ref(false)
+    const wrapper = mount({
+      components,
+      setup: () => ({ invalid }),
+      template: `
+        <Select :is-invalid="invalid">
+          <Label>State</Label>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <Description id="hint">Billing state</Description>
+          <FieldError v-if="invalid" id="error">Choose a state</FieldError>
+        </Select>
+      `,
+    })
+    const trigger = wrapper.get('button')
+    await flushSelect()
+    expect(trigger.attributes('aria-describedby')).toBe('hint')
+    invalid.value = true
+    await flushSelect()
+    expect(trigger.attributes('aria-invalid')).toBe('true')
+    expect(trigger.attributes('aria-describedby')).toBe('error')
+    invalid.value = false
+    await flushSelect()
+    expect(trigger.attributes('aria-describedby')).toBe('hint')
+  })
+
+  it('exposes the label, value and controlled listbox, and supports opening with ArrowUp', async () => {
+    const wrapper = mount(keyboardSelect(), { attachTo: document.body })
+    await flushSelect()
+    const label = wrapper.get('label')
+    const trigger = wrapper.get('button')
+    expect(label.attributes('for')).toBe('state-trigger')
+    expect(trigger.attributes('aria-haspopup')).toBe('listbox')
+    expect(trigger.attributes('aria-labelledby')).toBe(`state-value ${label.attributes('id')}`)
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+
+    await trigger.trigger('keydown', { key: 'ArrowUp' })
+    await flushSelect()
+    const listbox = document.getElementById(trigger.attributes('aria-controls')!)!
+    expect(listbox.getAttribute('role')).toBe('listbox')
+    expect(listbox.getAttribute('aria-labelledby')).toBe(label.attributes('id'))
+    expect(document.activeElement?.textContent).toBe('Washington')
+  })
+
+  it.each(['click', 'Delete', 'Backspace'])('clears without opening on %s', async (action) => {
+    const wrapper = mount(keyboardSelect('default-value="california"'), { attachTo: document.body })
+    const trigger = wrapper.get('button')
+    const clear = wrapper.get('[data-slot="select-clear-button"]')
+    expect(clear.element.tagName).toBe('SPAN')
+    expect(clear.attributes('aria-hidden')).toBe('true')
+    await clear.trigger('click', { button: 2 })
+    expect(wrapper.get('[data-slot="select-value"]').text()).toBe('California')
+
+    if (action === 'click') await clear.trigger('click')
+    else await trigger.trigger('keydown', { key: action })
+
+    expect(clear.attributes('data-empty')).toBe('true')
+    expect(wrapper.findComponent(Select).emitted('clear')).toEqual([[]])
+    expect(wrapper.get('[data-slot="select-value"]').text()).toBe('Select one')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.findComponent(Select).emitted('open-change')).toBeUndefined()
+  })
+
+  it('does not clear when disabled or when the clear control is not composed', async () => {
+    const disabled = mount(keyboardSelect('default-value="california"', true, 'disabled'))
+    await disabled.get('[data-slot="select-clear-button"]').trigger('click')
+    await disabled.get('button').trigger('keydown', { key: 'Delete' })
+    expect(disabled.get('[data-slot="select-value"]').text()).toBe('California')
+
+    const plain = mount(keyboardSelect('default-value="california"', false))
+    await plain.get('button').trigger('keydown', { key: 'Backspace' })
+    expect(plain.get('[data-slot="select-value"]').text()).toBe('California')
+  })
+
   it('opens from the trigger, selects one item, and closes the popover', async () => {
     const value = ref<string | number | null>(null)
     const wrapper = mount(

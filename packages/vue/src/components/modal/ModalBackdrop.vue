@@ -1,5 +1,6 @@
 <script lang="ts">
 let modalScrollLockCount = 0
+let scrollLockGeneration = 0
 let restoreScrollLock: (() => void) | undefined
 let lockedScrollPosition: { x: number; y: number } | undefined
 
@@ -20,6 +21,7 @@ const lockPageScroll = () => {
   if (typeof document === 'undefined' || typeof window === 'undefined') return
 
   if (modalScrollLockCount === 0) {
+    scrollLockGeneration += 1
     const { documentElement } = document
     const scrollbarWidth = window.innerWidth - documentElement.clientWidth
     const restoreFns: Array<() => void> = []
@@ -49,9 +51,12 @@ const restoreLockedScrollPosition = () => {
   if (typeof window === 'undefined' || !lockedScrollPosition) return
 
   const { x, y } = lockedScrollPosition
-  const scrollTo = window.scrollTo.bind(window)
+  const viewport = window
+  const generation = scrollLockGeneration
+  const scrollTo = viewport.scrollTo.bind(viewport)
   const restorePosition = () => {
-    if (window.scrollX === x && window.scrollY === y) return
+    if (viewport.closed || scrollLockGeneration !== generation || modalScrollLockCount > 0) return
+    if (viewport.scrollX === x && viewport.scrollY === y) return
 
     try {
       scrollTo(x, y)
@@ -61,14 +66,14 @@ const restoreLockedScrollPosition = () => {
   }
 
   restorePosition()
-  if (typeof window.requestAnimationFrame !== 'function') return
+  if (typeof viewport.requestAnimationFrame !== 'function') return
 
-  window.requestAnimationFrame(() => {
+  viewport.requestAnimationFrame(() => {
     restorePosition()
-    window.requestAnimationFrame(restorePosition)
+    viewport.requestAnimationFrame(restorePosition)
   })
-  window.setTimeout(restorePosition, 120)
-  window.setTimeout(restorePosition, 300)
+  viewport.setTimeout(restorePosition, 120)
+  viewport.setTimeout(restorePosition, 300)
 }
 
 const unlockPageScroll = (options: { restorePosition?: boolean } = {}) => {
@@ -161,7 +166,7 @@ const canScrollWithinOverlay = (
     element = element.parentElement
   }
 
-  return false
+  return element === overlay && canScroll(overlay, deltaX, deltaY)
 }
 </script>
 

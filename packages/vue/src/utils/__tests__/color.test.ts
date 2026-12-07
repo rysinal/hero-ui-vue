@@ -63,6 +63,13 @@ describe('Color channels', () => {
   it('keeps alpha in the css output', () => {
     expect(new Color(0, 0, 0, 0.5, 'rgb').toString()).toBe('rgba(0, 0, 0, 0.5)')
   })
+
+  it('serializes HSB and alpha hex to colours the browser can paint', () => {
+    const hsb = parseColor('hsb(240, 50%, 50%)')
+    expect(hsb.toString()).toBe('hsb(240, 50%, 50%)')
+    expect(hsb.toString('css')).toBe('rgb(64, 64, 128)')
+    expect(parseColor('#00ff0080').toString('css')).toBe('rgba(0, 255, 0, 0.5)')
+  })
 })
 
 describe('channel precision', () => {
@@ -82,6 +89,16 @@ describe('channel precision', () => {
 
     expect(color.getChannelValue('saturation')).toBe(40)
     expect(color.getChannelValue('lightness')).toBe(60)
+  })
+
+  it('keeps HSB saturation and brightness while the hue moves', () => {
+    const color = parseColor('hsb(200, 40%, 60%)').withChannelValue('hue', 210)
+    expect(color.toString('hsb')).toBe('hsb(210, 40%, 60%)')
+  })
+
+  it('does not reuse a saturation value across HSL and HSB', () => {
+    const color = parseColor('hsl(0, 50%, 50%)').toFormat('hsb')
+    expect(color.getChannelValue('saturation')).toBeCloseTo(66.67, 0)
   })
 
   it('forgets remembered channels once rgb is set directly', () => {

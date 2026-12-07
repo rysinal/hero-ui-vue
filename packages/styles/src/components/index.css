@@ -69,7 +69,7 @@
  * Controls
  * ------------------------------------------------------------------------------------------------ */
 @import "./slider.css";
-@import "./switch.css";
+@import "./switch.css" layer(components);
 @import "./switch-group.css";
 
 /* ------------------------------------------------------------------------------------------------
@@ -94,15 +94,15 @@
 /* ------------------------------------------------------------------------------------------------
  * Forms
  * ------------------------------------------------------------------------------------------------ */
-@import "./checkbox-group.css";
-@import "./checkbox.css";
+@import "./checkbox-group.css" layer(components);
+@import "./checkbox.css" layer(components);
 @import "./fieldset.css";
 @import "./input-otp.css";
 @import "./input.css";
 @import "./input-group.css";
 @import "./number-field.css";
-@import "./radio-group.css";
-@import "./radio.css";
+@import "./radio-group.css" layer(components);
+@import "./radio.css" layer(components);
 @import "./textfield.css";
 @import "./search-field.css";
 @import "./textarea.css";
@@ -131,12 +131,14 @@
  * Media
  * ------------------------------------------------------------------------------------------------ */
 @import "./avatar.css";
+@import "./avatar-group.css";
 
 /* ------------------------------------------------------------------------------------------------
  * Overlays
  * ------------------------------------------------------------------------------------------------ */
 @import "./alert-dialog.css";
 @import "./drawer.css";
+@import "./sheet.css";
 @import "./modal.css";
 @import "./popover.css";
 @import "./tooltip.css";
@@ -153,8 +155,9 @@
  * ------------------------------------------------------------------------------------------------ */
 @import "./kbd.css";
 @import "./text.css";
+@import "./typography.css";
 
 /* ------------------------------------------------------------------------------------------------
  * Utilities
  * ------------------------------------------------------------------------------------------------ */
-@import "./scroll-shadow.css";
+@import "./scroll-shadow.css" layer(components);

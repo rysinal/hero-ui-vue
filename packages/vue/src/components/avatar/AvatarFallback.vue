@@ -11,11 +11,12 @@ interface AvatarFallbackProps {
 
 const props = defineProps<AvatarFallbackProps>()
 const avatarContext = inject(AVATAR_CONTEXT_KEY, null)
+const imageLoaded = avatarContext?.imageLoaded
 const canRender = ref(props.delayMs == null)
 let delayTimer: number | undefined
 
 const fallbackClass = computed(() =>
-  composeTwClasses(props.class, avatarContext?.slots.fallback({ color: props.color })),
+  composeTwClasses(props.class, avatarContext?.slots.value.fallback({ color: props.color })),
 )
 
 onMounted(() => {
@@ -32,7 +33,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span v-if="canRender" :class="fallbackClass" data-slot="avatar-fallback">
+  <span v-if="canRender && !imageLoaded" :class="fallbackClass" data-slot="avatar-fallback">
     <slot />
   </span>
 </template>

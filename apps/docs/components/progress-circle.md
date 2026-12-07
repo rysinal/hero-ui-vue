@@ -56,6 +56,14 @@ demo-preview=../demos/progress-circle-indeterminate.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/progress-circle-custom-styles.vue
+
+:::
+
 ## Anatomy
 
 Compose the parts to control the markup. Every part is also available as a

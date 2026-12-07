@@ -1,5 +1,5 @@
 <template>
-  <Toolbar>
+  <Toolbar class="flex! max-w-full flex-wrap">
     <ToggleButton default-selected>Preview</ToggleButton>
     <ToggleButton>Code</ToggleButton>
     <Separator orientation="vertical" />

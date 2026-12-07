@@ -1,18 +1,13 @@
 <template>
   <div class="flex w-full flex-col gap-4">
-    <!--
-      Vue's DateRangePicker expresses the format through `granularity` /
-      `hour-cycle` / `locale`. It has no `hideTimeZone` or
-      `shouldForceLeadingZeros` prop, and no time-value bridge for a TimeField in
-      the popover, so those React knobs are left out; segments are always
-      zero-padded here and the clock parts are edited in the field itself.
-    -->
     <DateRangePicker
       :key="granularity"
-      :default-value="defaultValue"
+      v-model="selected"
       :granularity="granularity"
+      :hide-time-zone="hideTimeZone"
       :hour-cycle="hourCycle"
-      class="w-max min-w-72"
+      :should-force-leading-zeros="forceZeros"
+      class="w-max max-w-full"
       end-name="endDate"
       start-name="startDate"
     >
@@ -66,6 +61,27 @@
               </RangeCalendar.YearPickerGridBody>
             </RangeCalendar.YearPickerGrid>
           </RangeCalendar>
+          <div v-if="timeGranularity" class="flex flex-col gap-3">
+            <TimeField
+              v-for="clock in clocks"
+              :key="clock.part"
+              :granularity="timeGranularity"
+              :hide-time-zone="hideTimeZone"
+              :hour-cycle="hourCycle"
+              :model-value="getTime(clock.part)"
+              :name="clock.name"
+              :should-force-leading-zeros="forceZeros"
+              class="w-full flex-row! flex-wrap items-center justify-between"
+              @change="setTime(clock.part, $event)"
+            >
+              <Label>{{ clock.label }}</Label>
+              <TimeField.Group variant="secondary">
+                <TimeField.Input v-slot="{ segments }">
+                  <TimeField.Segment v-for="(segment, index) in segments" :key="index" :segment="segment" />
+                </TimeField.Input>
+              </TimeField.Group>
+            </TimeField>
+          </div>
           <span class="mt-1 text-xs text-muted">
             Selected: {{ value ? formatRange(value) : 'No date selected' }}
           </span>
@@ -120,11 +136,19 @@
         </Select.Popover>
       </Select>
     </div>
+    <div class="flex flex-col gap-2">
+      <Switch v-model="hideTimeZone">
+        <Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control>Hide timezone</Switch.Content>
+      </Switch>
+      <Switch v-model="forceZeros">
+        <Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control>Force leading zeros</Switch.Content>
+      </Switch>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import {
   DateField,
   DateRangePicker,
@@ -133,14 +157,17 @@ import {
   RangeCalendar,
   Select,
   Separator,
+  Switch,
+  TimeField,
   type DateRange,
   type SelectKey,
+  type TimeValue,
 } from '@rysinal/heroui-vue'
 import {
   DateFormatter,
   getLocalTimeZone,
   parseDate,
-  parseDateTime,
+  parseZonedDateTime,
 } from '@internationalized/date'
 
 type Granularity = 'day' | 'hour' | 'minute' | 'second'
@@ -160,26 +187,51 @@ const hourCycleOptions: { label: string; value: HourCycle }[] = [
 const locale = 'en-US'
 const granularity = ref<Granularity>('minute')
 const hourCycle = ref<HourCycle>(12)
+const hideTimeZone = ref(false)
+const forceZeros = ref(false)
+const timeZone = ref('UTC')
+const timeGranularity = computed(() => granularity.value === 'day' ? null : granularity.value)
+const clocks = [
+  { part: 'start', label: 'Start Time', name: 'startTime' },
+  { part: 'end', label: 'End Time', name: 'endTime' },
+] as const
 
-const dateFormatter = new DateFormatter(locale, {
+const dateFormatter = computed(() => new DateFormatter(locale, {
   day: 'numeric',
   month: 'short',
+  timeZone: timeZone.value,
   year: 'numeric',
-})
+}))
 
 const formatRange = (range: DateRange) => {
-  const timeZone = getLocalTimeZone()
+  const zone = timeZone.value
 
-  return dateFormatter.formatRange(range.start.toDate(timeZone), range.end.toDate(timeZone))
+  return dateFormatter.value.formatRange(range.start.toDate(zone), range.end.toDate(zone))
 }
 
-// `default-value` is only read once, so the picker is re-keyed on granularity to
-// pick up a value that carries the clock parts the new granularity asks for.
 const defaultValue = computed<DateRange>(() =>
   granularity.value === 'day'
     ? { end: parseDate('2025-02-10'), start: parseDate('2025-02-03') }
-    : { end: parseDateTime('2026-02-10T18:45:00'), start: parseDateTime('2026-02-03T08:45:00') },
+    : {
+        end: parseZonedDateTime(`2026-02-10T18:45:00[${timeZone.value}]`),
+        start: parseZonedDateTime(`2026-02-03T08:45:00[${timeZone.value}]`),
+      },
 )
+const selected = shallowRef<DateRange | null>(defaultValue.value)
+watch(defaultValue, value => { selected.value = value })
+// After SSR hydration, use the browser's local time zone.
+onMounted(() => { timeZone.value = getLocalTimeZone() })
+
+const getTime = (part: 'start' | 'end') => {
+  const value = selected.value?.[part]
+  return value && 'hour' in value ? value : null
+}
+
+const setTime = (part: 'start' | 'end', value: TimeValue | null) => {
+  if (!selected.value || !value || !('day' in value)) return
+  const next = { ...selected.value, [part]: value }
+  if (next.start.compare(next.end) <= 0) selected.value = next
+}
 
 type SelectChangeValue = SelectKey | SelectKey[] | null
 

@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
+import { Primitive } from 'radix-vue'
 import { composeTwClasses } from '../../utils'
-import { DROPDOWN_ITEM_CONTEXT_KEY } from './context'
+import { MENU_ITEM_CONTEXT_KEY } from './context'
+import type { MenuItemSubmenuIndicatorProps } from './types'
 
-interface DropdownSubmenuIndicatorProps {
-  class?: string
-}
-
-const props = defineProps<DropdownSubmenuIndicatorProps>()
-const context = inject(DROPDOWN_ITEM_CONTEXT_KEY, null)
+const props = withDefaults(defineProps<MenuItemSubmenuIndicatorProps>(), { as: 'span' })
+const context = inject(MENU_ITEM_CONTEXT_KEY, null)
 
 const indicatorClass = computed(() =>
   composeTwClasses(props.class, context?.slots.value.submenuIndicator()),
@@ -18,8 +16,10 @@ const hasSubmenu = computed(() => context?.hasSubmenu.value ?? false)
 </script>
 
 <template>
-  <span
+  <Primitive
     v-if="hasSubmenu"
+    :as="props.as"
+    :as-child="props.asChild"
     :class="indicatorClass"
     aria-hidden="true"
     data-slot="submenu-indicator"
@@ -29,5 +29,5 @@ const hasSubmenu = computed(() => context?.hasSubmenu.value ?? false)
         <path d="m9 18 6-6-6-6" />
       </svg>
     </slot>
-  </span>
+  </Primitive>
 </template>

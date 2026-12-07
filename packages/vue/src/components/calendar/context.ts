@@ -1,6 +1,7 @@
 import type { ComputedRef, InjectionKey } from 'vue'
 import type { CalendarDate, DateValue } from '@internationalized/date'
 import type { calendarVariants } from '@rysinal/heroui-vue-styles'
+import type { CalendarSelectionAlignment, CalendarVisibleDuration } from './useCalendarView'
 
 /**
  * Week start accepted by `startOfWeek`/`getWeeksInMonth`. Declared here because
@@ -8,6 +9,40 @@ import type { calendarVariants } from '@rysinal/heroui-vue-styles'
  * re-exports the name from its entry point.
  */
 export type DayOfWeek = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'
+export type CalendarSelectionMode = 'single' | 'multiple'
+export type CalendarSelectionValue<M extends CalendarSelectionMode> = M extends 'multiple' ? readonly DateValue[] | null : DateValue | null
+
+export interface CalendarProps<Mode extends CalendarSelectionMode = 'single'> {
+  class?: string
+  modelValue?: CalendarSelectionValue<Mode>
+  value?: CalendarSelectionValue<Mode>
+  defaultValue?: CalendarSelectionValue<Mode>
+  selectionMode?: Mode
+  selectionAlignment?: CalendarSelectionAlignment
+  pageBehavior?: 'visible' | 'single'
+  visibleDuration?: CalendarVisibleDuration
+  weeksInMonth?: number
+  focusedValue?: DateValue
+  defaultFocusedValue?: DateValue
+  minValue?: DateValue
+  maxValue?: DateValue
+  isDateUnavailable?: (date: DateValue) => boolean
+  isDisabled?: boolean
+  isReadOnly?: boolean
+  visibleMonths?: number
+  locale?: string
+  firstDayOfWeek?: DayOfWeek
+  isYearPickerOpen?: boolean
+  defaultYearPickerOpen?: boolean
+}
+
+export interface CalendarView {
+  kind: 'days' | 'weeks' | 'months'
+  count: number
+  start: CalendarDate
+  end: CalendarDate
+  weeksInMonth?: number
+}
 
 export interface CalendarContextValue {
   slots: ComputedRef<ReturnType<typeof calendarVariants>>
@@ -19,6 +54,8 @@ export interface CalendarContextValue {
   slotPrefix?: ComputedRef<'calendar' | 'range-calendar'>
   /** First day of each visible month. */
   visibleMonths: ComputedRef<CalendarDate[]>
+  view: ComputedRef<CalendarView>
+  isMultiSelectable: ComputedRef<boolean>
   focusedDate: ComputedRef<CalendarDate>
   setFocusedDate: (date: CalendarDate) => void
   isSelected: (date: DateValue) => boolean
@@ -44,11 +81,13 @@ export interface CalendarContextValue {
   isInRange?: (date: DateValue) => boolean
   isRangeStart?: (date: DateValue) => boolean
   isRangeEnd?: (date: DateValue) => boolean
+  highlight?: (date: CalendarDate) => void
 }
 
 export interface CalendarGridContextValue {
   /** Which of the visible months this grid renders. */
   month: ComputedRef<CalendarDate>
+  weekdays: ComputedRef<{ label: string; title: string }[]>
 }
 
 export const CALENDAR_CONTEXT_KEY: InjectionKey<CalendarContextValue> =

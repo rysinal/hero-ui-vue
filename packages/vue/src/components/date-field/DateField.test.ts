@@ -67,6 +67,17 @@ describe('DateField', () => {
     expect(wrapper.get('[data-type="literal"]').attributes('role')).toBeUndefined()
   })
 
+  it('names the segmented group with its visible label', () => {
+    const wrapper = mount(BasicDateField)
+    const label = wrapper.get('[data-slot="label"]')
+    const group = wrapper.get('[data-slot="date-input-group"]')
+
+    expect(label.element.tagName).toBe('SPAN')
+    expect(label.attributes('id')).toBeTruthy()
+    expect(group.attributes('role')).toBe('group')
+    expect(group.attributes('aria-labelledby')).toBe(label.attributes('id'))
+  })
+
   // The reference instant is built with Date.UTC, so the formatter has to read
   // it back in UTC. Reading it in the local zone shifted the hour and, past a
   // large enough offset, reported the wrong half of the day.
@@ -77,6 +88,20 @@ describe('DateField', () => {
     expect(segmentFor(wrapper, 'hour').text()).toBe('08')
     expect(segmentFor(wrapper, 'minute').text()).toBe('45')
     expect(segmentFor(wrapper, 'dayPeriod').text()).toBe('AM')
+  })
+
+  it('retains the time while stepping the date and the hour', async () => {
+    const wrapper = mount(DateTimeField, { attachTo: document.body })
+    await segmentFor(wrapper, 'hour').trigger('keydown', { key: 'ArrowUp' })
+    expect(segmentFor(wrapper, 'hour').text()).toBe('09')
+    expect(segmentFor(wrapper, 'minute').text()).toBe('45')
+
+    await segmentFor(wrapper, 'day').trigger('keydown', { key: 'ArrowUp' })
+    expect(segmentFor(wrapper, 'day').text()).toBe('06')
+    expect(segmentFor(wrapper, 'hour').text()).toBe('09')
+    expect(segmentFor(wrapper, 'minute').text()).toBe('45')
+    await segmentFor(wrapper, 'dayPeriod').trigger('keydown', { key: 'p' })
+    expect(segmentFor(wrapper, 'dayPeriod').text()).toBe('PM')
   })
 
   it('shows a 24-hour clock without a day period', async () => {

@@ -3,8 +3,9 @@ import { Tabs } from '../index'
 </script>
 
 <template>
-  <Tabs default-value="a">
-    <Tabs.List>
+  <Tabs>
+    <Tabs.List aria-label="Bare tabs">
+      <Tabs.Tab value="disabled" is-disabled>Unavailable</Tabs.Tab>
       <Tabs.Tab value="a">First</Tabs.Tab>
       <Tabs.Tab value="b">Second</Tabs.Tab>
     </Tabs.List>

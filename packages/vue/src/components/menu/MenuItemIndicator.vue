@@ -1,34 +1,35 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
+import { Primitive } from 'radix-vue'
 import { composeTwClasses } from '../../utils'
-import { DROPDOWN_ITEM_CONTEXT_KEY } from './context'
+import { MENU_ITEM_CONTEXT_KEY } from './context'
+import type { MenuItemIndicatorProps } from './types'
 
-interface DropdownItemIndicatorProps {
-  class?: string
-  type?: 'checkmark' | 'dot'
-}
-
-const props = withDefaults(defineProps<DropdownItemIndicatorProps>(), {
+const props = withDefaults(defineProps<MenuItemIndicatorProps>(), {
+  as: 'span',
   type: 'checkmark',
 })
 
-const context = inject(DROPDOWN_ITEM_CONTEXT_KEY, null)
+const context = inject(MENU_ITEM_CONTEXT_KEY, null)
 
 const indicatorClass = computed(() =>
   composeTwClasses(props.class, context?.slots.value.indicator()),
 )
 const isSelected = computed(() => context?.isSelected.value ?? false)
+const state = computed(() => context?.state?.value ?? { isSelected: isSelected.value })
 </script>
 
 <template>
-  <span
+  <Primitive
+    :as="props.as"
+    :as-child="props.asChild"
     :class="indicatorClass"
     :data-type="props.type"
     :data-visible="isSelected || undefined"
     aria-hidden="true"
     data-slot="menu-item-indicator"
   >
-    <slot :is-selected="isSelected">
+    <slot v-bind="state">
       <svg
         v-if="props.type === 'dot'"
         aria-hidden="true"
@@ -58,5 +59,5 @@ const isSelected = computed(() => context?.isSelected.value ?? false)
         <polyline points="1 9 7 14 15 4" />
       </svg>
     </slot>
-  </span>
+  </Primitive>
 </template>

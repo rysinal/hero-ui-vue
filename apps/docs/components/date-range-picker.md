@@ -50,6 +50,9 @@ demo-preview=../demos/date-range-picker-form-example.vue
 
 ## Format Options
 
+`hideTimeZone` and `shouldForceLeadingZeros` apply to both endpoints.
+The picker retains each endpoint's clock time and time zone when choosing new dates.
+
 :::preview
 
 demo-preview=../demos/date-range-picker-format-options.vue
@@ -93,5 +96,13 @@ demo-preview=../demos/date-range-picker-with-custom-indicator.vue
 :::preview
 
 demo-preview=../demos/date-range-picker-with-validation.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/date-range-picker-custom-styles.vue
 
 :::

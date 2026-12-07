@@ -41,6 +41,17 @@ describe('Table', () => {
     expect(wrapper.findAll('[data-slot="table-row"]')[0]?.text()).toContain('Zoe')
   })
 
+  it('sorts with the keyboard and updates the direction indicator', async () => {
+    const wrapper = mount(SortableTable, { attachTo: document.body })
+    const column = wrapper.get('[data-allows-sorting="true"]')
+    const indicator = () => column.get('[data-slot="table-sortable-column-indicator"]')
+    expect(column.attributes('tabindex')).toBe('0')
+    await column.trigger('keydown', { key: 'Enter' })
+    expect(indicator().attributes('data-direction')).toBe('ascending')
+    await column.trigger('keydown', { key: ' ' })
+    expect(indicator().attributes('data-direction')).toBe('descending')
+  })
+
   it('reflects the default selection and toggles a row', async () => {
     const wrapper = mount(SortableTable, { attachTo: document.body })
     await nextTick()

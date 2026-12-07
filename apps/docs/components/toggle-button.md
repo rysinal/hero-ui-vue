@@ -1,4 +1,4 @@
-# Toggle Button
+# ToggleButton
 
 A pressable control that stays selected until toggled off.
 
@@ -16,7 +16,9 @@ demo-preview=../demos/toggle-button-basic.vue
 
 :::
 
-## Variants
+## Examples
+
+### Variants
 
 :::preview
 
@@ -24,15 +26,7 @@ demo-preview=../demos/toggle-button-variants.vue
 
 :::
 
-## Sizes
-
-:::preview
-
-demo-preview=../demos/toggle-button-sizes.vue
-
-:::
-
-## Icon Only
+### Icon Only
 
 Use `isIconOnly` for a square button, and always pair it with an `aria-label`.
 
@@ -42,7 +36,23 @@ demo-preview=../demos/toggle-button-icon-only.vue
 
 :::
 
-## Controlled
+### Sizes
+
+:::preview
+
+demo-preview=../demos/toggle-button-sizes.vue
+
+:::
+
+### Disabled
+
+:::preview
+
+demo-preview=../demos/toggle-button-disabled.vue
+
+:::
+
+### Controlled
 
 Bind the state with `v-model:selected`. The default slot exposes `isSelected`
 so the content can react to the current state.
@@ -53,11 +63,21 @@ demo-preview=../demos/toggle-button-controlled.vue
 
 :::
 
-## Disabled
+## Customization
+
+### Tailwind CSS
 
 :::preview
 
-demo-preview=../demos/toggle-button-disabled.vue
+demo-preview=../demos/toggle-button-custom-styles.vue
+
+:::
+
+## Full Width
+
+:::preview
+
+demo-preview=../demos/toggle-button-full-width.vue
 
 :::
 
@@ -75,6 +95,7 @@ To group several toggles and let the group own the selection, see
 | `id` | `string \| number` | `undefined` | Identifies the button inside a `ToggleButtonGroup` that owns selection |
 | `isDisabled` / `disabled` | `boolean` | `undefined` | Disables the button. Inherited from the group when unset |
 | `isIconOnly` | `boolean` | `false` | Renders a square icon-only button |
+| `fullWidth` | `boolean` | `false` | Stretches the button to its container width |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button size. Inherited from the group when unset |
 | `variant` | `'default' \| 'ghost'` | `'default'` | Visual style |
 | `class` | `string` | `undefined` | Additional classes |
@@ -87,6 +108,9 @@ To group several toggles and let the group own the selection, see
 | Slot prop | Type | Description |
 |-----------|------|-------------|
 | `isSelected` | `boolean` | Whether the button is currently selected |
+| `isDisabled` | `boolean` | Whether the button is disabled |
+| `isHovered` / `isPressed` | `boolean` | Whether the pointer is over the button or the button is being pressed |
+| `isFocused` / `isFocusVisible` | `boolean` | Whether the button has focus and whether its focus ring is visible |
 
 ### Data attributes
 

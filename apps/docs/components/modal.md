@@ -151,6 +151,14 @@ demo-preview=../demos/modal-custom-portal.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/modal-custom-styles.vue
+
+:::
+
 ## API
 
 ### Modal Props

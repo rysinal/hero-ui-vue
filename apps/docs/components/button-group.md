@@ -96,6 +96,14 @@ demo-preview=../demos/button-group-without-separator.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/button-group-custom-styles.vue
+
+:::
+
 ## Styling
 
 ### Passing Classes

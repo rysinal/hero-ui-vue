@@ -80,6 +80,14 @@ demo-preview=../demos/color-swatch-picker-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/color-swatch-picker-custom-styles.vue
+
+:::
+
 ## API
 
 ### ColorSwatchPicker

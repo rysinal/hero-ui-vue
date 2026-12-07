@@ -104,6 +104,14 @@ demo-preview=../demos/color-field-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/color-field-custom-styles.vue
+
+:::
+
 ## API
 
 ### ColorField

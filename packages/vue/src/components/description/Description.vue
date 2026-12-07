@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import { descriptionVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses } from '../../utils'
+import { useMenuSlotId } from '../menu/slotIds'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
+import { useSelectFieldId } from '../select/useSelectFieldId'
 
 interface DescriptionProps {
   class?: string
+  id?: string
 }
 
 const props = defineProps<DescriptionProps>()
+const fieldId = useSelectFieldId(inject(SELECT_FIELD_CONTEXT_KEY, null), 'descriptionId', () => props.id)
+const id = useMenuSlotId('description', () => fieldId.value)
 
 const descriptionClass = computed(() => {
   const styles = descriptionVariants()
@@ -16,7 +22,7 @@ const descriptionClass = computed(() => {
 </script>
 
 <template>
-  <div :class="descriptionClass" data-slot="description">
+  <div :id="id" :class="descriptionClass" data-slot="description">
     <slot />
   </div>
 </template>

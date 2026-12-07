@@ -48,6 +48,17 @@ describe('ColorArea', () => {
     expect(el.attributes('aria-valuenow')).toBe('100')
   })
 
+  it('preserves the y coordinate when nudging a colour provided as RGB', async () => {
+    const wrapper = mountArea({ defaultValue: 'rgb(100, 80, 200)' })
+    const slider = wrapper.get<HTMLElement>(thumb())
+    const y = slider.element.style.top
+    const x = slider.element.style.left
+
+    await slider.trigger('keydown', { key: 'ArrowLeft' })
+    expect(slider.element.style.left).not.toBe(x)
+    expect(Number.parseFloat(slider.element.style.top)).toBeCloseTo(Number.parseFloat(y), 2)
+  })
+
   it('announces both channels (not the colour string) in aria-valuetext', async () => {
     const wrapper = mount(BasicColorArea, { attachTo: document.body })
     await nextTick()
@@ -172,8 +183,17 @@ describe('ColorArea', () => {
 
     await wrapper.get('[data-slot="color-area"]').trigger('pointerdown')
     expect(wrapper.get(thumb()).attributes('data-dragging')).toBe('true')
+    expect(document.activeElement).toBe(el.element)
 
     document.dispatchEvent(new PointerEvent('pointerup'))
+    await nextTick()
+    expect(wrapper.get(thumb()).attributes('data-dragging')).toBeUndefined()
+  })
+
+  it('clears the dragging state when the browser cancels the pointer', async () => {
+    const wrapper = mount(BasicColorArea, { attachTo: document.body })
+    await wrapper.get('[data-slot="color-area"]').trigger('pointerdown')
+    document.dispatchEvent(new PointerEvent('pointercancel'))
     await nextTick()
     expect(wrapper.get(thumb()).attributes('data-dragging')).toBeUndefined()
   })

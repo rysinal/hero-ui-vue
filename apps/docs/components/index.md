@@ -51,6 +51,7 @@ General-purpose UI components.
 - [AlertDialog](/components/alert-dialog) - Confirmation dialog for consequential actions
 - [Autocomplete](/components/autocomplete) - Searchable single-option picker
 - [Avatar](/components/avatar) - User or entity avatar
+- [AvatarGroup](/components/avatar-group) - Stacked or grid avatars with overflow counting
 - [Badge](/components/badge) - Compact status marker
 - [Breadcrumbs](/components/breadcrumbs) - Hierarchical navigation path
 - [Card](/components/card) - Structured surface container
@@ -59,6 +60,7 @@ General-purpose UI components.
 - [Disclosure Group](/components/disclosure-group) - Coordinate expanded state across disclosure items
 - [Close Button](/components/close-button) - Button for closing/dismissing elements
 - [Dropdown](/components/dropdown) - Menu of actions anchored to a trigger
+- [Menu](/components/menu) - Inline actions and selectable options, without a required trigger
 - [Empty State](/components/empty-state) - Empty list or search result placeholder
 - [Header](/components/header) - Section heading primitive
 - [Kbd](/components/kbd) - Display keyboard shortcuts
@@ -68,6 +70,7 @@ General-purpose UI components.
 - [Drawer](/components/drawer) - Slide-out panel for supplementary content and actions
 - [Pagination](/components/pagination) - Page navigation controls
 - [Popover](/components/popover) - Floating contextual content anchored to a trigger
+- [Sheet](/components/sheet) - Swipeable overlay with snap points and nested sheets
 - [Progress Bar](/components/progress-bar) - Linear progress indicator
 - [Progress Circle](/components/progress-circle) - Circular progress indicator
 - [Scroll Shadow](/components/scroll-shadow) - Scrollable region with edge shadows
@@ -82,12 +85,7 @@ General-purpose UI components.
 - [Text](/components/text) - Styled text component
 - [Tooltip](/components/tooltip) - Small overlay describing an element on hover
 - [Toolbar](/components/toolbar) - Toolbar container for related actions
-
-## Coming Soon
-
-More components are being actively developed:
-
-- Calendar, DatePicker and the other date inputs
+- [Typography](/components/typography) - Semantic headings, body text, code, and prose
 
 ## Usage Pattern
 

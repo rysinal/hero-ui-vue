@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, provide, ref, useSlots, watch } from 'vue'
-import { SwitchRoot, SwitchThumb as RadixSwitchThumb } from 'radix-vue'
+import { computed, getCurrentInstance, provide, ref, useAttrs, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { switchVariants } from '@rysinal/heroui-vue-styles'
+import { useNativeToggleInput } from '../../composables/useNativeToggleInput'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
+import { FieldSlotNodes, splitFieldSlot } from '../../utils/children'
+import { Description } from '../description'
+import { FieldError } from '../field-error'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
+import SwitchContent from './SwitchContent.vue'
 import SwitchControl from './SwitchControl.vue'
+import SwitchIcon from './SwitchIcon.vue'
+import SwitchThumb from './SwitchThumb.vue'
 import { SWITCH_CONTEXT_KEY } from './context'
 
 interface SwitchProps {
-  /** Element to render as the root. React exposes this as `render`. */
   as?: string
   class?: string
   size?: 'sm' | 'md' | 'lg'
@@ -19,6 +25,8 @@ interface SwitchProps {
   disabled?: boolean
   isDisabled?: boolean
   isInvalid?: boolean
+  readonly?: boolean
+  isReadOnly?: boolean
   required?: boolean
   isRequired?: boolean
   name?: string
@@ -26,19 +34,12 @@ interface SwitchProps {
   id?: string
 }
 
+defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<SwitchProps>(), {
-  checked: undefined,
-  defaultSelected: undefined,
-  defaultChecked: false,
-  disabled: undefined,
-  isSelected: undefined,
-  isDisabled: undefined,
-  isInvalid: undefined,
-  isRequired: undefined,
-  required: undefined,
-  size: 'md',
+  as: 'div', size: 'md', checked: undefined, defaultChecked: undefined, defaultSelected: undefined,
+  disabled: undefined, isDisabled: undefined, isInvalid: undefined, isSelected: undefined,
+  isReadOnly: undefined, isRequired: undefined, modelValue: undefined, readonly: undefined, required: undefined,
 })
-
 const emit = defineEmits<{
   'update:checked': [checked: boolean]
   'update:modelValue': [checked: boolean]
@@ -46,124 +47,108 @@ const emit = defineEmits<{
 }>()
 
 const instance = getCurrentInstance()
-const hasProp = (name: string) => {
-  const rawProps = instance?.vnode.props ?? {}
-  const kebabName = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-
-  return name in rawProps || kebabName in rawProps
-}
-
-const internalChecked = ref(
-  hasProp('defaultChecked')
-    ? props.defaultChecked
-    : hasProp('defaultSelected')
-      ? props.defaultSelected
-      : false,
-)
-const isSelected = computed(
-  () =>
-    hasProp('checked')
-      ? (props.checked ?? false)
-      : hasProp('isSelected')
-        ? (props.isSelected ?? false)
-        : hasProp('modelValue')
-          ? (props.modelValue ?? false)
-          : internalChecked.value,
-)
-const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
-const { interactionAttrs, interactionHandlers } = useInteractionStates(() => finalIsDisabled.value)
-
-watch(
-  () => [props.defaultChecked, props.defaultSelected],
-  ([defaultChecked, defaultSelected]) => {
-    if (!hasProp('checked') && !hasProp('isSelected') && !hasProp('modelValue')) {
-      internalChecked.value = hasProp('defaultChecked')
-        ? defaultChecked
-        : hasProp('defaultSelected')
-          ? defaultSelected
-          : false
-    }
-  },
-)
-
-const styles = computed(() => switchVariants({ size: props.size }))
-const baseClass = computed(() => composeTwClasses(props.class, styles.value.base()))
-const controlClass = computed(() => styles.value.control())
-const thumbClass = computed(() => styles.value.thumb())
-const contentClass = computed(() => styles.value.content())
-const iconClass = computed(() => styles.value.icon())
-
+const attrs = useAttrs()
 const slotContent = useSlots()
+const input = useTemplateRef<HTMLInputElement>('input')
+const generatedId = useId()
+const inputId = computed(() => props.id ?? `heroui-switch-${generatedId}`)
+const labelRoot = computed(() => props.as === 'label')
 
-/** True when the caller composed <Switch.Control> themselves. */
-const hasComposedControl = computed(() => {
-  const containsControl = (list: unknown): boolean => {
-    if (Array.isArray(list)) return list.some(containsControl)
-    const vnode = list as { type?: unknown; children?: unknown } | null
-    if (!vnode || typeof vnode !== 'object') return false
-    if (vnode.type === SwitchControl) return true
-    return containsControl(vnode.children)
-  }
-  try {
-    return containsControl(slotContent.default?.({}) ?? [])
-  } catch {
-    return false
-  }
-})
-
-provide(SWITCH_CONTEXT_KEY, {
-  slots: styles,
-  state: computed(() => ({
-    isDisabled: finalIsDisabled.value === true,
-    isSelected: isSelected.value === true,
-  })),
-})
-
-const handleCheckedChange = (checked: boolean) => {
-  internalChecked.value = checked
-  emit('update:checked', checked)
-  emit('update:modelValue', checked)
-  emit('change', checked)
+function hasProp(name: string) {
+  const source = instance?.vnode.props ?? {}
+  const kebab = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+  return name in source || kebab in source
 }
 
-const rootChecked = computed({
-  get: () => isSelected.value,
-  set: handleCheckedChange,
+const defaultState = () => hasProp('defaultChecked') ? (props.defaultChecked ?? false) : (props.defaultSelected ?? false)
+const internal = ref(defaultState())
+const isControlled = () => hasProp('checked') || hasProp('isSelected') || hasProp('modelValue')
+const selected = computed(() => {
+  if (hasProp('checked')) return props.checked ?? false
+  if (hasProp('isSelected')) return props.isSelected ?? false
+  return hasProp('modelValue') ? (props.modelValue ?? false) : internal.value
 })
+const state = computed(() => ({
+  checked: selected.value,
+  isSelected: selected.value,
+  isDisabled: props.disabled ?? props.isDisabled ?? false,
+  isInvalid: props.isInvalid ?? false,
+  isReadOnly: props.readonly ?? props.isReadOnly ?? false,
+}))
+const { interactionAttrs, interactionHandlers } = useInteractionStates(() => state.value.isDisabled || state.value.isReadOnly)
+const styles = computed(() => switchVariants({ size: props.size }))
+const parts = computed(() => splitFieldSlot(slotContent.default?.(state.value) ?? [], {
+  content: SwitchContent, control: SwitchControl, help: [Description, FieldError],
+}))
+
+const labelId = ref<string>()
+const descriptionId = ref<string>()
+const errorId = ref<string>()
+const describedBy = computed(() => [attrs['aria-describedby'], descriptionId.value, errorId.value].filter(Boolean).join(' ') || undefined)
+provide(SELECT_FIELD_CONTEXT_KEY, { labelId, descriptionId, errorId, triggerId: inputId, valueId: inputId })
+provide(SWITCH_CONTEXT_KEY, { inputId, labelRoot, interactionAttrs, slots: styles, state })
+
+const forInput = (key: string) => key.startsWith('aria-') || ['onFocus', 'onBlur', 'onInvalid', 'autofocus', 'autoFocus', 'form', 'tabindex', 'tabIndex'].includes(key)
+const passAttrs = (input: boolean) => Object.fromEntries(Object.entries(attrs).filter(([key]) => forInput(key) === input))
+
+const { onClick, onChange } = useNativeToggleInput({
+  input,
+  state: () => state.value,
+  commit(checked) {
+    internal.value = checked
+    emit('update:checked', checked)
+    emit('update:modelValue', checked)
+    emit('change', checked)
+  },
+  reset() { if (!isControlled()) internal.value = defaultState() },
+})
+watch(() => [props.defaultChecked, props.defaultSelected], () => { if (!isControlled()) internal.value = defaultState() })
 </script>
 
 <template>
-  <SwitchRoot
-    :id="id"
-    v-model:checked="rootChecked"
-    :as="props.as"
-    :class="baseClass"
-    :aria-disabled="dataAttr(finalIsDisabled)"
-    :aria-invalid="dataAttr(isInvalid)"
-    :data-disabled="dataAttr(finalIsDisabled)"
-    :data-invalid="dataAttr(isInvalid)"
-    :data-required="dataAttr(required ?? isRequired)"
-    :data-selected="dataAttr(isSelected)"
-    :disabled="finalIsDisabled"
-    :required="required ?? isRequired"
-    :name="name"
-    :value="value"
+  <component
+    :is="props.as"
+    v-bind="{ ...passAttrs(false), ...interactionAttrs }"
+    :class="composeTwClasses(props.class, styles.base())"
+    :for="labelRoot ? inputId : undefined"
+    :data-disabled="dataAttr(state.isDisabled)"
+    :data-invalid="dataAttr(state.isInvalid)"
+    :data-readonly="dataAttr(state.isReadOnly)"
+    :data-required="dataAttr(props.required ?? props.isRequired)"
+    :data-selected="dataAttr(state.isSelected)"
+    :data-legacy-composed="dataAttr(parts.explicitContent && parts.control)"
     data-slot="switch"
-    v-bind="interactionAttrs"
     v-on="interactionHandlers"
   >
-    <span v-if="!hasComposedControl" :class="controlClass" data-slot="switch-control">
-      <RadixSwitchThumb :class="thumbClass" data-slot="switch-thumb">
-        <span v-if="$slots.icon" :class="iconClass" data-slot="switch-icon">
-          <slot name="icon" :checked="isSelected" :is-selected="isSelected" />
-        </span>
-      </RadixSwitchThumb>
-    </span>
-    <!-- Composed: render the caller's parts as-is. Otherwise wrap the default
-         slot in the content element for the common `<Switch>Label</Switch>`. -->
-    <slot v-if="hasComposedControl" :checked="isSelected" :is-selected="isSelected" />
-    <div v-else-if="$slots.default" :class="contentClass" data-slot="switch-content">
-      <slot :checked="isSelected" :is-selected="isSelected" />
-    </div>
-  </SwitchRoot>
+    <input
+      :id="inputId"
+      ref="input"
+      v-bind="passAttrs(true)"
+      :aria-describedby="describedBy"
+      :aria-invalid="dataAttr(state.isInvalid) ?? attrs['aria-invalid'] as boolean | undefined"
+      :aria-readonly="dataAttr(state.isReadOnly) ?? attrs['aria-readonly'] as boolean | undefined"
+      :checked="state.isSelected"
+      :disabled="state.isDisabled"
+      :name="props.name"
+      :required="props.required ?? props.isRequired"
+      :value="props.value ?? 'on'"
+      data-slot="switch-input"
+      role="switch"
+      type="checkbox"
+      @blur="interactionHandlers.blur"
+      @change="onChange"
+      @click="onClick"
+      @focus="interactionHandlers.focus"
+    />
+    <FieldSlotNodes v-if="parts.explicitContent" :nodes="parts.content" />
+    <SwitchContent v-else>
+      <SwitchControl v-if="!parts.control">
+        <SwitchThumb>
+          <SwitchIcon v-if="$slots.icon"><slot name="icon" v-bind="state" /></SwitchIcon>
+        </SwitchThumb>
+      </SwitchControl>
+      <FieldSlotNodes :nodes="parts.content" />
+    </SwitchContent>
+    <FieldSlotNodes :nodes="parts.help" />
+  </component>
 </template>

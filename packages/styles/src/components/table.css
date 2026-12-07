@@ -132,6 +132,34 @@
   @apply border-b border-separator/50 bg-surface-secondary;
 }
 
+.table__content:has(> [data-virtualized='true']) {
+  table-layout: fixed;
+
+  > .table__header {
+    @apply sticky top-0 z-1;
+  }
+
+  [aria-hidden='true'] > td {
+    @apply border-0 p-0;
+  }
+
+  .table__cell {
+    @apply py-2.5;
+  }
+}
+
+.table__sortable-column-header {
+  @apply flex items-center justify-between;
+}
+
+.table__sortable-column-indicator {
+  @apply inline-grid size-3 place-content-center transition-transform duration-100 ease-out motion-reduce:transition-none;
+
+  &[data-direction='descending'] {
+    @apply rotate-180;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Table Column (<th>)
    -------------------------------------------------------------------------- */
@@ -292,7 +320,7 @@
    -------------------------------------------------------------------------- */
 .table__column-resizer {
   /* Match the ::after separator: absolute, right edge, short vertical line */
-  @apply absolute top-1/2 right-0 h-4 w-px -translate-y-1/2 rounded-sm bg-separator;
+  @apply absolute top-1/2 right-0 z-2 h-4 w-px -translate-y-1/2 rounded-sm bg-separator;
   /* Make it interactive — wider hit area with transparent padding */
   @apply box-content translate-x-1/2 cursor-col-resize touch-none px-2;
   /* Reset appearance */
@@ -308,7 +336,7 @@
   }
 
   &[data-focus-visible="true"],
-  &:focus-visible {
+  &:focus-within {
     @apply h-full w-0.5 bg-focus;
   }
 }

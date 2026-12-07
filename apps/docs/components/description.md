@@ -42,6 +42,14 @@ demo-preview=../demos/description-basic.vue
 </template>
 ```
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/description-custom-styles.vue
+
+:::
+
 ## API
 
 ### Description Props

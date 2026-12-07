@@ -61,6 +61,20 @@ describe('ToastQueue', () => {
     expect(queue.toasts).toHaveLength(0)
   })
 
+  it('suspends newly queued notifications until every pause reason is cleared', () => {
+    const queue = new ToastQueue()
+    const visibility = Symbol('visibility')
+    queue.pauseAll(visibility)
+    queue.pauseAll()
+    queue.add({ title: 'Saved' }, { timeout: 100 })
+    queue.resumeAll(visibility)
+    vi.advanceTimersByTime(200)
+    expect(queue.toasts).toHaveLength(1)
+    queue.resumeAll()
+    vi.advanceTimersByTime(100)
+    expect(queue.toasts).toHaveLength(0)
+  })
+
   it('applies a variant per helper', () => {
     const queue = new ToastQueue()
     const toast = createToast(queue)
@@ -126,6 +140,46 @@ describe('ToastQueue', () => {
 })
 
 describe('ToastProvider', () => {
+  it('shows the built-in layout and keeps forced expansion separate from timers', async () => {
+    vi.useFakeTimers()
+    const queue = new ToastQueue({ maxVisibleToasts: 2 })
+    queue.add({ title: 'First' }, { timeout: 100 })
+    queue.add({ title: 'Second' }, { timeout: 200 })
+    queue.add({ title: 'Third' }, { timeout: 300 })
+    const wrapper = mount(Toast.Provider, { attachTo: document.body, props: { isExpanded: true, queue } })
+    try {
+      const visible = wrapper.findAll('[data-slot="toast"]:not([data-hidden])')
+      expect(visible.map((item) => item.text())).toEqual(['Third', 'Second'])
+      expect(visible.map((item) => item.attributes('tabindex'))).toEqual(['0', '0'])
+      expect(wrapper.attributes('data-expanded')).toBe('true')
+      vi.advanceTimersByTime(320)
+      expect(queue.toasts).toHaveLength(0)
+    } finally {
+      wrapper.unmount()
+      vi.useRealTimers()
+    }
+  })
+
+  it('expands on the exact keyboard shortcut and collapses on Escape', async () => {
+    const queue = new ToastQueue()
+    queue.add({ title: 'First' }, { timeout: 0 })
+    queue.add({ title: 'Second' }, { timeout: 0 })
+    const wrapper = mount(Toast.Provider, { attachTo: document.body, props: { queue } })
+    try {
+      document.dispatchEvent(new KeyboardEvent('keydown', { altKey: true, ctrlKey: true, code: 'KeyT' }))
+      await flush()
+      expect(wrapper.attributes('data-expanded')).toBeUndefined()
+      document.dispatchEvent(new KeyboardEvent('keydown', { altKey: true, code: 'KeyT', cancelable: true }))
+      await flush()
+      expect(document.activeElement).toBe(wrapper.element)
+      expect(wrapper.attributes('data-expanded')).toBe('true')
+      await wrapper.trigger('keydown', { key: 'Escape' })
+      expect(wrapper.attributes('data-expanded')).toBeUndefined()
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('renders queued toasts and marks the frontmost one', async () => {
     const wrapper = mount(ToastHarness, { attachTo: document.body })
     await flush()

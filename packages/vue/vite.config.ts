@@ -12,7 +12,7 @@ export default defineConfig({
       formats: ['es', 'cjs'],
     },
     rollupOptions: {
-      external: ['vue', 'radix-vue', '@vueuse/core', 'tailwind-merge', 'tailwind-variants'],
+      external: ['vue', 'radix-vue', '@vueuse/core', '@tanstack/vue-virtual', '@lucide/vue', 'tailwind-merge', 'tailwind-variants'],
       output: {
         globals: {
           vue: 'Vue',

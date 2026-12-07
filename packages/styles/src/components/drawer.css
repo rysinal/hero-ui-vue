@@ -20,7 +20,7 @@
   @apply motion-reduce:transition-none;
 
   /* Focus state */
-  &:focus-visible:not(:focus),
+  &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
     @apply status-focused;
   }
@@ -42,7 +42,8 @@
  * Element: backdrop - the overlay behind the drawer
  */
 .drawer__backdrop {
-  @apply fixed inset-0 z-50;
+  @apply fixed inset-0;
+  z-index: var(--z-index-overlay, 50);
   @apply w-full;
   height: var(--visual-viewport-height, 100dvh);
   opacity: 1;
@@ -94,9 +95,14 @@
  */
 .drawer__content {
   @apply pointer-events-none;
-  @apply fixed inset-0 z-50 flex;
+  @apply fixed inset-0 flex;
   @apply w-full min-w-0;
+  z-index: var(--z-index-overlay, 50);
   height: var(--visual-viewport-height, 100dvh);
+  --drawer-enter-duration: 250ms;
+  --drawer-exit-duration: 200ms;
+  --drawer-enter-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --drawer-exit-ease: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /**
@@ -131,6 +137,25 @@
   @apply justify-end;
 }
 
+.drawer__content[data-entering="true"] {
+  animation-duration: var(--drawer-enter-duration);
+  animation-timing-function: var(--drawer-enter-ease);
+
+  &.drawer__content--bottom { animation-name: heroui-drawer-enter-bottom; }
+  &.drawer__content--top { animation-name: heroui-drawer-enter-top; }
+  &.drawer__content--left { animation-name: heroui-drawer-enter-left; }
+  &.drawer__content--right { animation-name: heroui-drawer-enter-right; }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 0s;
+  }
+}
+
+@keyframes heroui-drawer-enter-bottom { from { translate: 0 100%; } }
+@keyframes heroui-drawer-enter-top { from { translate: 0 -100%; } }
+@keyframes heroui-drawer-enter-left { from { translate: -100% 0; } }
+@keyframes heroui-drawer-enter-right { from { translate: 100% 0; } }
+
 /**
  * Element: dialog - the drawer panel itself
  */
@@ -141,11 +166,6 @@
   @apply p-6;
   @apply pointer-events-auto;
 
-  --drawer-enter-duration: 250ms;
-  --drawer-exit-duration: 200ms;
-  --drawer-enter-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --drawer-exit-ease: cubic-bezier(0.32, 0.72, 0, 1);
-
   will-change: translate;
   transition: translate var(--drawer-enter-duration) var(--drawer-enter-ease);
 
@@ -155,13 +175,17 @@
 
   /* Bottom/top placement: full width, auto height */
   &[data-placement="bottom"] {
-    @apply w-full rounded-t-2xl;
+    @apply w-full;
     @apply max-h-[85vh];
+    border-start-start-radius: min(32px, var(--radius-2xl));
+    border-start-end-radius: min(32px, var(--radius-2xl));
   }
 
   &[data-placement="top"] {
-    @apply w-full rounded-b-2xl;
+    @apply w-full;
     @apply max-h-[85vh];
+    border-end-start-radius: min(32px, var(--radius-2xl));
+    border-end-end-radius: min(32px, var(--radius-2xl));
   }
 
   /* Left/right placement: auto width, full height */
@@ -188,22 +212,18 @@
   translate: 0 0;
 }
 
-.drawer__content--left[data-entering="true"] .drawer__dialog,
 .drawer__content--left[data-exiting="true"] .drawer__dialog {
   translate: -100% 0;
 }
 
-.drawer__content--right[data-entering="true"] .drawer__dialog,
 .drawer__content--right[data-exiting="true"] .drawer__dialog {
   translate: 100% 0;
 }
 
-.drawer__content--top[data-entering="true"] .drawer__dialog,
 .drawer__content--top[data-exiting="true"] .drawer__dialog {
   translate: 0 -100%;
 }
 
-.drawer__content--bottom[data-entering="true"] .drawer__dialog,
 .drawer__content--bottom[data-exiting="true"] .drawer__dialog {
   translate: 0 100%;
 }
@@ -240,7 +260,7 @@
  * touch-action: pan-y allows vertical scrolling while the dialog captures drag gestures
  */
 .drawer__body {
-  @apply min-h-0 flex-1;
+  @apply min-h-0 flex-1 scrollbar;
   @apply text-sm leading-[1.43] text-muted;
   @apply -m-[3px] my-0 p-[3px];
   @apply overflow-y-auto overscroll-contain;
@@ -256,7 +276,7 @@
  * Element: footer - the bottom action section
  */
 .drawer__footer {
-  @apply flex flex-row items-center justify-end gap-2;
+  @apply flex flex-row flex-wrap items-center justify-end gap-2;
   @apply mt-0;
 }
 

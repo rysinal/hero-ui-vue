@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
+import { computed, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { TabsRoot } from 'radix-vue'
 import { tabsVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses } from '../../utils'
 import { TABS_CONTEXT_KEY } from './context'
 
 interface TabsProps {
+  align?: 'center' | 'start' | 'end'
   class?: string
   defaultValue?: string
   disabled?: boolean
   isDisabled?: boolean
   orientation?: 'horizontal' | 'vertical'
+  keyboardActivation?: 'automatic' | 'manual'
   value?: string
   variant?: 'primary' | 'secondary'
 }
@@ -28,7 +30,15 @@ const emit = defineEmits<{
 const internalValue = ref(props.defaultValue)
 const selectedValue = computed(() => props.value ?? internalValue.value)
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
-const slots = computed(() => tabsVariants({ variant: props.variant }))
+const slots = computed(() => tabsVariants({ align: props.align, variant: props.variant }))
+const rootRef = useTemplateRef<{ $el: HTMLElement }>('rootRef')
+
+onMounted(() => {
+  if (selectedValue.value !== undefined) return
+  const root = rootRef.value?.$el
+  const first = root?.querySelector<HTMLElement>('[data-slot="tabs-tab"]:not([disabled])')
+  internalValue.value = first?.getAttribute('data-value') ?? undefined
+})
 
 watch(
   () => props.defaultValue,
@@ -38,8 +48,10 @@ watch(
 )
 
 provide(TABS_CONTEXT_KEY, {
+  isDisabled: finalIsDisabled,
+  orientation: computed(() => props.orientation),
   selectedValue,
-  slots: slots.value,
+  get slots() { return slots.value },
 })
 
 const tabsClass = computed(() => composeTwClasses(props.class, slots.value.base()))
@@ -53,8 +65,10 @@ const handleValueChange = (value: string | number) => {
 
 <template>
   <TabsRoot
+    ref="rootRef"
+    :activation-mode="props.keyboardActivation"
     :class="tabsClass"
-    :disabled="finalIsDisabled"
+    :aria-disabled="finalIsDisabled || undefined"
     :model-value="selectedValue"
     :orientation="props.orientation"
     data-slot="tabs"

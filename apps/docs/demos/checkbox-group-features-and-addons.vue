@@ -1,24 +1,26 @@
 <template>
-  <div class="demo-checkbox-addons">
-    <CheckboxGroup name="notification-preferences">
+  <div class="flex w-full flex-col items-center gap-10 px-4 py-8">
+    <CheckboxGroup class="w-full min-w-0" name="notification-preferences">
       <Label>Notification preferences</Label>
       <Description>Choose how you want to receive updates</Description>
 
-      <div class="demo-checkbox-addons__list">
+      <div class="flex flex-col gap-2">
         <Checkbox
           v-for="addon in addOns"
           :key="addon.value"
           :value="addon.value"
-          class="demo-checkbox-addons__item"
           variant="secondary"
         >
-          <span class="demo-checkbox-addons__icon" aria-hidden="true">
-            <component :is="addon.icon" />
-          </span>
-          <span class="demo-checkbox-addons__content">
-            <Label>{{ addon.title }}</Label>
-            <Description>{{ addon.description }}</Description>
-          </span>
+          <Checkbox.Content class="group relative flex w-full items-start justify-start gap-4 rounded-3xl bg-surface px-5 py-4 pe-11 transition-all data-[selected=true]:bg-accent/10">
+            <Checkbox.Control class="absolute end-4 top-3 size-5 rounded-full before:rounded-full">
+              <Checkbox.Indicator />
+            </Checkbox.Control>
+            <component :is="addon.icon" aria-hidden="true" class="size-5 shrink-0 text-accent-soft-foreground" />
+            <div class="flex min-w-0 flex-col gap-1">
+              <span>{{ addon.title }}</span>
+              <Description>{{ addon.description }}</Description>
+            </div>
+          </Checkbox.Content>
         </Checkbox>
       </div>
     </CheckboxGroup>
@@ -88,80 +90,3 @@ const addOns = [
   },
 ]
 </script>
-
-<style lang="less">
-.demo-checkbox-addons {
-  display: flex;
-  width: 100%;
-  min-width: 20rem;
-  flex-direction: column;
-  align-items: center;
-  gap: 2.5rem;
-  padding: 2rem 1rem;
-}
-
-.demo-checkbox-addons__list {
-  display: flex;
-  width: 100%;
-  min-width: 20rem;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.demo-checkbox-addons__item {
-  position: relative;
-  flex-direction: column;
-  gap: 1rem;
-  border-radius: 1.5rem;
-  background: var(--color-surface);
-  padding: 1rem 1.25rem;
-  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
-}
-
-.demo-checkbox-addons__item[data-selected='true'] {
-  background: color-mix(in oklab, var(--color-accent) 10%, transparent);
-}
-
-.demo-checkbox-addons__item [data-slot='checkbox-control'] {
-  position: absolute;
-  top: 0.75rem;
-  right: 1rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 999px;
-}
-
-.demo-checkbox-addons__item [data-slot='checkbox-control']::before {
-  border-radius: 999px;
-}
-
-.demo-checkbox-addons__item [data-slot='checkbox-content'] {
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 1rem;
-  padding-right: 1.75rem;
-}
-
-.demo-checkbox-addons__icon {
-  display: inline-flex;
-  width: 1.35rem;
-  height: 1.35rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-accent);
-}
-
-.demo-checkbox-addons__icon svg {
-  width: 1.35rem;
-  height: 1.35rem;
-}
-
-.demo-checkbox-addons__content {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-</style>

@@ -3,18 +3,12 @@
    ========================================================================== */
 
 .checkbox {
-  @apply flex gap-3 outline-none no-highlight;
+  @apply relative flex flex-col items-start gap-1 outline-none no-highlight;
 
   cursor: var(--cursor-interactive);
 
-  /* Align center when there's no description */
-  &:not(:has([data-slot="description"])) {
-    @apply items-center;
-  }
-
-  /* Align start when there's a description */
-  &:has([data-slot="description"]) {
-    @apply items-start;
+  > [data-slot="checkbox-input"] {
+    @apply sr-only;
   }
 
   [data-slot="label"] {
@@ -22,9 +16,13 @@
     cursor: inherit;
   }
 
-  [data-slot="description"] {
-    @apply text-wrap select-none;
-    cursor: inherit;
+  > [data-slot="description"],
+  > [data-slot="field-error"] {
+    @apply w-full min-w-0 cursor-default ps-7 text-xs text-wrap wrap-break-word text-muted select-none;
+  }
+
+  &[data-legacy-composed="true"] {
+    @apply flex-row items-center gap-3;
   }
 
   /* Disabled state */
@@ -39,7 +37,6 @@
   &[data-indeterminate="true"] {
     .checkbox__indicator {
       border-color: var(--accent-foreground);
-      background: var(--accent-hover);
     }
   }
 
@@ -86,7 +83,7 @@
    ========================================================================== */
 
 .checkbox__control {
-  @apply relative inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-md bg-field shadow-field outline-none no-highlight;
+  @apply relative inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-md border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
 
   /**
    * Transitions
@@ -94,15 +91,11 @@
    */
   transition:
     background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
     transform 100ms var(--ease-out);
   @apply motion-reduce:transition-none;
 
   cursor: var(--cursor-interactive);
-
-  /* Add top margin when there's a description */
-  .checkbox:has([data-slot="description"]) & {
-    @apply mt-0.5;
-  }
 
   /* Background indicator pseudo-element */
   &::before {
@@ -116,12 +109,12 @@
       scale 100ms var(--ease-linear),
       opacity 200ms var(--ease-linear),
       background-color 200ms var(--ease-out);
-    @apply motion-reduce:transition-none;
   }
 
   /* Interactive states */
   /* Focus */
   .checkbox:focus-visible &,
+  .checkbox:has(> [data-slot="checkbox-input"]:focus-visible) &,
   .checkbox[data-focus-visible="true"] & {
     @apply status-focused;
   }
@@ -134,11 +127,6 @@
     &::before {
       @apply bg-accent-hover;
     }
-  }
-
-  /* Pressed */
-  .checkbox:active &,
-  .checkbox[data-pressed="true"] & {
   }
 
   /* Selection states */
@@ -154,13 +142,19 @@
 
   /* Indeterminate */
   .checkbox[data-indeterminate="true"] & {
-    @apply bg-accent text-accent-foreground;
+    @apply text-accent-foreground;
+
+    &::before {
+      @apply scale-100 opacity-100;
+    }
   }
 
   /* Indeterminate + Pressed */
   .checkbox:active[data-indeterminate="true"] &,
   .checkbox[data-pressed="true"][data-indeterminate="true"] & {
-    @apply bg-accent-hover;
+    &::before {
+      @apply bg-accent-hover;
+    }
   }
 
   /* Validation states */
@@ -191,7 +185,17 @@
   /* Invalid + Indeterminate */
   .checkbox[data-indeterminate="true"][aria-invalid="true"] &,
   .checkbox[data-indeterminate="true"][data-invalid="true"] & {
-    @apply bg-danger text-danger-foreground;
+    @apply text-danger-foreground;
+
+    &::before {
+      @apply bg-danger;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkbox__control::before {
+    transition: none;
   }
 }
 
@@ -212,8 +216,11 @@
    ========================================================================== */
 
 .checkbox__content {
-  @apply flex flex-col gap-0;
-  cursor: var(--cursor-interactive);
+  @apply relative inline-flex cursor-[inherit] items-center gap-3 text-sm font-medium text-foreground outline-none select-none no-highlight;
+
+  .checkbox[data-legacy-composed="true"] & {
+    @apply flex-col items-start gap-0;
+  }
 }
 
 /* ==========================================================================

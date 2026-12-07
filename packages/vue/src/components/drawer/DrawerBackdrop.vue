@@ -326,13 +326,7 @@ const waitForActiveAnimations = async (runId: number) => {
 }
 
 const finishEnterAnimation = async (runId: number) => {
-  await nextTick()
-  await waitForAnimationFrame()
-
-  if (runId !== animationRunId) return
-
-  isEntering.value = false
-  await waitForActiveAnimations(runId)
+  if (await waitForActiveAnimations(runId)) isEntering.value = false
 }
 
 const finishExitAnimation = async (runId: number) => {

@@ -72,6 +72,14 @@ demo-preview=../demos/checkbox-with-label.vue
 
 :::
 
+### External Label
+
+:::preview
+
+demo-preview=../demos/checkbox-external-label.vue
+
+:::
+
 ### With Description
 
 :::preview
@@ -85,6 +93,14 @@ demo-preview=../demos/checkbox-with-description.vue
 :::preview
 
 demo-preview=../demos/checkbox-render-props.vue
+
+:::
+
+### Render Function
+
+:::preview
+
+demo-preview=../demos/checkbox-render-function.vue
 
 :::
 
@@ -163,7 +179,7 @@ demo-preview=../demos/checkbox-custom-styles.vue
 | `.checkbox` | Base checkbox wrapper |
 | `.checkbox__control` | Checkbox control box |
 | `.checkbox__indicator` | Checkbox checkmark or custom indicator |
-| `.checkbox__content` | Optional label/description wrapper |
+| `.checkbox__content` | Clickable label and control |
 | `.checkbox--primary` | Primary variant |
 | `.checkbox--secondary` | Secondary variant |
 
@@ -187,6 +203,7 @@ demo-preview=../demos/checkbox-custom-styles.vue
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `v-model` | `boolean` | `undefined` | Controlled selected state |
+| `as` | `string` | `'div'` | Element rendered for the checkbox wrapper |
 | `checked` | `boolean \| 'indeterminate'` | `undefined` | Controlled checked state |
 | `defaultChecked` | `boolean \| 'indeterminate'` | `false` | Initial checked state |
 | `isSelected` | `boolean` | `undefined` | React-style selected alias |

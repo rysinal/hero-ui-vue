@@ -108,8 +108,10 @@ const groupClass = computed(() => composeTwClasses(props.class, slots.value.base
 
 /** Roving focus: arrow keys move between buttons, matching React Aria. */
 const handleKeydown = (event: KeyboardEvent) => {
-  const forwardKey = props.orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
-  const backwardKey = props.orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
+  const horizontal = props.orientation === 'horizontal'
+  const rtl = Boolean(horizontal && groupRef.value && getComputedStyle(groupRef.value).direction === 'rtl')
+  const forwardKey = horizontal ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown'
+  const backwardKey = horizontal ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'
 
   const isForward = event.key === forwardKey
   const isBackward = event.key === backwardKey
@@ -155,7 +157,7 @@ defineExpose({
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-orientation="props.orientation"
     data-slot="toggle-button-group"
-    role="group"
+    :role="props.selectionMode === 'single' ? 'radiogroup' : 'toolbar'"
     @keydown="handleKeydown"
   >
     <slot :selected-keys="selectedKeys" :toggle-key="toggleKey" />

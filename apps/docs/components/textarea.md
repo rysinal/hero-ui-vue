@@ -18,36 +18,47 @@ demo-preview=../demos/textarea-basic.vue
 
 :::
 
+### Variants
+
+:::preview
+
+demo-preview=../demos/textarea-variants.vue
+
+:::
+
+### On Surface
+
+:::preview
+
+demo-preview=../demos/textarea-on-surface.vue
+
+:::
+
+### Full Width
+
+:::preview
+
+demo-preview=../demos/textarea-full-width.vue
+
+:::
+
 ### Controlled
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { Textarea } from '@rysinal/heroui-vue'
+:::preview
 
-const message = ref('')
-</script>
+demo-preview=../demos/textarea-controlled.vue
 
-<template>
-  <div class="flex flex-col gap-2">
-    <label for="message">Message</label>
-    <Textarea id="message" v-model="message" placeholder="Enter your message" />
-    <p class="text-sm text-gray-600">Characters: {{ message.length }}</p>
-  </div>
-</template>
-```
+:::
 
 ### Rows
 
 Control the height with the `rows` prop:
 
-```vue
-<template>
-  <Textarea :rows="3" placeholder="3 rows" />
-  <Textarea :rows="5" placeholder="5 rows" />
-  <Textarea :rows="8" placeholder="8 rows" />
-</template>
-```
+:::preview
+
+demo-preview=../demos/textarea-rows.vue
+
+:::
 
 ### Disabled
 
@@ -69,6 +80,14 @@ Control resize behavior:
 </template>
 ```
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/text-area-custom-styles.vue
+
+:::
+
 ## API
 
 ### Props
@@ -76,7 +95,9 @@ Control resize behavior:
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `placeholder` | `string` | `undefined` | Placeholder text |
-| `rows` | `number` | `4` | Number of visible text rows |
+| `rows` | `number` | `2` (native default) | Number of visible text rows |
+| `variant` | `'primary' \| 'secondary'` | `'primary'` | Field appearance |
+| `fullWidth` | `boolean` | `false` | Fill the parent width |
 | `disabled` | `boolean` | `false` | Whether the textarea is disabled |
 | `readonly` | `boolean` | `false` | Whether the textarea is read-only |
 | `required` | `boolean` | `false` | Whether the textarea is required |

@@ -83,24 +83,14 @@
  * ------------------------------------------------------------------------------------------------- */
 @custom-variant dark {
   /* Explicit: .dark class or data-theme="dark" on element or ancestor */
-  &:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
+  &:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) {
     @slot;
-
-    &::before,
-    &::after {
-      @slot;
-    }
   }
 
   /* Fallback: system prefers dark color scheme */
   @media (prefers-color-scheme: dark) {
-    &:not(:is(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *)) & {
+    &:not([data-theme="light"], [data-theme="light"] *) {
       @slot;
-
-      &::before,
-      &::after {
-        @slot;
-      }
     }
   }
 }

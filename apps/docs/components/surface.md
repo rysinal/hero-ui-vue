@@ -24,6 +24,22 @@ demo-preview=../demos/surface-variants.vue
 
 :::
 
+## With Form Components
+
+:::preview
+
+demo-preview=../demos/surface-with-form-components.vue
+
+:::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/surface-custom-styles.vue
+
+:::
+
 ## API
 
 | Prop | Type | Default | Description |

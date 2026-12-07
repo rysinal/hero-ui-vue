@@ -11,7 +11,7 @@
       <Button variant="primary">Custom Offset</Button>
       <Tooltip.Content :offset="12" show-arrow>
         <Tooltip.Arrow />
-        <p>Pushed further from the trigger</p>
+        <p>Custom offset from trigger</p>
       </Tooltip.Content>
     </Tooltip>
   </div>

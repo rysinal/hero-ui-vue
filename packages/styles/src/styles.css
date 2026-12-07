@@ -16,15 +16,17 @@
 
 /* Base styles */
 @import "./base/base.css" layer(base);
+@import "./base/scrollbar.css" layer(base);
+@import "./base/overlay-motion.css";
 
 /*
- * Component styles intentionally stay unlayered.
+ * Most component styles intentionally stay unlayered.
  *
  * Host apps such as VitePress ship unlayered resets for native controls
  * (for example `button { padding: 0; background-color: transparent; }`).
  * Layered component declarations lose to those resets regardless of selector
- * specificity, so public component classes must be emitted outside a cascade
- * layer.
+ * specificity. Field styles that draw their controls with spans can use the
+ * components layer so consumer utilities override their defaults.
  */
 @import "./components/index.css";
 

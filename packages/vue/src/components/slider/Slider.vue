@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref } from 'vue'
+import { computed, onBeforeUnmount, provide, ref, shallowRef } from 'vue'
 import { SliderRoot as RadixSliderRoot } from 'radix-vue'
 import { sliderVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { SLIDER_CONTEXT_KEY, type SliderOrientation } from './context'
+import { decimalPlaces } from './indicators'
 
 interface SliderProps {
   /** Element to render as the root. React exposes this as `render`. */
   as?: string
+  asChild?: boolean
+  ariaLabel?: string
+  ariaLabelledby?: string
   class?: string
+  dir?: 'ltr' | 'rtl'
   /** Controlled value. Pass an array for a range. Supports `v-model`. */
   modelValue?: number | number[]
+  value?: number | number[]
   defaultValue?: number | number[]
   minValue?: number
   maxValue?: number
@@ -23,6 +29,7 @@ interface SliderProps {
 
 const props = withDefaults(defineProps<SliderProps>(), {
   as: undefined,
+  dir: 'ltr',
   defaultValue: undefined,
   isDisabled: false,
   maxValue: 100,
@@ -35,6 +42,7 @@ const props = withDefaults(defineProps<SliderProps>(), {
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[]]
   change: [value: number | number[]]
+  'change-end': [value: number | number[]]
 }>()
 
 const toArray = (value: number | number[] | undefined): number[] | undefined => {
@@ -45,7 +53,7 @@ const toArray = (value: number | number[] | undefined): number[] | undefined => 
 // radix always works with an array; remember whether the caller used a scalar
 // so we can hand the same shape back.
 const isScalar = computed(() => {
-  const source = props.modelValue ?? props.defaultValue
+  const source = controlledValue.value ?? props.defaultValue
   return source === undefined || !Array.isArray(source)
 })
 
@@ -53,9 +61,8 @@ const isScalar = computed(() => {
 // the root would re-render the same defaultValue and freeze the thumb.
 const internalValues = ref<number[]>(toArray(props.defaultValue) ?? [props.minValue])
 
-const isControlled = computed(() => props.modelValue !== undefined)
-
-const values = computed(() => toArray(props.modelValue) ?? internalValues.value)
+const controlledValue = computed(() => props.modelValue ?? props.value)
+const values = computed(() => toArray(controlledValue.value) ?? internalValues.value)
 
 const slots = computed(() => sliderVariants())
 
@@ -67,12 +74,10 @@ const percents = computed(() => {
   )
 })
 
-const labels = computed(() => {
-  const formatter = props.formatOptions
-    ? new Intl.NumberFormat(undefined, props.formatOptions)
-    : undefined
-  return values.value.map((value) => (formatter ? formatter.format(value) : String(value)))
-})
+const formatter = computed(() => new Intl.NumberFormat(undefined, props.formatOptions))
+const formatValue = (value: number) => formatter.value.format(value)
+const labels = computed(() => values.value.map(formatValue))
+const labelId = shallowRef<string>()
 
 /**
  * radix-vue drives the drag itself and reports only `valueCommit` at the end, so
@@ -101,6 +106,12 @@ const handlePointerDown = () => {
 }
 
 provide(SLIDER_CONTEXT_KEY, {
+  ariaLabel: computed(() => props.ariaLabel),
+  labelledBy: computed(() => props.ariaLabelledby),
+  labelId,
+  direction: computed(() => props.dir),
+  bounds: computed(() => ({ min: props.minValue, max: props.maxValue, step: props.step })),
+  formatValue,
   slots,
   state: computed(() => ({
     isDisabled: props.isDisabled,
@@ -110,26 +121,44 @@ provide(SLIDER_CONTEXT_KEY, {
     percents: percents.value,
     values: values.value,
   })),
+  setKeyboardValue: (index, value) => {
+    const next = [...values.value]
+    const min = next[index - 1] ?? props.minValue
+    const max = next[index + 1] ?? props.maxValue
+    const precision = Math.min(100, Math.max(decimalPlaces(props.minValue), decimalPlaces(props.step)))
+    const rounded = Number(value.toFixed(precision))
+    next[index] = Math.max(min, Math.min(max, rounded))
+    if (next[index] === values.value[index]) return
+    handleChange(next)
+    handleCommit(next)
+  },
 })
 
 const sliderClass = computed(() => composeTwClasses(props.class, slots.value.base()))
+const toPayload = (next: number[]) => isScalar.value ? (next[0] ?? props.minValue) : next
 
 const handleChange = (next: number[] | undefined) => {
   if (!next) return
 
-  if (!isControlled.value) internalValues.value = [...next]
+  if (controlledValue.value === undefined) internalValues.value = [...next]
 
-  const payload = isScalar.value ? (next[0] ?? props.minValue) : next
+  const payload = toPayload(next)
   emit('update:modelValue', payload)
   emit('change', payload)
 }
+
+const handleCommit = (next: number[]) => emit('change-end', toPayload(next))
 </script>
 
 <template>
   <RadixSliderRoot
     :as="props.as"
+    :as-child="props.asChild"
+    :aria-label="props.ariaLabel"
+    :aria-labelledby="props.ariaLabelledby ?? (props.ariaLabel ? undefined : labelId)"
     :class="sliderClass"
     :data-disabled="dataAttr(props.isDisabled)"
+    :dir="props.dir"
     :disabled="props.isDisabled"
     :max="props.maxValue"
     :min="props.minValue"
@@ -139,6 +168,7 @@ const handleChange = (next: number[] | undefined) => {
     data-slot="slider"
     @pointerdown="handlePointerDown"
     @update:model-value="handleChange"
+    @value-commit="handleCommit"
   >
     <slot :labels="labels" :percents="percents" :values="values" />
   </RadixSliderRoot>

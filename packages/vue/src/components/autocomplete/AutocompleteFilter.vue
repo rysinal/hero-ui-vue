@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { composeTwClasses } from '../../utils'
 import { AUTOCOMPLETE_CONTEXT_KEY, type AutocompleteFilterFn } from './context'
 
@@ -69,8 +69,28 @@ watch(
 )
 
 onMounted(() => {
+  const input = findInput()
+  if (input && context) {
+    context.searchElement.value = input
+    input.setAttribute('aria-controls', context.listboxId)
+    if (props.inputValue === undefined && context.filterQuery.value && !input.value) {
+      input.value = context.filterQuery.value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  }
   // Autofocused search fields can arrive with text already in them.
   if (props.inputValue === undefined) void syncFromInput()
+})
+
+watch(() => context?.activeDescendantId.value, (id) => {
+  const input = findInput()
+  if (!input) return
+  if (id) input.setAttribute('aria-activedescendant', id)
+  else input.removeAttribute('aria-activedescendant')
+}, { flush: 'post' })
+
+onBeforeUnmount(() => {
+  if (context && context.searchElement.value === findInput()) context.searchElement.value = null
 })
 </script>
 
@@ -81,6 +101,7 @@ onMounted(() => {
     data-slot="autocomplete-filter"
     @click="syncFromInput"
     @input="syncFromInput"
+    @keydown="context?.onNavigationKeydown($event)"
     @keyup="syncFromInput"
   >
     <slot :input-value="context?.filterQuery.value ?? ''" />

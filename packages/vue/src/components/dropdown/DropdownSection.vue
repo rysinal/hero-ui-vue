@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId, useSlots } from 'vue'
 import { DropdownMenuGroup, DropdownMenuLabel } from 'radix-vue'
-import { menuSectionVariants } from '@rysinal/heroui-vue-styles'
+import { headerVariants, menuSectionVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses } from '../../utils'
 
 interface DropdownSectionProps {
@@ -26,6 +26,7 @@ const hasHeading = computed(() => Boolean(props.title) || Boolean(slots.title))
     <DropdownMenuLabel
       v-if="hasHeading"
       :id="headingId"
+      :class="headerVariants()"
       data-slot="menu-section-heading"
     >
       <slot name="title">{{ props.title }}</slot>

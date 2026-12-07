@@ -148,7 +148,7 @@ describe('Calendar', () => {
       await nextTick()
 
       const { headers } = readGrid(wrapper)
-      expect(headers[0]).toBe('S')
+      expect(headers[0]).toBe('Sun')
       expect(headers).toHaveLength(7)
     })
 
@@ -159,7 +159,7 @@ describe('Calendar', () => {
       })
       await nextTick()
 
-      expect(readGrid(wrapper).headers[0]).toBe('M')
+      expect(readGrid(wrapper).headers[0]).toBe('Mon')
     })
 
     // getWeeksInMonth also takes firstDayOfWeek. These months need one more week

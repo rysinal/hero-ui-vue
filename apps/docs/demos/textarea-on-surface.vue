@@ -1,6 +1,6 @@
 <template>
-  <Surface class="flex w-[320px] items-center justify-center rounded-3xl p-4">
-    <Textarea class="w-full" placeholder="Leave a note" :rows="4" variant="secondary" />
+  <Surface class="w-full rounded-3xl p-6">
+    <Textarea full-width class="min-w-0 sm:min-w-[280px]" placeholder="Describe your product" variant="secondary" />
   </Surface>
 </template>
 

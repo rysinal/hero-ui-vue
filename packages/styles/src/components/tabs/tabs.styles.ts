@@ -4,10 +4,14 @@ import { tv } from 'tailwind-variants'
 
 export const tabsVariants = tv({
   defaultVariants: {
+    align: 'center',
     variant: 'primary',
   },
   slots: {
     base: 'tabs',
+    scrollNext: 'tabs__list-container__scroll-next',
+    scrollPrev: 'tabs__list-container__scroll-prev',
+    scroller: 'tabs__list-container__scroller',
     separator: 'tabs__separator',
     tab: 'tabs__tab',
     tabIndicator: 'tabs__indicator',
@@ -16,6 +20,11 @@ export const tabsVariants = tv({
     tabPanel: 'tabs__panel',
   },
   variants: {
+    align: {
+      center: {},
+      end: { base: 'tabs--align-end' },
+      start: { base: 'tabs--align-start' },
+    },
     variant: {
       primary: {},
       secondary: {

@@ -144,6 +144,14 @@ demo-preview=../demos/number-field-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/number-field-custom-styles.vue
+
+:::
+
 ## Styling
 
 `NumberField` owns the value and state attributes. `NumberFieldGroup`, `NumberFieldInput`, and the increment/decrement buttons map to the React source CSS slots. Demo-only widths and layout classes are included in each source panel.

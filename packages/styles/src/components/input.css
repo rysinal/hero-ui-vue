@@ -2,7 +2,11 @@
   @apply rounded-field border bg-field px-3 py-2 text-base text-field-foreground shadow-field outline-none placeholder:text-field-placeholder sm:text-sm;
 
   border-width: var(--border-width-field);
-  border-color: var(--color-field-border);
+  border-color: var(--field-border);
+  --input-bg: var(--field);
+  --input-bg-hover: var(--field-hover);
+  --input-bg-focus: var(--field-focus);
+  background-color: var(--input-bg);
 
   /**
    * Transitions
@@ -17,8 +21,8 @@
   @media (hover: hover) {
     &:hover:not(:focus):not(:focus-visible),
     &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
-      @apply bg-field-hover;
-      border-color: var(--color-field-border-hover);
+      --input-bg: var(--input-bg-hover);
+      border-color: var(--field-border-hover);
     }
   }
 
@@ -26,25 +30,36 @@
   &:focus,
   &[data-focused="true"] {
     @apply status-focused-field;
-    border-color: var(--color-field-border-focus);
-    background-color: var(--color-field-focus);
-  }
-
-  /* Focus visible state */
-  &:focus-visible:not(:focus),
-  &[data-focus-visible="true"] {
+    border-color: var(--field-border-focus);
+    --input-bg: var(--input-bg-focus);
   }
 
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--color-field-focus);
+    --input-bg: var(--input-bg-focus);
   }
 
   /* Disabled state */
+  &:disabled,
   &[data-disabled="true"],
   &[aria-disabled="true"] {
     @apply status-disabled;
+  }
+
+  /* 用当前变体的填充覆盖浏览器自动填充色，保留焦点环。 */
+  &:is(:-webkit-autofill, :autofill) {
+    box-shadow:
+      0 0 0 1000px var(--input-bg) inset, var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+    -webkit-text-fill-color: var(--field-foreground);
+    caret-color: var(--field-foreground);
+    transition: background-color 9999s ease-in-out, border-color 150ms var(--ease-smooth);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: background-color 9999s ease-in-out;
+    }
   }
 }
 
@@ -55,34 +70,9 @@
 
 .input--secondary {
   @apply shadow-none;
-  background-color: var(--input-bg);
-
-  --input-bg: var(--color-default);
-  --input-bg-hover: var(--color-default-hover);
-  --input-bg-focus: var(--color-default);
-
-  @media (hover: hover) {
-    &:hover:not(:focus):not(:focus-visible),
-    &[data-hovered="true"]:not([data-focus-visible="true"]):not([data-focused="true"]) {
-      background-color: var(--input-bg-hover);
-    }
-  }
-
-  &:focus,
-  &[data-focused="true"] {
-    background-color: var(--input-bg-focus);
-  }
-
-  /* Focus visible state */
-  &:focus-visible:not(:focus),
-  &[data-focus-visible="true"] {
-  }
-
-  /* Invalid state */
-  &[data-invalid="true"] {
-    @apply status-invalid-field;
-    background-color: var(--input-bg-focus);
-  }
+  --input-bg: var(--default);
+  --input-bg-hover: var(--default-hover);
+  --input-bg-focus: var(--default);
 }
 
 /* Full width modifier */

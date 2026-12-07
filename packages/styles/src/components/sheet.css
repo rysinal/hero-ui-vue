@@ -1,0 +1,162 @@
+/* Native scrolling positions the panel; the markers define each resting reveal. */
+.sheet__overlay {
+  @apply fixed inset-0;
+  z-index: var(--z-index-overlay, 100000);
+}
+
+.sheet__overlay[data-closed] {
+  @apply pointer-events-none;
+}
+
+.sheet__backdrop {
+  @apply pointer-events-none absolute inset-0 bg-transparent;
+}
+
+.sheet__backdrop[data-stack-index="0"].sheet__backdrop--opaque {
+  @apply bg-backdrop;
+}
+
+.sheet__backdrop[data-stack-index="0"].sheet__backdrop--blur {
+  @apply bg-background/[0.01] backdrop-blur-sm;
+}
+
+.sheet__scroll {
+  @apply absolute inset-0 overscroll-contain;
+  direction: ltr;
+  scrollbar-width: none;
+}
+
+.sheet__scroll[data-axis="vertical"] {
+  @apply overflow-x-hidden overflow-y-auto;
+  scroll-snap-type: y mandatory;
+}
+
+.sheet__scroll[data-axis="horizontal"] {
+  @apply overflow-x-auto overflow-y-hidden;
+  scroll-snap-type: x mandatory;
+}
+
+.sheet__scroll[data-moving] {
+  scroll-snap-type: none;
+}
+
+.sheet__track {
+  @apply pointer-events-none relative h-full w-full;
+}
+
+.sheet__snap-marker {
+  @apply pointer-events-none absolute size-px;
+  scroll-snap-align: start;
+}
+
+.sheet__content {
+  --sheet-cross-inset: 0px;
+  @apply pointer-events-auto absolute z-1 box-content overflow-clip outline-none;
+  transition: transform 500ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sheet__content[data-has-descendants] {
+  transform: perspective(1000px) translateZ(-120px);
+}
+
+.sheet__content--bottom,
+.sheet__content--top {
+  @apply inset-x-0 mx-auto;
+  top: var(--sheet-panel-position);
+  width: calc(100% - 2 * var(--sheet-cross-inset));
+  max-height: calc(100dvh - 2rem);
+}
+
+.sheet__content--left,
+.sheet__content--right {
+  top: var(--sheet-cross-inset);
+  left: var(--sheet-panel-position);
+  width: min(24rem, 96vw);
+  height: calc(100% - 2 * var(--sheet-cross-inset));
+}
+
+.sheet__content[data-detached] {
+  --sheet-cross-inset: 8px;
+  @apply rounded-2xl;
+}
+
+.sheet__content--bottom[data-snap-points],
+.sheet__content--top[data-snap-points] {
+  height: calc(100dvh - 2 * var(--sheet-cross-inset));
+  max-height: none;
+}
+
+.sheet__content--left[data-snap-points],
+.sheet__content--right[data-snap-points] {
+  width: calc(100dvw - 2 * var(--sheet-cross-inset));
+}
+
+.sheet__dialog {
+  @apply relative flex min-h-0 flex-col overflow-hidden bg-overlay text-overlay-foreground shadow-overlay outline-none;
+  max-height: calc(100dvh - 2rem);
+}
+
+.sheet__content[data-snap-points] .sheet__dialog,
+.sheet__dialog--left,
+.sheet__dialog--right {
+  @apply h-full max-h-none;
+}
+
+.sheet__dialog--bottom { @apply rounded-t-2xl; }
+.sheet__dialog--top { @apply rounded-b-2xl; }
+.sheet__dialog--left { @apply rounded-r-2xl; }
+.sheet__dialog--right { @apply rounded-l-2xl; }
+
+.sheet__content[data-detached] .sheet__dialog {
+  @apply rounded-2xl;
+}
+
+.sheet__header {
+  @apply flex shrink-0 flex-col gap-1 px-5 pt-4 pb-2;
+}
+
+.sheet__heading {
+  @apply m-0 text-lg font-semibold;
+}
+
+.sheet__body {
+  @apply min-h-0 flex-auto overflow-hidden px-5 py-2;
+}
+
+.sheet__content[data-expanded] .sheet__body {
+  @apply overflow-y-auto;
+}
+
+.sheet__footer {
+  @apply flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 pt-2 pb-4;
+}
+
+.sheet__handle {
+  @apply relative flex shrink-0 cursor-grab touch-none items-center justify-center py-3 select-none;
+}
+
+.sheet__handle[data-dragging] {
+  @apply cursor-grabbing;
+}
+
+.sheet__handle-bar {
+  @apply block h-[0.3rem] w-8 rounded-full bg-default;
+}
+
+.sheet__close-trigger {
+  @apply absolute top-3 right-3 z-10 cursor-(--cursor-interactive) text-muted outline-none no-highlight;
+
+  &:focus-visible,
+  &[data-focus-visible="true"] {
+    @apply status-focused;
+  }
+
+  @media (hover: hover) {
+    &:hover,
+    &[data-hovered="true"] { @apply text-foreground; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet__content { transition: none; }
+}

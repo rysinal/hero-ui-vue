@@ -27,7 +27,7 @@
   --radio-control-bg-hover: var(--color-default-hover);
 
   /* Hover state */
-  .radio:hover &,
+  .radio:has([data-slot="radio-content"]:hover) &,
   .radio[data-hovered="true"] & {
     @apply border-field-border-hover;
   }
@@ -38,7 +38,7 @@
   }
 
   /* Hover indicator color (unselected) */
-  .radio:hover:not([aria-checked="true"]):not([data-selected="true"]) &,
+  .radio:has([data-slot="radio-content"]:hover):not([data-selected="true"]) &,
   .radio[data-hovered="true"]:not([aria-checked="true"]):not([data-selected="true"]) & {
     .radio__indicator:empty::before {
       background-color: var(--radio-control-bg-hover);

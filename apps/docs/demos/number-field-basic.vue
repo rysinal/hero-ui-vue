@@ -1,5 +1,5 @@
 <template>
-  <NumberField class="demo-number-field-width" :default-value="1024" :min-value="0" name="width">
+  <NumberField v-bind="$attrs" class="demo-number-field-width" :default-value="1024" :min-value="0" name="width">
     <Label>Width</Label>
     <NumberFieldGroup>
       <NumberFieldDecrementButton />

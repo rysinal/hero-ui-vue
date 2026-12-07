@@ -1,5 +1,5 @@
 <template>
-  <ColorSwatchPicker>
+  <ColorSwatchPicker v-bind="$attrs">
     <ColorSwatchPicker.Item v-for="color in swatchColors" :key="color" :color="color">
       <ColorSwatchPicker.Swatch />
       <ColorSwatchPicker.Indicator />

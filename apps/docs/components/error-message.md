@@ -43,6 +43,14 @@ Use `ErrorMessage` for non-form components. For form fields, prefer [Field Error
 
 The component uses the `.error-message` class from `@rysinal/heroui-vue-styles`.
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/error-message-custom-styles.vue
+
+:::
+
 ## API
 
 | Prop | Type | Default | Description |

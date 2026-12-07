@@ -1,9 +1,5 @@
 <template>
-  <div class="flex flex-col gap-3">
-    <Textarea placeholder="Write something..." :rows="3" />
-    <Textarea variant="secondary" placeholder="Secondary variant" :rows="3" />
-    <Textarea placeholder="Disabled" :disabled="true" :rows="3" />
-  </div>
+  <Textarea v-bind="$attrs" aria-label="Quick project update" class="h-32 w-96 max-w-full" placeholder="Share a quick project update..." />
 </template>
 
 <script setup>

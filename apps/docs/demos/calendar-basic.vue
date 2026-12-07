@@ -1,5 +1,5 @@
 <template>
-  <Calendar aria-label="Event date">
+  <Calendar v-bind="$attrs" aria-label="Event date">
     <Calendar.Header>
       <Calendar.Heading />
       <Calendar.NavButton slot="previous" />

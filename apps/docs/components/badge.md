@@ -81,6 +81,14 @@ demo-preview=../demos/badge-dot.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/badge-custom-styles.vue
+
+:::
+
 ## Styling
 
 ### Passing Classes

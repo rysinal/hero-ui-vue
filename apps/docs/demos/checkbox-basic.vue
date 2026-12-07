@@ -1,5 +1,5 @@
 <template>
-  <Checkbox id="basic-terms">
+  <Checkbox v-bind="$attrs" id="basic-terms" name="basic-terms">
     <Label for="basic-terms">Accept terms and conditions</Label>
   </Checkbox>
 </template>

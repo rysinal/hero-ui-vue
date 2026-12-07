@@ -159,6 +159,14 @@ demo-preview=../demos/dropdown-long-press-trigger.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/dropdown-custom-styles.vue
+
+:::
+
 ## API
 
 ### Dropdown

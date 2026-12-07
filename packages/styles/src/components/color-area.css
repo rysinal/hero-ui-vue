@@ -4,7 +4,7 @@
 
 /* Base styles */
 .color-area {
-  @apply relative w-full max-w-56 shrink-0 rounded-2xl no-highlight;
+  @apply relative w-full max-w-56 shrink-0 touch-none rounded-2xl no-highlight;
 
   /* Square aspect ratio */
   aspect-ratio: 1 / 1;
@@ -41,7 +41,7 @@
    ========================================================================== */
 
 .color-area__thumb {
-  @apply size-4 rounded-full will-change-[width,height];
+  @apply absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full will-change-[width,height];
 
   /* Current color from React Aria */
   background-color: var(--color-area-thumb-color);
@@ -64,6 +64,7 @@
   @apply motion-reduce:transition-none;
 
   /* Focus state */
+  &:focus-visible,
   &[data-focus-visible="true"] {
     @apply status-focused;
   }

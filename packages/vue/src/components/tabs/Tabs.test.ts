@@ -49,5 +49,14 @@ describe('Tabs indicator', () => {
 
     expect(wrapper.findAll('[data-slot="tabs-list-container"]')).toHaveLength(1)
     expect(wrapper.findAll('[data-slot="tabs-list"]')).toHaveLength(1)
+    expect(wrapper.get('[role="tablist"]').attributes('aria-label')).toBe('Bare tabs')
+    expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('First')
+  })
+
+  it('can align and disable all the tabs', async () => {
+    const wrapper = mount(BasicTabs, { attachTo: document.body, props: { align: 'start', isDisabled: true } })
+    await nextTick()
+    expect(wrapper.get('[data-slot="tabs"]').classes()).toContain('tabs--align-start')
+    expect(wrapper.findAll('[role="tab"][disabled]')).toHaveLength(2)
   })
 })

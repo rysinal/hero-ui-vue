@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, inject, useAttrs } from 'vue'
+import { computed, inject, provide, useAttrs } from 'vue'
 import { PopoverContent, PopoverPortal } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'
-import { SELECT_CONTEXT_KEY } from './context'
+import { SELECT_CONTEXT_KEY, SELECT_FIELD_CONTEXT_KEY } from './context'
 
 defineOptions({
   inheritAttrs: false,
@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<SelectPopoverProps>(), {
   align: 'center',
   alignOffset: 0,
   avoidCollisions: true,
-  collisionPadding: 0,
+  collisionPadding: 12,
   forceMount: undefined,
   offset: undefined,
   placement: 'bottom',
@@ -37,6 +37,7 @@ const props = withDefaults(defineProps<SelectPopoverProps>(), {
 })
 
 const context = inject(SELECT_CONTEXT_KEY, null)
+provide(SELECT_FIELD_CONTEXT_KEY, null)
 const attrs = useAttrs()
 const portalTarget = computed(() => props.portalContainer ?? 'body')
 const finalSideOffset = computed(() => props.sideOffset ?? props.offset ?? 8)

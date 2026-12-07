@@ -11,11 +11,8 @@ const props = defineProps<ColorSwatchPickerSwatchProps>()
 const item = inject(COLOR_SWATCH_PICKER_ITEM_KEY, null)
 
 const swatchClass = computed(() => composeTwClasses(props.class, item?.slots.value.swatch()))
-const swatchStyle = computed(() => ({
-  '--color-swatch-current': item?.color.value.toString('css'),
-}))
 </script>
 
 <template>
-  <div :class="swatchClass" :style="swatchStyle" data-slot="color-swatch-picker-swatch" />
+  <div :class="swatchClass" data-slot="color-swatch-picker-swatch" />
 </template>

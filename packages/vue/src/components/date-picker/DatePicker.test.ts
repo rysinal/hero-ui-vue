@@ -31,7 +31,11 @@ describe('DatePicker', () => {
 
     expect(wrapper.html()).not.toMatch(/<datepicker\.[a-z]+/i)
     expect(wrapper.find('[data-slot="date-picker"]').exists()).toBe(true)
-    expect(wrapper.find('[data-slot="date-picker-trigger"]').exists()).toBe(true)
+    const trigger = wrapper.get('[data-slot="date-picker-trigger"]')
+    expect(trigger.attributes('aria-label')).toBe('Calendar')
+    expect(trigger.attributes('aria-labelledby')).toBe(
+      `${trigger.attributes('id')} ${wrapper.get('[data-slot="label"]').attributes('id')}`,
+    )
     expect(wrapper.find('[data-slot="date-picker-trigger-indicator"]').exists()).toBe(true)
   })
 

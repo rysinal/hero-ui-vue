@@ -30,6 +30,14 @@ demo-preview=../demos/form-custom-render-function.vue
 
 :::
 
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/form-custom-styles.vue
+
+:::
+
 ## API
 
 ### Form

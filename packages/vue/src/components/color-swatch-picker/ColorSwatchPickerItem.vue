@@ -72,10 +72,12 @@ const handleKeydown = (event: KeyboardEvent) => {
     :data-disabled="dataAttr(isDisabled)"
     :data-focus="dataAttr(isActive)"
     :data-selected="dataAttr(isSelected)"
+    :style="{ '--color-swatch-current': color.toString('css') }"
     :tabindex="isDisabled ? undefined : isActive ? 0 : -1"
     data-slot="color-swatch-picker-item"
     role="option"
     @click="choose"
+    @focus="picker?.navigation.setActive(colorKey)"
     @keydown="handleKeydown"
   >
     <slot :color="color" :is-selected="isSelected" />

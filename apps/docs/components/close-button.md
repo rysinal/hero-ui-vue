@@ -36,6 +36,14 @@ demo-preview=../demos/close-button-interactive.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/close-button-custom-styles.vue
+
+:::
+
 ## Styling
 
 ### Passing Classes

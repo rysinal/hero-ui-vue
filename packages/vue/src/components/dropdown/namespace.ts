@@ -3,11 +3,11 @@
 // options-API `components` option cannot resolve dotted tags.
 import Dropdown from './Dropdown.vue'
 import DropdownItem from './DropdownItem.vue'
-import DropdownItemIndicator from './DropdownItemIndicator.vue'
+import DropdownItemIndicator from '../menu/MenuItemIndicator.vue'
 import DropdownMenu from './DropdownMenu.vue'
 import DropdownPopover from './DropdownPopover.vue'
 import DropdownSection from './DropdownSection.vue'
-import DropdownSubmenuIndicator from './DropdownSubmenuIndicator.vue'
+import DropdownSubmenuIndicator from '../menu/MenuItemSubmenuIndicator.vue'
 import DropdownSubmenuTrigger from './DropdownSubmenuTrigger.vue'
 import DropdownTrigger from './DropdownTrigger.vue'
 

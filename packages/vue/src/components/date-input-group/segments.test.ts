@@ -1,6 +1,6 @@
-import { CalendarDate } from '@internationalized/date'
+import { CalendarDate, parseZonedDateTime } from '@internationalized/date'
 import { describe, expect, it } from 'vitest'
-import { buildSegments } from './segments'
+import { buildSegments, buildTimeSegments } from './segments'
 
 describe('buildSegments', () => {
   it('shows placeholders when there is no value', () => {
@@ -66,5 +66,23 @@ describe('buildSegments', () => {
       .map((segment) => segment.type)
 
     expect(types).not.toContain('dayPeriod')
+  })
+
+  it('shows the zone only when requested and keeps it non-editable', () => {
+    const value = parseZonedDateTime('2026-02-03T08:45[UTC]')
+    const shown = buildSegments(value, 'en-US', 'minute')
+    const hidden = buildSegments(value, 'en-US', 'minute', 12, { hideTimeZone: true })
+
+    expect(shown.find((segment) => segment.text === 'UTC')?.isEditable).toBe(false)
+    expect(hidden.some((segment) => segment.text === 'UTC')).toBe(false)
+    expect(buildTimeSegments(value, 'en-US').some((segment) => segment.text === 'UTC')).toBe(true)
+  })
+
+  it('can omit leading zeros and shows only the requested clock precision', () => {
+    const value = parseZonedDateTime('2026-02-03T08:45[UTC]')
+    const segments = buildSegments(value, 'en-US', 'hour', 12, { shouldForceLeadingZeros: false })
+    expect(segments.find((segment) => segment.type === 'hour')?.text).toBe('8')
+    expect(segments.some((segment) => segment.type === 'minute')).toBe(false)
+    expect(buildTimeSegments(value, 'en-US', 'hour').some((segment) => segment.type === 'minute')).toBe(false)
   })
 })

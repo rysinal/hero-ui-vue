@@ -111,6 +111,14 @@ demo-preview=../demos/drawer-navigation.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/drawer-custom-styles.vue
+
+:::
+
 ## API
 
 ### Drawer Props

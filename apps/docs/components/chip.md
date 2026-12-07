@@ -56,6 +56,14 @@ demo-preview=../demos/chip-statuses.vue
 
 :::
 
+### Custom Styles
+
+:::preview
+
+demo-preview=../demos/chip-custom-styles.vue
+
+:::
+
 ## Styling
 
 ### Passing Classes

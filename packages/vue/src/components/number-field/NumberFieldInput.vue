@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { NUMBER_FIELD_CONTEXT_KEY, NUMBER_FIELD_LARGE_STEP_SCALE } from './context'
 
 interface NumberFieldInputProps {
@@ -17,6 +18,10 @@ const emit = defineEmits<{
 }>()
 
 const numberFieldContext = inject(NUMBER_FIELD_CONTEXT_KEY, null)
+const labels = inject(SELECT_FIELD_CONTEXT_KEY, null)
+const describedBy = computed(() => [
+  labels?.descriptionId.value, labels?.errorId.value,
+].filter(Boolean).join(' ') || undefined)
 const inputClass = computed(() =>
   composeTwClasses(props.class, numberFieldContext?.slots.value.input()),
 )
@@ -77,6 +82,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   <input
     :id="props.id ?? numberFieldContext?.id.value"
     :ref="(element) => { if (numberFieldContext) numberFieldContext.inputRef.value = element as HTMLInputElement | null }"
+    :aria-describedby="describedBy"
     :aria-disabled="dataAttr(numberFieldContext?.isDisabled.value)"
     :aria-invalid="dataAttr(numberFieldContext?.isInvalid.value)"
     :aria-valuemax="numberFieldContext?.maxValue.value"

@@ -20,13 +20,7 @@ demo-preview=../demos/spinner-basic.vue
 
 :::
 
-### Sizes
-
-:::preview
-
-demo-preview=../demos/spinner-sizes.vue
-
-:::
+## Examples
 
 ### Colors
 
@@ -36,22 +30,33 @@ demo-preview=../demos/spinner-colors.vue
 
 :::
 
-### With Label
+### Sizes
 
-```vue
-<template>
-  <Spinner label="Loading..." />
-</template>
-```
+:::preview
 
-### Label Placement
+demo-preview=../demos/spinner-sizes.vue
 
-```vue
-<template>
-  <Spinner label="Loading..." label-placement="bottom" />
-  <Spinner label="Loading..." label-placement="right" />
-</template>
-```
+:::
+
+### Speed
+
+Set `animation-duration` to adjust a spinner's speed. The spinner stays still when reduced motion is enabled.
+
+:::preview
+
+demo-preview=../demos/spinner-speed.vue
+
+:::
+
+## Customization
+
+### Tailwind CSS
+
+:::preview
+
+demo-preview=../demos/spinner-custom-styles.vue
+
+:::
 
 ### In Button
 
@@ -78,14 +83,7 @@ const loading = ref(false)
 |------|------|---------|-------------|
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | The spinner size |
 | `color` | `'current' \| 'accent' \| 'success' \| 'warning' \| 'danger'` | `'accent'` | The spinner color |
-| `label` | `string` | - | The loading label text |
-| `labelPlacement` | `'bottom' \| 'right'` | `'bottom'` | The label placement |
-
-### Spinner Slots
-
-| Slot | Description |
-|------|-------------|
-| `label` | Custom label content |
+| `label` | `string` | `'Loading'` | The loading label for assistive technologies |
 
 ## Accessibility
 

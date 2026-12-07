@@ -135,3 +135,11 @@ demo-preview=../demos/date-field-with-suffix-icon.vue
 demo-preview=../demos/date-field-with-validation.vue
 
 :::
+
+## Custom Styles
+
+:::preview
+
+demo-preview=../demos/date-field-custom-styles.vue
+
+:::

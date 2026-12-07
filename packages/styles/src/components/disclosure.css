@@ -11,7 +11,11 @@
 
 .disclosure__trigger {
   cursor: var(--cursor-interactive);
-  @apply inline-block no-highlight;
+  @apply no-highlight;
+
+  &:not(.button) {
+    @apply inline-block;
+  }
 
   /* Focus state */
   &:focus-visible:not(:focus),
@@ -27,7 +31,7 @@
 }
 
 .disclosure__indicator {
-  @apply ml-auto inline-flex size-4 shrink-0 items-center justify-center text-inherit;
+  @apply ms-auto inline-flex size-4 shrink-0 items-center justify-center text-inherit;
   line-height: 1;
   transform-origin: center;
 

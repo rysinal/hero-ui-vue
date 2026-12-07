@@ -55,11 +55,11 @@
           <div class="mt-3 flex gap-4">
             <div>
               <span class="font-semibold">892</span>
-              <span class="ml-1 text-sm text-muted">Following</span>
+              <span class="ms-1 text-sm text-muted">Following</span>
             </div>
             <div>
               <span class="font-semibold">12.5K</span>
-              <span class="ml-1 text-sm text-muted">Followers</span>
+              <span class="ms-1 text-sm text-muted">Followers</span>
             </div>
           </div>
         </PopoverDialog>

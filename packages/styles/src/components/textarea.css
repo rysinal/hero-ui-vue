@@ -5,7 +5,11 @@
   min-height: 38px;
 
   border-width: var(--border-width-field);
-  border-color: var(--color-field-border);
+  border-color: var(--field-border);
+  --textarea-bg: var(--field);
+  --textarea-bg-hover: var(--field-hover);
+  --textarea-bg-focus: var(--field-focus);
+  background-color: var(--textarea-bg);
 
   /**
    * Transitions
@@ -20,8 +24,8 @@
   @media (hover: hover) {
     &:hover:not(:focus):not(:focus-visible),
     &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
-      @apply bg-field-hover;
-      border-color: var(--color-field-border-hover);
+      --textarea-bg: var(--textarea-bg-hover);
+      border-color: var(--field-border-hover);
     }
   }
 
@@ -29,24 +33,35 @@
   &:focus,
   &[data-focused="true"] {
     @apply status-focused-field;
-    border-color: var(--color-field-border-focus);
-    background-color: var(--color-field-focus);
-  }
-
-  /* Focus visible state */
-  &:focus-visible:not(:focus),
-  &[data-focus-visible="true"] {
+    border-color: var(--field-border-focus);
+    --textarea-bg: var(--textarea-bg-focus);
   }
 
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--color-field-focus);
+    --textarea-bg: var(--textarea-bg-focus);
   }
 
   /* Disabled state */
+  &:disabled,
   &[data-disabled="true"],
   &[aria-disabled="true"] {
     @apply status-disabled;
+  }
+
+  /* 用当前变体的填充覆盖浏览器自动填充色，保留焦点环。 */
+  &:is(:-webkit-autofill, :autofill) {
+    box-shadow:
+      0 0 0 1000px var(--textarea-bg) inset, var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+    -webkit-text-fill-color: var(--field-foreground);
+    caret-color: var(--field-foreground);
+    transition: background-color 9999s ease-in-out, border-color 150ms var(--ease-smooth);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: background-color 9999s ease-in-out;
+    }
   }
 }
 
@@ -57,34 +72,9 @@
 
 .textarea--secondary {
   @apply shadow-none;
-  background-color: var(--textarea-bg);
-
-  --textarea-bg: var(--color-default);
-  --textarea-bg-hover: var(--color-default-hover);
-  --textarea-bg-focus: var(--color-default);
-
-  @media (hover: hover) {
-    &:hover:not(:focus):not(:focus-visible),
-    &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
-      background-color: var(--textarea-bg-hover);
-    }
-  }
-
-  &:focus,
-  &[data-focused="true"] {
-    background-color: var(--textarea-bg-focus);
-  }
-
-  /* Focus visible state */
-  &:focus-visible:not(:focus),
-  &[data-focus-visible="true"] {
-  }
-
-  /* Invalid state */
-  &[data-invalid="true"] {
-    @apply status-invalid-field;
-    background-color: var(--textarea-bg-focus);
-  }
+  --textarea-bg: var(--default);
+  --textarea-bg-hover: var(--default-hover);
+  --textarea-bg-focus: var(--default);
 }
 
 /* Full width modifier */

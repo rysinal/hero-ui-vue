@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .radio {
-  @apply relative flex items-start gap-3 outline-none no-highlight;
+  @apply relative flex flex-col items-start gap-1 outline-none no-highlight;
 
   cursor: var(--cursor-interactive);
 
@@ -11,8 +11,17 @@
     @apply select-none;
   }
 
-  [data-slot="description"] {
-    @apply text-wrap select-none;
+  > [data-slot="radio-input"] {
+    @apply sr-only;
+  }
+
+  > [data-slot="description"],
+  > [data-slot="field-error"] {
+    @apply w-full min-w-0 cursor-default ps-7 text-xs text-wrap wrap-break-word text-muted select-none;
+  }
+
+  &[data-legacy-composed="true"] {
+    @apply flex-row items-center gap-3;
   }
 
   /* Disabled state */
@@ -28,7 +37,7 @@
    ========================================================================== */
 
 .radio__control {
-  @apply relative mt-[3px] inline-flex size-4 shrink-0 items-center justify-center rounded-full border [border-width:var(--border-width-field)] bg-field shadow-field outline-none no-highlight;
+  @apply relative inline-flex size-4 shrink-0 items-center justify-center rounded-lg border [border-width:var(--border-width-field)] border-field-border bg-field shadow-field outline-none no-highlight;
 
   /**
    * Transitions
@@ -45,18 +54,19 @@
   /* Interactive states */
   /* Focus */
   .radio:focus-visible &,
+  .radio:has(> [data-slot="radio-input"]:focus-visible) &,
   .radio[data-focus-visible="true"] & {
     @apply status-focused;
   }
 
   /* Hover */
-  .radio:hover &,
+  .radio:has([data-slot="radio-content"]:hover) &,
   .radio[data-hovered="true"] & {
     @apply border-field-border-hover;
   }
 
   /* Hover - only when not selected */
-  .radio:hover:not([aria-checked="true"]):not([data-selected="true"]) &,
+  .radio:has([data-slot="radio-content"]:hover):not([data-selected="true"]) &,
   .radio[data-hovered="true"]:not([aria-checked="true"]):not([data-selected="true"]) & {
     .radio__indicator:empty::before {
       @apply bg-field-hover;
@@ -64,7 +74,7 @@
   }
 
   /* Pressed */
-  .radio:active &,
+  .radio:has([data-slot="radio-content"]:active) &,
   .radio[data-pressed="true"] & {
     @apply scale-95;
   }
@@ -77,7 +87,7 @@
   }
 
   /* Selected + Pressed */
-  .radio:active[data-selected="true"] &,
+  .radio[data-selected="true"]:has([data-slot="radio-content"]:active) &,
   .radio[data-pressed="true"][data-selected="true"] & {
     @apply bg-accent-hover;
   }
@@ -112,7 +122,7 @@
    (e.g., custom icon). When custom content is present, these default dot styles are not applied. */
 .radio__indicator:empty::before {
   content: "";
-  @apply rounded-full bg-field;
+  @apply rounded-lg bg-field;
 
   width: 100%;
   height: 100%;
@@ -125,7 +135,12 @@
   transition:
     scale 200ms var(--ease-out),
     background-color 200ms var(--ease-out);
-  @apply motion-reduce:transition-none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio__indicator:empty::before {
+    transition: none;
+  }
 }
 
 /* Selected state */
@@ -145,9 +160,11 @@
    ========================================================================== */
 
 .radio__content {
-  @apply flex flex-col gap-0;
+  @apply relative inline-flex cursor-[inherit] items-center gap-3 text-start text-sm font-medium text-foreground outline-none select-none no-highlight;
 
-  cursor: inherit;
+  .radio[data-legacy-composed="true"] & {
+    @apply flex-col items-start gap-0;
+  }
 }
 
 .radio__content [data-slot="label"],

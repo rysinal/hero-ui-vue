@@ -19,29 +19,37 @@
   cursor: var(--cursor-interactive);
 
   [data-slot="label"] {
-    @apply pointer-events-none w-fit select-none;
+    @apply pointer-events-none w-fit max-w-full min-w-0 select-none;
+    overflow-wrap: break-word;
   }
 
   [data-slot="description"] {
     @apply pointer-events-none text-wrap select-none;
   }
 
+  > svg {
+    @apply shrink-0;
+  }
+
+  > :has([data-slot="label"]) {
+    @apply min-w-0;
+  }
+
   [data-slot="submenu-indicator"] svg {
     @apply size-3.5;
   }
 
-  /* Add padding-left when indicator is present */
-  &:has(.menu-item__indicator) {
-    @apply pl-7;
+  /* Selection and submenu indicators reserve space on opposite sides. */
+  &:has(.menu-item__indicator:not(.menu-item__indicator--submenu)) {
+    @apply ps-7;
   }
 
-  /* Add padding-right when indicator is present and has submenu */
-  &[data-has-submenu="true"]:has(.menu-item__indicator) {
-    @apply pr-7 pl-2;
+  &[data-has-submenu="true"]:has(.menu-item__indicator--submenu) {
+    @apply pe-7;
   }
 
   /* Focus visible state (keyboard focus only) */
-  &:focus-visible:not(:focus),
+  &:focus-visible:not([data-focused]),
   &[data-focus-visible="true"] {
     @apply status-focused;
   }
@@ -54,6 +62,7 @@
   /* Pressed state */
   &:active,
   &[data-pressed="true"] {
+    @apply will-change-transform;
     transform: scale(0.98);
   }
 
@@ -97,17 +106,12 @@
    ========================================================================== */
 
 .menu-item__indicator {
-  @apply absolute top-1/2 left-2 flex size-4 shrink-0 -translate-y-1/2 items-center justify-center text-muted;
+  @apply absolute start-2 top-1/2 flex size-4 shrink-0 -translate-y-1/2 items-center justify-center text-muted;
 
   /**
    * Transitions
    */
   @apply transition duration-250 motion-reduce:transition-none;
-
-  /* Position on the right when menu item has submenu */
-  .menu-item[data-has-submenu="true"] & {
-    @apply right-2 left-auto;
-  }
 
   /* Checkmark SVG indicator */
   [data-slot="menu-item-indicator--checkmark"] {
@@ -141,6 +145,10 @@
 /* Submenu indicator (chevron-right) */
 .menu-item__indicator--submenu {
   @apply text-muted;
+
+  .menu-item[data-has-submenu="true"] & {
+    @apply start-auto end-2;
+  }
 
   svg {
     @apply size-3;

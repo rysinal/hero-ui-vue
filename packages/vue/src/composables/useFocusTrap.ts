@@ -19,7 +19,7 @@ export interface UseFocusTrapOptions {
 
 export interface UseFocusTrapReturn {
   /** Begin trapping: focuses `initial` (or the first focusable/container) and locks scroll. */
-  activate: (initial?: HTMLElement | null) => Promise<void>
+  activate: (initial?: HTMLElement | null | (() => HTMLElement | null | undefined)) => Promise<void>
   /** Release the scroll lock. Listener cleanup happens on unmount/deactivate. */
   deactivate: () => void
   /** The Tab/Shift-Tab wrap handler, for attaching to the container. */
@@ -33,6 +33,7 @@ export interface UseFocusTrapReturn {
  * live container each time rather than caching its elements.
  */
 export function useFocusTrap({ container, lockScroll = true }: UseFocusTrapOptions): UseFocusTrapReturn {
+  let active = false
   let scrollLocked = false
 
   const focusableElements = (): HTMLElement[] => {
@@ -87,18 +88,22 @@ export function useFocusTrap({ container, lockScroll = true }: UseFocusTrapOptio
     }
   }
 
-  const activate = async (initial?: HTMLElement | null) => {
+  const activate: UseFocusTrapReturn['activate'] = async (initial) => {
+    active = true
     lockBodyScroll()
     await nextTick()
-    const target = initial ?? focusableElements()[0] ?? container.value
+    if (!active) return
+    const element = typeof initial === 'function' ? initial() : initial
+    const target = element ?? focusableElements()[0] ?? container.value
     target?.focus({ preventScroll: true })
   }
 
   const deactivate = () => {
+    active = false
     unlockBodyScroll()
   }
 
-  onBeforeUnmount(unlockBodyScroll)
+  onBeforeUnmount(deactivate)
 
   return { activate, deactivate, onKeydown }
 }

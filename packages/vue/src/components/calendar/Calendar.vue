@@ -1,46 +1,22 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Mode extends CalendarSelectionMode = 'single'">
 import { computed, inject, provide, ref, shallowRef } from 'vue'
 import {
   CalendarDate,
   getLocalTimeZone,
   isSameDay,
-  startOfMonth,
   today,
+  toCalendarDate,
   type DateValue,
 } from '@internationalized/date'
 import { calendarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, getGregorianYearOffset } from '../../utils'
 import { YEAR_PICKER_CONTEXT_KEY } from '../calendar-year-picker/context'
 import { createCalendarKeyboard } from './calendarKeyboard'
-import { CALENDAR_CONTEXT_KEY, DATE_SELECTION_HOST_KEY, type DayOfWeek } from './context'
+import { CALENDAR_CONTEXT_KEY, DATE_SELECTION_HOST_KEY, type CalendarProps, type CalendarSelectionMode, type CalendarSelectionValue } from './context'
+import { clampCalendarDate, useCalendarView } from './useCalendarView'
 
-interface CalendarProps {
-  class?: string
-  /** Selected date. Supports `v-model`. */
-  modelValue?: DateValue | null
-  defaultValue?: DateValue | null
-  /** Month currently in view. Supports `v-model:focused-value`. */
-  focusedValue?: DateValue
-  defaultFocusedValue?: DateValue
-  minValue?: DateValue
-  maxValue?: DateValue
-  /** Marks individual dates unselectable, e.g. booked days. */
-  isDateUnavailable?: (date: DateValue) => boolean
-  isDisabled?: boolean
-  isReadOnly?: boolean
-  /** How many months to show side by side. */
-  visibleMonths?: number
-  locale?: string
-  /** Starts each week on this day instead of the one the locale implies. */
-  firstDayOfWeek?: DayOfWeek
-  /** Year-picker visibility. Supports `v-model:is-year-picker-open`. */
-  isYearPickerOpen?: boolean
-  defaultYearPickerOpen?: boolean
-}
-
-const props = withDefaults(defineProps<CalendarProps>(), {
+const props = withDefaults(defineProps<CalendarProps<Mode>>(), {
   defaultFocusedValue: undefined,
-  defaultValue: null,
   defaultYearPickerOpen: false,
   firstDayOfWeek: undefined,
   focusedValue: undefined,
@@ -56,42 +32,39 @@ const props = withDefaults(defineProps<CalendarProps>(), {
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: DateValue]
+  'update:modelValue': [value: NonNullable<CalendarSelectionValue<Mode>>]
   'update:focusedValue': [value: DateValue]
   'update:isYearPickerOpen': [value: boolean]
-  change: [value: DateValue]
+  change: [value: NonNullable<CalendarSelectionValue<Mode>>]
   focusChange: [value: DateValue]
   yearPickerOpenChange: [value: boolean]
 }>()
 
-const toCalendar = (date: DateValue): CalendarDate =>
-  new CalendarDate(date.year, date.month, date.day)
+const clampDate = (date: DateValue) => clampCalendarDate(toCalendarDate(date), props.minValue, props.maxValue)
 
-const internalValue = shallowRef<DateValue | null>(props.defaultValue)
+const internalValue = shallowRef<CalendarSelectionValue<Mode> | null>(props.defaultValue ?? null)
 // A host such as DatePicker owns the value and merely borrows this calendar to
 // present it; without one the calendar keeps its own.
 const host = inject(DATE_SELECTION_HOST_KEY, null)
-const value = computed(() => {
+const value = computed<DateValue | readonly DateValue[] | null>(() => {
   if (host) return host.value.value
-  return props.modelValue === undefined ? internalValue.value : props.modelValue
+  if (props.modelValue !== undefined) return props.modelValue
+  return props.value === undefined ? internalValue.value : props.value
 })
+const selectedDates = computed<readonly DateValue[]>(() => {
+  const selected = value.value
+  return selected == null ? [] : 'calendar' in selected ? [selected] : selected
+})
+const isMultiSelectable = computed(() => props.selectionMode === 'multiple')
 
 const initialFocus =
-  props.defaultFocusedValue ?? props.defaultValue ?? host?.value.value ?? today(getLocalTimeZone())
-const internalFocused = shallowRef<CalendarDate>(toCalendar(initialFocus))
+  props.defaultFocusedValue ?? selectedDates.value[0] ?? today(getLocalTimeZone())
+const internalFocused = shallowRef<CalendarDate>(clampDate(initialFocus))
 const focusedDate = computed(() =>
-  props.focusedValue === undefined ? internalFocused.value : toCalendar(props.focusedValue),
+  clampDate(props.focusedValue ?? internalFocused.value),
 )
 
 const slots = computed(() => calendarVariants())
-const calendarClass = computed(() => composeTwClasses(props.class, slots.value.base()))
-
-const visibleMonths = computed(() => {
-  const first = startOfMonth(focusedDate.value)
-  return Array.from({ length: props.visibleMonths }, (_, index) =>
-    startOfMonth(first.add({ months: index })),
-  )
-})
 
 const isDateOutOfRange = (date: DateValue) => {
   if (props.minValue && date.compare(props.minValue) < 0) return true
@@ -117,58 +90,51 @@ const select = (date: CalendarDate) => {
     return
   }
 
-  if (props.modelValue === undefined) internalValue.value = date
-  emit('update:modelValue', date)
-  emit('change', date)
+  const existing = selectedDates.value
+  const index = existing.findIndex((selected) => isSameDay(selected, date))
+  const next = (isMultiSelectable.value
+    ? index === -1 ? [...existing, date] : existing.filter((_, item) => item !== index)
+    : date) as NonNullable<CalendarSelectionValue<Mode>>
+  if (props.modelValue === undefined && props.value === undefined) internalValue.value = next
+  emit('update:modelValue', next)
+  emit('change', next)
   setFocusedDate(date)
 }
 
 const isSelectableDay = (date: CalendarDate) =>
   !props.isDisabled && !isDateOutOfRange(date) && !isDateUnavailable(date)
 
+const viewContext = useCalendarView(props, focusedDate, setFocusedDate)
+const { view, visibleMonths } = viewContext
+const calendarClass = computed(() => composeTwClasses(props.class, slots.value.base()))
+
 // APG date-grid keys; visible months roll over automatically with focus.
 const moveFocusedDate = createCalendarKeyboard({
-  locale: props.locale,
-  firstDayOfWeek: props.firstDayOfWeek,
+  locale: () => props.locale,
+  firstDayOfWeek: () => props.firstDayOfWeek,
   isSelectable: isSelectableDay,
   isOutOfRange: isDateOutOfRange,
   setFocusedDate,
-})
-
-// A month is reachable only if any of its days falls inside min/max.
-const canGoPrevious = computed(() => {
-  if (!props.minValue) return true
-  const previous = startOfMonth(focusedDate.value).subtract({ months: 1 })
-  return previous.add({ months: 1 }).subtract({ days: 1 }).compare(props.minValue) >= 0
-})
-
-const canGoNext = computed(() => {
-  if (!props.maxValue) return true
-  return startOfMonth(focusedDate.value).add({ months: props.visibleMonths }).compare(props.maxValue) <= 0
+  view,
+  nextPage: viewContext.goToNextMonth,
+  previousPage: viewContext.goToPreviousMonth,
 })
 
 provide(CALENDAR_CONTEXT_KEY, {
-  canGoNext,
-  canGoPrevious,
+  ...viewContext,
   firstDayOfWeek: computed(() => props.firstDayOfWeek),
   focusedDate,
-  goToNextMonth: () => {
-    if (canGoNext.value) setFocusedDate(startOfMonth(focusedDate.value).add({ months: 1 }))
-  },
-  goToPreviousMonth: () => {
-    if (canGoPrevious.value) setFocusedDate(startOfMonth(focusedDate.value).subtract({ months: 1 }))
-  },
   isDateOutOfRange,
   isDateUnavailable,
   isDisabled: computed(() => props.isDisabled),
+  isMultiSelectable,
   isReadOnly: computed(() => props.isReadOnly),
-  isSelected: (date: DateValue) => (value.value ? isSameDay(date, value.value) : false),
+  isSelected: (date: DateValue) => selectedDates.value.some((selected) => isSameDay(date, selected)),
   locale: computed(() => props.locale),
   moveFocusedDate,
   select,
   setFocusedDate,
   slots,
-  visibleMonths,
 })
 
 // Year picker. The parts are optional, so this is provided unconditionally and
@@ -207,11 +173,11 @@ provide(YEAR_PICKER_CONTEXT_KEY, {
 <template>
   <div
     ref="calendarRef"
-    :class="calendarClass"
+    :class="[calendarClass, { 'calendar--day-view': view.kind === 'days', 'calendar--week-view': view.kind === 'weeks' }]"
     :data-disabled="dataAttr(props.isDisabled)"
     data-slot="calendar"
     role="group"
   >
-    <slot :focused-date="focusedDate" :value="value" :visible-months="visibleMonths" />
+    <slot :focused-date="focusedDate" :value="value as CalendarSelectionValue<Mode>" :visible-months="visibleMonths" :visible-range="view" />
   </div>
 </template>

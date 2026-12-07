@@ -1,5 +1,5 @@
 import type { ComputedRef, InjectionKey } from 'vue'
-import type { dropdownVariants, menuItemVariants } from '@rysinal/heroui-vue-styles'
+import type { dropdownVariants } from '@rysinal/heroui-vue-styles'
 
 export type DropdownKey = string | number
 export type DropdownSelectionMode = 'none' | 'single' | 'multiple'
@@ -21,17 +21,8 @@ export interface DropdownContextValue {
   reportAction: (key: DropdownKey | undefined) => void
 }
 
-export interface DropdownItemContextValue {
-  slots: ComputedRef<ReturnType<typeof menuItemVariants>>
-  isSelected: ComputedRef<boolean>
-  hasSubmenu: ComputedRef<boolean>
-}
-
 export const DROPDOWN_CONTEXT_KEY: InjectionKey<DropdownContextValue> =
   Symbol('HeroUIDropdownContext')
-
-export const DROPDOWN_ITEM_CONTEXT_KEY: InjectionKey<DropdownItemContextValue> =
-  Symbol('HeroUIDropdownItemContext')
 
 /** Set inside a SubmenuTrigger so the item knows to show its chevron. */
 export const DROPDOWN_SUBMENU_KEY: InjectionKey<boolean> = Symbol('HeroUIDropdownSubmenu')

@@ -50,9 +50,15 @@ const emit = defineEmits<{
 // Color is immutable; a deep ref would proxy it and lose the identity the
 // colour model uses to remember exact channels.
 const internalValue = shallowRef<Color>(toColor(props.defaultValue))
-const value = computed(() =>
+const rawValue = computed(() =>
   props.modelValue === undefined ? internalValue.value : toColor(props.modelValue),
 )
+const value = computed(() => {
+  const current = rawValue.value
+  const channels = [props.xChannel, props.yChannel]
+  const format = channels.includes('brightness') ? 'hsb' : channels.includes('lightness') ? 'hsl' : current.format
+  return current.format === format ? current : current.toFormat(format)
+})
 
 const slots = computed(() => colorAreaVariants({ showDots: props.showDots }))
 const areaClass = computed(() => composeTwClasses(props.class, slots.value.base()))
@@ -134,9 +140,10 @@ let teardown: (() => void) | undefined
 onBeforeUnmount(() => teardown?.())
 
 const commit = (next: Color) => {
-  if (props.modelValue === undefined) internalValue.value = next
-  emit('update:modelValue', next)
-  emit('change', next)
+  const output = next.format === rawValue.value.format ? next : next.toFormat(rawValue.value.format)
+  if (props.modelValue === undefined) internalValue.value = output
+  emit('update:modelValue', output)
+  emit('change', output)
 }
 
 const setFromPoint = (clientX: number, clientY: number) => {
@@ -159,8 +166,10 @@ const setFromPoint = (clientX: number, clientY: number) => {
 }
 
 const handlePointerDown = (event: PointerEvent) => {
-  if (props.isDisabled) return
+  if (props.isDisabled || event.button > 0) return
   event.preventDefault()
+  teardown?.()
+  areaRef.value?.querySelector<HTMLElement>('[data-slot="color-area-thumb"]')?.focus({ preventScroll: true })
   setFromPoint(event.clientX, event.clientY)
   isDragging.value = true
 
@@ -169,11 +178,13 @@ const handlePointerDown = (event: PointerEvent) => {
     isDragging.value = false
     document.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerup', onUp)
+    document.removeEventListener('pointercancel', onUp)
     teardown = undefined
   }
   teardown = onUp
   document.addEventListener('pointermove', onMove)
   document.addEventListener('pointerup', onUp)
+  document.addEventListener('pointercancel', onUp)
 }
 
 const handleKeydown = (event: KeyboardEvent) => {

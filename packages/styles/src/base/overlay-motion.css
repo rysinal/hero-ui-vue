@@ -1,0 +1,95 @@
+/* 避免在透明度和位移之外动画 filter，以免较慢设备丢掉出入场动效。 */
+@keyframes heroui-overlay-enter-90 {
+  from { opacity: 0; transform: translate3d(0, 0, 0) scale(var(--heroui-overlay-enter-scale, 0.9)); }
+}
+
+@keyframes heroui-overlay-enter-90-y {
+  from { opacity: 0; transform: translate3d(0, 0.25rem, 0) scale(var(--heroui-overlay-enter-scale, 0.9)); }
+}
+
+@keyframes heroui-overlay-enter-90-ny {
+  from { opacity: 0; transform: translate3d(0, -0.25rem, 0) scale(var(--heroui-overlay-enter-scale, 0.9)); }
+}
+
+@keyframes heroui-overlay-enter-90-x {
+  from { opacity: 0; transform: translate3d(0.25rem, 0, 0) scale(var(--heroui-overlay-enter-scale, 0.9)); }
+}
+
+@keyframes heroui-overlay-enter-90-nx {
+  from { opacity: 0; transform: translate3d(-0.25rem, 0, 0) scale(var(--heroui-overlay-enter-scale, 0.9)); }
+}
+
+@keyframes heroui-overlay-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes heroui-overlay-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes heroui-overlay-enter-105 {
+  from { opacity: 0; transform: translate3d(0, 0, 0) scale(1.05); }
+}
+
+@keyframes heroui-overlay-enter-105-y {
+  from { opacity: 0; transform: translate3d(0, 0.25rem, 0) scale(1.05); }
+}
+
+@keyframes heroui-overlay-enter-105-ny {
+  from { opacity: 0; transform: translate3d(0, -0.25rem, 0) scale(1.05); }
+}
+
+@keyframes heroui-overlay-enter-100 {
+  from { opacity: 0; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes heroui-overlay-enter-100-y {
+  from { opacity: 0; transform: translate3d(0, 0.25rem, 0); }
+}
+
+@keyframes heroui-overlay-enter-100-ny {
+  from { opacity: 0; transform: translate3d(0, -0.25rem, 0); }
+}
+
+@keyframes heroui-overlay-exit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 0, 0) scale(0.95); }
+}
+
+:is(.popover, .tooltip)[data-entering="true"]:not([data-state="closed"]),
+:is(.dropdown__popover, .color-picker__popover)[data-state="open"] {
+  animation: heroui-overlay-enter-90 150ms var(--ease-smooth);
+
+  &[data-side="top"] { animation-name: heroui-overlay-enter-90-y; }
+  &[data-side="bottom"] { animation-name: heroui-overlay-enter-90-ny; }
+  &[data-side="left"] { animation-name: heroui-overlay-enter-90-x; }
+  &[data-side="right"] { animation-name: heroui-overlay-enter-90-nx; }
+}
+
+:is(.popover, .tooltip, .dropdown__popover, .color-picker__popover):is([data-state="closed"], [data-exiting="true"]) {
+  animation: heroui-overlay-exit 100ms var(--ease-smooth);
+  pointer-events: none;
+}
+
+[data-reduce-motion="true"] :is(.popover, .tooltip, .dropdown__popover, .color-picker__popover),
+:is(.popover, .tooltip, .dropdown__popover, .color-picker__popover)[data-reduce-motion="true"] {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.popover, .tooltip, .dropdown__popover, .color-picker__popover) {
+    animation: none !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .dropdown__popover[data-state="open"] {
+    animation: none;
+  }
+
+  :is(.modal__backdrop--blur, .alert-dialog__backdrop--blur, .drawer__backdrop--blur):is([data-entering="true"], [data-exiting="true"]) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

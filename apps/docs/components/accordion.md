@@ -84,6 +84,24 @@ demo-preview=../demos/accordion-disabled.vue
 
 :::
 
+### Render Function
+
+Use `as` to change the rendered tag and pass data attributes directly to each part.
+
+:::preview
+
+demo-preview=../demos/accordion-render-function.vue
+
+:::
+
+### FAQ
+
+:::preview
+
+demo-preview=../demos/accordion-faq.vue
+
+:::
+
 ## Anatomy
 
 ```vue

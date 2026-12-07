@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, provide, ref, shallowRef, useId, watch } from 'vue'
 import {
-  CalendarDate,
   getLocalTimeZone,
   today,
   type DateValue,
@@ -10,7 +9,10 @@ import { dateRangePickerVariants } from '@rysinal/heroui-vue-styles'
 import { PopoverRoot } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { DATE_INPUT_GROUP_KEY, type DateRangeEnd, type DateSegmentType } from '../date-input-group/context'
+import { adjustDateSegment, replaceCalendarDate, setDateSegment } from '../date-input-group/date-edits'
 import { buildSegments, type DateGranularity } from '../date-input-group/segments'
+import { LABEL_TEXT_ONLY_KEY } from '../label/context'
+import { provideFieldLabels } from '../select/useSelectFieldId'
 import { dateInputGroupVariants } from '@rysinal/heroui-vue-styles'
 import { RANGE_SELECTION_HOST_KEY } from '../range-calendar/context'
 import type { DateRange } from '../range-calendar/RangeCalendar.vue'
@@ -25,6 +27,8 @@ interface DateRangePickerProps {
   maxValue?: DateValue
   granularity?: DateGranularity
   hourCycle?: 12 | 24
+  hideTimeZone?: boolean
+  shouldForceLeadingZeros?: boolean
   locale?: string
   /** Form field names for each end, as React splits them. */
   startName?: string
@@ -44,6 +48,7 @@ const props = withDefaults(defineProps<DateRangePickerProps>(), {
   endName: undefined,
   granularity: 'day',
   hourCycle: 12,
+  shouldForceLeadingZeros: undefined,
   isDisabled: false,
   isInvalid: false,
   isOpen: undefined,
@@ -104,7 +109,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', markKeyboardIntent, 
 /** Each end gets its own segment list, tagged so edits land on the right side. */
 const segmentsFor = (end: DateRangeEnd) => {
   const date = end === 'start' ? (value.value?.start ?? null) : (value.value?.end ?? null)
-  return buildSegments(date, props.locale, props.granularity, props.hourCycle).map((segment) => ({
+  return buildSegments(date, props.locale, props.granularity, props.hourCycle, props).map((segment) => ({
     ...segment,
     end,
   }))
@@ -146,36 +151,26 @@ const applySegment = (
   commit(next.start.compare(next.end) <= 0 ? next : { end: next.start, start: next.end })
 }
 
-const withPart = (current: DateValue, type: DateSegmentType, next: number): DateValue => {
-  const base = new CalendarDate(current.year, current.month, current.day)
-  if (type === 'year') return base.set({ year: next })
-  if (type === 'month') return base.set({ month: next })
-  if (type === 'day') return base.set({ day: next })
-  return base
-}
-
 const setSegment = (type: DateSegmentType, next: number, end: DateRangeEnd = 'start') => {
-  applySegment(type, end, (current) => withPart(current, type, next))
+  applySegment(type, end, (current) => setDateSegment(current, type, next, props.hourCycle))
 }
 
 const adjustSegment = (type: DateSegmentType, delta: number, end: DateRangeEnd = 'start') => {
-  applySegment(type, end, (current) => {
-    const base = new CalendarDate(current.year, current.month, current.day)
-    if (type === 'year') return base.add({ years: delta })
-    if (type === 'month') return base.add({ months: delta })
-    if (type === 'day') return base.add({ days: delta })
-    return base
-  })
+  applySegment(type, end, (current) => adjustDateSegment(current, type, delta))
 }
 
 /** Completing a range in the calendar fills both fields and dismisses. */
 const selectFromCalendar = (range: DateRange) => {
-  commit(range)
+  const start = replaceCalendarDate(value.value?.start ?? null, range.start)
+  const end = replaceCalendarDate(value.value?.end ?? null, range.end)
+  commit(start.compare(end) <= 0 ? { start, end } : { start, end: start })
   setOpen(false)
 }
 
 // DateField.Group sits inside, so the group context is provided directly rather
 // than going through a field. segmentsFor lets each input show only its own end.
+provideFieldLabels(ref(`heroui-date-range-picker-${useId()}`))
+provide(LABEL_TEXT_ONLY_KEY, 'group')
 provide(DATE_INPUT_GROUP_KEY, {
   adjustSegment,
   isDisabled: computed(() => props.isDisabled),

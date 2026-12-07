@@ -1,4 +1,4 @@
-import { shallowReactive, shallowRef, triggerRef } from 'vue'
+import { shallowReactive } from 'vue'
 import { DEFAULT_TOAST_TIMEOUT } from './constants'
 
 export type ToastVariant = 'default' | 'accent' | 'success' | 'warning' | 'danger'
@@ -36,6 +36,7 @@ export interface ToastQueueOptions {
 }
 
 let nextId = 0
+const manualPause = Symbol('manual toast pause')
 
 /**
  * A standalone toast queue. It is plain reactive state rather than a
@@ -49,7 +50,7 @@ export class ToastQueue {
   private timers = new Map<string, ReturnType<typeof setTimeout>>()
   private remaining = new Map<string, number>()
   private startedAt = new Map<string, number>()
-  private version = shallowRef(0)
+  private suspensions = new Set<symbol>()
 
   constructor(options?: ToastQueueOptions) {
     this.maxVisibleToasts = options?.maxVisibleToasts
@@ -60,7 +61,10 @@ export class ToastQueue {
     const timeout = options?.timeout ?? DEFAULT_TOAST_TIMEOUT
 
     this.toasts.push({ ...content, key, onClose: options?.onClose, timeout })
-    if (timeout > 0) this.scheduleClose(key, timeout)
+    if (timeout > 0) {
+      if (this.suspensions.size) this.remaining.set(key, timeout)
+      else this.scheduleClose(key, timeout)
+    }
 
     return key
   }
@@ -75,12 +79,15 @@ export class ToastQueue {
   }
 
   clear(): void {
-    for (const key of [...this.timers.keys()]) this.clearTimer(key)
+    for (const key of this.remaining.keys()) this.clearTimer(key)
     this.toasts.splice(0, this.toasts.length)
   }
 
   /** Freezes the countdown, e.g. while the pointer is over the region. */
-  pauseAll(): void {
+  pauseAll(reason = manualPause): void {
+    const alreadyPaused = this.suspensions.size > 0
+    this.suspensions.add(reason)
+    if (alreadyPaused) return
     const now = Date.now()
     for (const [key, timer] of this.timers) {
       clearTimeout(timer)
@@ -91,9 +98,11 @@ export class ToastQueue {
     this.timers.clear()
   }
 
-  resumeAll(): void {
+  resumeAll(reason = manualPause): void {
+    if (!this.suspensions.delete(reason) || this.suspensions.size) return
     for (const [key, left] of this.remaining) {
       if (left > 0) this.scheduleClose(key, left)
+      else this.close(key)
     }
   }
 
@@ -112,7 +121,6 @@ export class ToastQueue {
     this.timers.delete(key)
     this.remaining.delete(key)
     this.startedAt.delete(key)
-    triggerRef(this.version)
   }
 }
 
