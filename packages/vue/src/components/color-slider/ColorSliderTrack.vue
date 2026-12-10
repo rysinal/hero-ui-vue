@@ -14,7 +14,6 @@ const trackRef = ref<HTMLElement | null>(null)
 onMounted(() => context?.registerTrack(trackRef.value))
 
 const trackClass = computed(() => composeTwClasses(props.class, context?.slots.value.track()))
-const trackStyle = computed(() => ({ background: context?.trackBackground.value }))
 </script>
 
 <template>
@@ -22,7 +21,7 @@ const trackStyle = computed(() => ({ background: context?.trackBackground.value 
     ref="trackRef"
     :class="trackClass"
     :data-disabled="dataAttr(context?.isDisabled.value)"
-    :style="trackStyle"
+    :style="context?.trackStyle.value"
     data-slot="color-slider-track"
     @pointerdown="context?.onTrackPointerDown($event)"
   >

@@ -85,6 +85,20 @@ function onInteractOutside(event: CustomEvent<{ originalEvent: Event }>) {
   else interactedOutside = true
 }
 
+function onEscapeKeyDown(event: KeyboardEvent) {
+  const search = autocompleteContext?.searchElement.value
+  if (event.defaultPrevented || !search || event.target !== search) return
+  if (event.isComposing) {
+    event.preventDefault()
+    return
+  }
+  if (!search.value || search.readOnly || search.disabled) return
+
+  event.preventDefault()
+  search.value = ''
+  search.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
 function navigateWithoutSearch(event: KeyboardEvent) {
   if ((event.target as HTMLElement | null)?.id === autocompleteContext?.listboxId) autocompleteContext?.onNavigationKeydown(event)
 }
@@ -121,6 +135,7 @@ watch(() => autocompleteContext?.activeDescendantId.value, (id) => {
       :style="popoverStyle"
       data-slot="autocomplete-popover"
       @close-auto-focus="restoreOnClose"
+      @escape-key-down="onEscapeKeyDown"
       @interact-outside="onInteractOutside"
       @keydown="navigateWithoutSearch"
       @open-auto-focus="focusOnOpen"

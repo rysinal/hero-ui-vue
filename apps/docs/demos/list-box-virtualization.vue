@@ -1,5 +1,5 @@
 <template>
-  <ListBox aria-label="Large user list" class="demo-list-box-virtualized" selection-mode="single">
+  <ListBox aria-label="Virtualized list with 1000 items" class="demo-list-box-virtualized" selection-mode="none">
     <ListBox.VirtualRows :items="users" :row-height="50">
       <template #default="{ item }">
         <div class="demo-list-box-user">

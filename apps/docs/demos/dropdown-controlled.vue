@@ -1,16 +1,16 @@
 <template>
-  <div class="flex flex-col gap-3">
-    <p class="text-sm text-muted">
-      Menu is <span class="font-medium">{{ isOpen ? 'open' : 'closed' }}</span>
-    </p>
-    <Dropdown v-model:is-open="isOpen">
+  <div class="flex w-full max-w-sm flex-col items-center justify-center gap-4">
+    <p class="text-sm text-muted">Selected: {{ selected.length ? selected.join(', ') : 'None' }}</p>
+    <Dropdown>
       <Dropdown.Trigger>
         <Button aria-label="Menu" variant="secondary">Actions</Button>
       </Dropdown.Trigger>
       <Dropdown.Popover>
-        <Dropdown.Menu>
-          <Dropdown.Item value="new" text-value="New file"><Label>New file</Label></Dropdown.Item>
-          <Dropdown.Item value="copy" text-value="Copy link"><Label>Copy link</Label></Dropdown.Item>
+        <Dropdown.Menu v-model:selected-keys="selected" selection-mode="multiple">
+          <Dropdown.Item v-for="style in styles" :key="style" :value="style.toLowerCase()" :text-value="style">
+            <Label>{{ style }}</Label>
+            <Dropdown.ItemIndicator />
+          </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>
@@ -21,5 +21,6 @@
 import { ref } from 'vue'
 import { Button, Dropdown, Label } from '@rysinal/heroui-vue'
 
-const isOpen = ref(false)
+const styles = ['Bold', 'Italic', 'Underline']
+const selected = ref<Array<string | number>>(['bold'])
 </script>

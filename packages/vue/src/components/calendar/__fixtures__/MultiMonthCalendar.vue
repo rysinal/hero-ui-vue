@@ -24,7 +24,7 @@ const monthLabel = (month?: CalendarDateType) =>
       <span data-testid="second-label">{{ monthLabel(visibleMonths[1]) }}</span>
       <Calendar.NavButton slot="next" />
     </Calendar.Header>
-    <Calendar.Grid v-slot="{ weeks }">
+    <Calendar.Grid v-for="(_, offset) in visibleMonths" :key="offset" v-slot="{ weeks }" :offset="offset">
       <Calendar.GridHeader />
       <Calendar.GridBody>
         <tr v-for="(week, index) in weeks" :key="index">

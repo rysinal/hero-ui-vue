@@ -81,6 +81,8 @@ const slotContent = useSlots()
 const rawLabelId = useId()
 const hasLabel = computed(() => Boolean(props.label) || Boolean(slotContent.label))
 const labelId = computed(() => (hasLabel.value ? rawLabelId : undefined))
+const descriptionId = ref<string>()
+const errorId = ref<string>()
 
 /**
  * One tab stop for the whole selectable/removable tag list: arrow/Home/End and
@@ -124,7 +126,7 @@ const untrackNavigationKey = (key: CollectionKey) => {
 }
 
 const isKeyEnabled = (key: CollectionKey) =>
-  !finalIsDisabled.value && !disabledKeySet.value.has(key)
+  navigation.registeredItems.value.get(key)?.isDisabled() === false
 
 /**
  * Remove a tag and move the roving spotlight to a neighbour before it unmounts
@@ -224,7 +226,9 @@ watch(
 provide(TAG_GROUP_CONTEXT_KEY, {
   slots,
   addRemovable,
+  descriptionId,
   disabledKeySet,
+  errorId,
   hasRemovable,
   isDisabled: finalIsDisabled,
   isInvalid: finalIsInvalid,

@@ -1,42 +1,33 @@
 <template>
-  <ColorPicker v-model="color">
+  <ColorPicker default-value="hsla(220, 90%, 50%, 0.8)">
     <ColorPicker.Trigger>
-      <ColorSwatch :color="color" size="lg" />
+      <ColorSwatch size="lg" />
       <Label>Pick a color</Label>
     </ColorPicker.Trigger>
-    <ColorPicker.Popover class="flex w-[260px] flex-col gap-3 p-3">
-      <ColorArea v-model="color" class="max-w-full">
+    <ColorPicker.Popover class="max-w-62 gap-2">
+      <ColorArea aria-label="Color area" class="max-w-full" color-space="hsb" x-channel="saturation" y-channel="brightness">
         <ColorArea.Thumb />
       </ColorArea>
-      <ColorField v-model="fieldColor" full-width>
-        <Label>Hex</Label>
-        <ColorField.Group>
-          <ColorField.Input />
-        </ColorField.Group>
-      </ColorField>
+      <ColorSlider channel="hue" class="gap-1 px-1" color-space="hsb">
+        <Label>Hue</Label>
+        <ColorSlider.Output class="text-muted" />
+        <ColorSlider.Track><ColorSlider.Thumb /></ColorSlider.Track>
+      </ColorSlider>
+      <ColorSpaceSelect v-model="space" />
+      <div class="grid w-full grid-cols-3 items-center gap-2">
+        <ColorField v-for="channel in channelsBySpace[space]" :key="channel" :aria-label="channel" :channel="channel" :color-space="space">
+          <ColorField.Group variant="secondary"><ColorField.Input /></ColorField.Group>
+        </ColorField>
+      </div>
     </ColorPicker.Popover>
   </ColorPicker>
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
-import {
-  ColorArea,
-  ColorField,
-  ColorPicker,
-  ColorSwatch,
-  Label,
-  parseColor,
-  type Color,
-} from '@rysinal/heroui-vue'
+import { ref } from 'vue'
+import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, Label } from '@rysinal/heroui-vue'
+import ColorSpaceSelect from './ColorSpaceSelect.vue'
+import { channelsBySpace, type ColorSpace } from './color-data'
 
-const color = shallowRef<Color>(parseColor('#0485F7'))
-
-// The field edits the same colour, so keep the two in step.
-const fieldColor = computed({
-  get: () => color.value,
-  set: (next: Color | null) => {
-    if (next) color.value = next
-  },
-})
+const space = ref<ColorSpace>('hsl')
 </script>

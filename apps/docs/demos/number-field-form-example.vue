@@ -41,7 +41,7 @@ const handleSubmit = () => {
   window.setTimeout(() => {
     value.value = undefined
     isSubmitting.value = false
-  }, 1200)
+  }, 1500)
 }
 </script>
 

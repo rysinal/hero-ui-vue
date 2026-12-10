@@ -1,44 +1,21 @@
 <template>
-  <form class="demo-tag-group-form" @submit.prevent="handleSubmit">
-    <TagGroup
-      v-model:selected-keys="selectedKeys"
-      label="Choose at least one topic"
-      selection-mode="multiple"
-      :is-invalid="showError"
-    >
-      <Tag value="news">News</Tag>
-      <Tag value="travel">Travel</Tag>
-      <Tag value="gaming">Gaming</Tag>
-      <Tag value="shopping">Shopping</Tag>
-    </TagGroup>
-    <FieldError v-if="showError">Select at least one topic.</FieldError>
-    <Button type="submit">Submit</Button>
-  </form>
+  <TagGroup v-model:selected-keys="selectedKeys" label="Amenities" selection-mode="multiple" :is-invalid="isInvalid">
+    <TagGroup.List>
+      <Tag value="laundry">Laundry</Tag>
+      <Tag value="fitness">Fitness center</Tag>
+      <Tag value="parking">Parking</Tag>
+      <Tag value="pool">Swimming pool</Tag>
+      <Tag value="breakfast">Breakfast</Tag>
+    </TagGroup.List>
+    <Description>{{ isInvalid ? 'Select at least one category' : `Selected: ${selectedKeys.join(', ')}` }}</Description>
+    <ErrorMessage>{{ isInvalid ? 'Please select at least one category' : '' }}</ErrorMessage>
+  </TagGroup>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { Button, FieldError, Tag, TagGroup } from '@rysinal/heroui-vue'
+import { computed, ref } from 'vue'
+import { Description, ErrorMessage, Tag, TagGroup } from '@rysinal/heroui-vue'
 
 const selectedKeys = ref<Array<string | number>>([])
-const showError = ref(false)
-
-const handleSubmit = () => {
-  showError.value = selectedKeys.value.length === 0
-}
-
-watch(selectedKeys, (keys) => {
-  if (keys.length > 0) {
-    showError.value = false
-  }
-})
+const isInvalid = computed(() => selectedKeys.value.length === 0)
 </script>
-
-<style lang="less">
-.demo-tag-group-form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-</style>

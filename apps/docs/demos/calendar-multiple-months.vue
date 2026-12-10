@@ -7,12 +7,12 @@
   <Calendar
     v-slot="{ visibleMonths }"
     aria-label="Trip dates"
-    class="w-auto overflow-x-auto"
-    :visible-months="2"
+    class="w-full"
+    :visible-duration="{ months: 2 }"
   >
     <Calendar.Heading class="sr-only" />
-    <div class="flex w-max gap-8">
-      <div class="w-64">
+    <div class="flex flex-wrap justify-center gap-8">
+      <div class="w-64 max-w-full">
         <Calendar.Header>
           <Calendar.NavButton slot="previous" />
           <span class="text-sm font-medium">{{ monthLabel(visibleMonths[0]) }}</span>
@@ -27,7 +27,7 @@
           </Calendar.GridBody>
         </Calendar.Grid>
       </div>
-      <div class="w-64">
+      <div class="w-64 max-w-full">
         <Calendar.Header>
           <div class="size-6" />
           <span class="text-sm font-medium">{{ monthLabel(visibleMonths[1]) }}</span>

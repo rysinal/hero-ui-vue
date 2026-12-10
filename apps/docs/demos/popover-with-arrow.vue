@@ -20,7 +20,7 @@
     <Popover>
       <PopoverTrigger as-child>
         <Button
-          aria-label="More"
+          aria-label="More options"
           is-icon-only
           variant="tertiary"
         >

@@ -1,5 +1,5 @@
 <template>
-  <CheckboxGroup v-model="selectedInterests" name="interests">
+  <CheckboxGroup name="interests">
     <Label>Select your interests</Label>
     <Description>Choose all that apply</Description>
 
@@ -21,8 +21,5 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { Checkbox, CheckboxGroup, Description, Label } from '@rysinal/heroui-vue'
-
-const selectedInterests = ref<string[]>(['coding'])
 </script>

@@ -45,7 +45,7 @@ export const demoControls: Record<string, DemoControls> = {
   'calendar-basic': { firstDayOfWeek, isDisabled: bool, isReadOnly: bool },
   'checkbox-basic': { variant: fieldVariant, isDisabled: bool, isIndeterminate: bool, isInvalid: bool },
   'color-area-basic': {
-    colorSpace: colorSpace('rgb'),
+    colorSpace: { type: 'enum', options: ['rgb', 'hsl', 'hsb'], initial: 'rgb', required: true },
     xChannel: { ...colorChannels(false), distinctFrom: 'yChannel' },
     yChannel: { ...colorChannels(false), distinctFrom: 'xChannel' },
     isDisabled: bool, showDots: bool,

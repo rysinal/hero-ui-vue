@@ -2,6 +2,7 @@
 import { computed, provide, useId, useSlots } from 'vue'
 import { meterVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { formatProgressValue } from '../../utils/format-progress'
 import MeterTrack from './MeterTrack.vue'
 import { METER_CONTEXT_KEY } from './context'
 
@@ -41,10 +42,7 @@ const percentage = computed(() => {
 })
 const valueText = computed(() => {
   if (props.valueLabel !== undefined) return props.valueLabel
-  if (props.formatOptions) {
-    return new Intl.NumberFormat(undefined, props.formatOptions).format(props.value)
-  }
-  return `${Math.round(percentage.value)}%`
+  return formatProgressValue(props.value, percentage.value, props.formatOptions)
 })
 const slotContent = useSlots()
 const hasLabel = computed(() => Boolean(props.label) || Boolean(slotContent.label))

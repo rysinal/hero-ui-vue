@@ -71,19 +71,46 @@ describe('DateRangePicker', () => {
     expect(hiddenValue(wrapper, 'endDate')).toBe('2026-09-12')
   })
 
-  it('keeps the ends ordered while typing', async () => {
+  it('preserves a reversed range while typing so it can be marked invalid', async () => {
     const wrapper = mount(BasicDateRangePicker, { attachTo: document.body })
     await nextTick()
 
-    // Pushing the start past the end swaps them rather than inverting the range.
     const startDay = () => segmentText(wrapper, 'start', 'day')
     await startDay().trigger('keydown', { key: '2' })
     await startDay().trigger('keydown', { key: '0' })
     await nextTick()
 
-    const start = hiddenValue(wrapper, 'startDate')!
-    const end = hiddenValue(wrapper, 'endDate')!
-    expect(start <= end).toBe(true)
+    expect(hiddenValue(wrapper, 'startDate')).toBe('2026-09-20')
+    expect(hiddenValue(wrapper, 'endDate')).toBe('2026-09-12')
+    expect(wrapper.get('[data-slot="date-input-group"]').attributes('aria-invalid')).toBe('true')
+  })
+
+  it('keeps incomplete ends editable but out of the submitted range', async () => {
+    const wrapper = mount(BasicDateRangePicker, { props: { empty: true } })
+    const typePart = async (side: 'start' | 'end', type: string, digits: string) => {
+      for (const key of digits) await segmentText(wrapper, side, type).trigger('keydown', { key })
+    }
+
+    await typePart('end', 'day', '8')
+    expect(segmentText(wrapper, 'start', 'day').attributes('data-placeholder')).toBe('true')
+    expect(segmentText(wrapper, 'end', 'month').attributes('data-placeholder')).toBe('true')
+    await typePart('end', 'month', '7')
+    await typePart('end', 'year', '2027')
+    expect(hiddenValue(wrapper, 'startDate')).toBe('')
+    expect(hiddenValue(wrapper, 'endDate')).toBe('')
+    expect(segmentText(wrapper, 'end', 'day').text()).toBe('08')
+
+    await typePart('start', 'month', '7')
+    await typePart('start', 'day', '6')
+    await typePart('start', 'year', '2027')
+    expect(hiddenValue(wrapper, 'startDate')).toBe('2027-07-06')
+    expect(hiddenValue(wrapper, 'endDate')).toBe('2027-07-08')
+
+    await segmentText(wrapper, 'end', 'day').trigger('keydown', { key: 'Backspace' })
+    expect(hiddenValue(wrapper, 'startDate')).toBe('')
+    expect(hiddenValue(wrapper, 'endDate')).toBe('')
+    expect(segmentText(wrapper, 'start', 'day').text()).toBe('06')
+    expect(segmentText(wrapper, 'end', 'month').text()).toBe('07')
   })
 
   it('marks the whole range as selected in the calendar', async () => {

@@ -15,30 +15,56 @@ describe('ColorField', () => {
     expect(wrapper.html()).not.toMatch(/<colorfield\.[a-z]+/i)
     expect(wrapper.find('[data-slot="color-input-group"]').exists()).toBe(true)
     const input = wrapper.get<HTMLInputElement>('input[type="text"]')
-    expect(input.element.value).toBe('#0485f7')
+    expect(input.element.value).toBe('#0485F7')
     expect(input.attributes('id')).toBeTruthy()
     expect(wrapper.get('label').attributes('for')).toBe(input.attributes('id'))
   })
 
-  it('parses what the user types', async () => {
+  it('formats the draft only on commit', async () => {
     const wrapper = mount(BasicColorField, { attachTo: document.body })
     await nextTick()
 
-    await wrapper.get('input[type="text"]').setValue('#ff0000')
-    await nextTick()
-
-    expect(wrapper.get('[data-slot="color-field"]').attributes('data-invalid')).toBeUndefined()
+    const input = wrapper.get<HTMLInputElement>('input[type="text"]')
+    const hidden = wrapper.get<HTMLInputElement>('input[name="color"]')
+    await input.setValue('#f00')
+    expect(input.element.value).toBe('#f00')
+    expect(hidden.element.value).toBe('#0485F7')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(input.element.value).toBe('#FF0000')
+    expect(hidden.element.value).toBe('#FF0000')
   })
 
-  it('marks itself invalid when the text does not parse', async () => {
+  it('rejects invalid characters and reverts an incomplete hex on blur', async () => {
     const wrapper = mount(BasicColorField, { attachTo: document.body })
     await nextTick()
 
-    await wrapper.get('input[type="text"]').setValue('nonsense')
-    await nextTick()
+    const input = wrapper.get<HTMLInputElement>('input[type="text"]')
+    await input.setValue('nonsense')
+    expect(input.element.value).toBe('#0485F7')
+    await input.setValue('#12345')
+    expect(input.element.value).toBe('#12345')
+    await input.trigger('blur')
+    expect(input.element.value).toBe('#0485F7')
+  })
 
-    // The field reports the parse failure rather than throwing.
-    expect(wrapper.get('[data-slot="color-field"]').attributes('data-invalid')).toBe('true')
+  it('exposes invalid state supplied by the application', async () => {
+    const wrapper = mount(BasicColorField, { props: { isInvalid: true } })
+    expect(wrapper.get('input[type="text"]').attributes('aria-invalid')).toBe('true')
+  })
+
+  it('does not edit or nudge a readonly channel', async () => {
+    const wrapper = mount(BasicColorField, { props: { channel: 'red', isReadOnly: true } })
+    const input = wrapper.get<HTMLInputElement>('input[type="text"]')
+    expect(input.element.readOnly).toBe(true)
+    expect(input.attributes('aria-readonly')).toBe('true')
+    await input.setValue('32')
+    await input.trigger('keydown', { key: 'ArrowUp' })
+    await input.trigger('blur')
+    expect(input.element.value).toBe('4')
+    expect(wrapper.get<HTMLInputElement>('[name="color"]').element.value).toBe('4')
+    await wrapper.setProps({ isReadOnly: false })
+    await input.trigger('keydown', { key: 'ArrowUp' })
+    expect(input.element.value).toBe('5')
   })
 })
 

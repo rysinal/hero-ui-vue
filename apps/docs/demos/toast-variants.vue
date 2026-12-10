@@ -11,25 +11,26 @@
         {{ entry.label }}
       </Button>
     </div>
-    <ToastRegion />
+    <ToastRegion :queue="toast.getQueue()" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Button, toast, type ToastVariant } from '@rysinal/heroui-vue'
+import { Button, ToastQueue, createToast, type ToastVariant } from '@rysinal/heroui-vue'
 import ToastRegion from './toast-region.vue'
 
-const entries: Array<{ label: string; variant: ToastVariant; title: string; description: string }> = [
-  { description: 'Bob sent you an invitation', label: 'Default', title: 'Team invitation', variant: 'default' },
-  { description: 'Your changes are live', label: 'Accent', title: 'Deployed', variant: 'accent' },
-  { description: 'Your changes have been saved', label: 'Success', title: 'Saved', variant: 'success' },
-  { description: 'Your plan expires soon', label: 'Warning', title: 'Heads up', variant: 'warning' },
-  { description: 'We could not save your changes', label: 'Danger', title: 'Failed', variant: 'danger' },
+const toast = createToast(new ToastQueue())
+const entries: Array<{ label: string; variant: ToastVariant; title: string; description: string; action: string }> = [
+  { action: 'Dismiss', description: 'Bob sent you an invitation to join HeroUI team', label: 'Default toast', title: 'You have been invited to join a team', variant: 'default' },
+  { action: 'Upgrade', description: 'Get a paid plan for more credits', label: 'Accent toast', title: 'You have 2 credits left', variant: 'accent' },
+  { action: 'Billing', description: 'You can continue using HeroUI Chat', label: 'Success toast', title: 'You have upgraded your plan', variant: 'success' },
+  { action: 'Upgrade', description: 'Upgrade to a paid plan to continue', label: 'Warning toast', title: 'You have no credits left', variant: 'warning' },
+  { action: 'Remove', description: 'Remove files to release space. Adding more text to demonstrate longer content display', label: 'Danger toast', title: 'Storage is full', variant: 'danger' },
 ]
 
 const show = (entry: (typeof entries)[number]) => {
   toast(entry.title, {
-    action: { label: 'Dismiss', onPress: () => toast.clear() },
+    action: { label: entry.action },
     description: entry.description,
     variant: entry.variant,
   })

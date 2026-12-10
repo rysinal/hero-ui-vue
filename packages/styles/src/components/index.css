@@ -15,7 +15,7 @@
  * ------------------------------------------------------------------------------------------------
  * These are used by multiple components and must be imported early to allow proper overrides.
  * ------------------------------------------------------------------------------------------------ */
-@import "./close-button.css";
+@import "./close-button.css" layer(components);
 @import "./description.css";
 @import "./error-message.css";
 @import "./field-error.css";
@@ -35,7 +35,7 @@
 /* ------------------------------------------------------------------------------------------------
  * Buttons
  * ------------------------------------------------------------------------------------------------ */
-@import "./button.css";
+@import "./button.css" layer(components);
 @import "./button-group.css";
 @import "./toggle-button.css";
 @import "./toggle-button-group.css";
@@ -76,13 +76,13 @@
  * DataDisplay
  * ------------------------------------------------------------------------------------------------ */
 @import "./badge.css";
-@import "./chip.css";
+@import "./chip.css" layer(components);
 @import "./table.css";
 
 /* ------------------------------------------------------------------------------------------------
  * Feedback
  * ------------------------------------------------------------------------------------------------ */
-@import "./alert.css";
+@import "./alert.css" layer(components);
 @import "./empty-state.css";
 @import "./skeleton.css";
 @import "./meter.css";
@@ -136,7 +136,7 @@
 /* ------------------------------------------------------------------------------------------------
  * Overlays
  * ------------------------------------------------------------------------------------------------ */
-@import "./alert-dialog.css";
+@import "./alert-dialog.css" layer(components);
 @import "./drawer.css";
 @import "./sheet.css";
 @import "./modal.css";

@@ -5,7 +5,8 @@
   -->
   <DatePicker
     :default-value="today(getLocalTimeZone())"
-    class="w-64"
+    :should-force-leading-zeros="false"
+    class="w-72"
     locale="hi-IN-u-ca-indian"
     name="international-date"
   >

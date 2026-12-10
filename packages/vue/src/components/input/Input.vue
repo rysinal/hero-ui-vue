@@ -83,7 +83,7 @@ const inputClass = computed(() => {
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
-  const value = finalType.value === 'number' ? Number(target.value) : target.value
+  const value = finalType.value === 'number' && target.value !== '' ? target.valueAsNumber : target.value
 
   if (!isControlled.value) internalValue.value = value
   emit('update:modelValue', value)

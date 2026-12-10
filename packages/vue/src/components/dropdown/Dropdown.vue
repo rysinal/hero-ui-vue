@@ -4,6 +4,7 @@ import { DropdownMenuRoot } from 'radix-vue'
 import { dropdownVariants } from '@rysinal/heroui-vue-styles'
 import {
   DROPDOWN_CONTEXT_KEY,
+  toggleDropdownKey,
   type DropdownKey,
   type DropdownMenuSelection,
   type DropdownSelectionMode,
@@ -13,6 +14,7 @@ interface DropdownProps {
   /** Controlled open state. Supports `v-model:is-open`. */
   isOpen?: boolean
   defaultOpen?: boolean
+  trigger?: 'press' | 'longPress'
   selectionMode?: DropdownSelectionMode
   /** Controlled selection. Supports `v-model:selected-keys`. */
   selectedKeys?: DropdownKey[]
@@ -27,6 +29,7 @@ const props = withDefaults(defineProps<DropdownProps>(), {
   isOpen: undefined,
   selectedKeys: undefined,
   selectionMode: 'none',
+  trigger: 'press',
 })
 
 const emit = defineEmits<{
@@ -63,24 +66,21 @@ watch(
 )
 
 const slots = computed(() => dropdownVariants())
+const isLongPress = computed(() => props.trigger === 'longPress')
+const internalOpen = ref(props.defaultOpen)
+const open = computed(() => props.isOpen ?? internalOpen.value)
+const longPressFocus = ref<'first' | 'last' | null>(null)
+
+const handleOpenChange = (value: boolean) => {
+  if (props.isOpen === undefined) internalOpen.value = value
+  if (!value) longPressFocus.value = null
+  emit('update:isOpen', value)
+  emit('openChange', value)
+}
 
 const toggleKey = (key: DropdownKey) => {
-  if (effectiveSelectionMode.value === 'none') return
-
   const current = selectedKeys.value
-  let next: DropdownKey[]
-
-  if (effectiveSelectionMode.value === 'single') {
-    if (current.includes(key)) next = props.disallowEmptySelection ? current : []
-    else next = [key]
-  } else if (!current.includes(key)) {
-    next = [...current, key]
-  } else if (props.disallowEmptySelection && current.length === 1) {
-    next = current
-  } else {
-    next = current.filter((item) => item !== key)
-  }
-
+  const next = toggleDropdownKey(current, key, effectiveSelectionMode.value, props.disallowEmptySelection)
   if (next === current) return
 
   if (!isSelectionControlled.value) internalSelectedKeys.value = next
@@ -91,23 +91,24 @@ const toggleKey = (key: DropdownKey) => {
 
 provide(DROPDOWN_CONTEXT_KEY, {
   adoptMenuSelection,
+  isLongPress,
+  longPressFocus,
+  openLongPress: (focus) => {
+    if (open.value) return
+    longPressFocus.value = focus
+    handleOpenChange(true)
+  },
   reportAction: (key) => emit('action', key),
   selectedKeys,
   selectionMode: effectiveSelectionMode,
   slots,
   toggleKey,
 })
-
-const handleOpenChange = (value: boolean) => {
-  emit('update:isOpen', value)
-  emit('openChange', value)
-}
 </script>
 
 <template>
   <DropdownMenuRoot
-    :default-open="props.defaultOpen"
-    :open="props.isOpen"
+    :open="open"
     data-slot="dropdown"
     @update:open="handleOpenChange"
   >

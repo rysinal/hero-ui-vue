@@ -5,9 +5,9 @@
       <Description>Hint: The code is 123456</Description>
       <InputOTP
         v-model="value"
+        :aria-describedby="isInvalid ? 'code-error' : undefined"
         :is-invalid="isInvalid"
         :max-length="6"
-        aria-describedby="code-error"
         name="code"
         @change="isInvalid = false"
       >
@@ -40,14 +40,16 @@ import { Button, Description, InputOTP, InputOTPGroup, InputOTPSeparator, InputO
 const value = ref('')
 const isInvalid = ref(false)
 
-const handleSubmit = () => {
-  if (value.value !== '123456') {
+const handleSubmit = (event: SubmitEvent) => {
+  const form = event.currentTarget as HTMLFormElement
+  if (new FormData(form).get('code') !== '123456') {
     isInvalid.value = true
     return
   }
 
   isInvalid.value = false
   value.value = ''
+  window.alert('Code verified successfully!')
 }
 </script>
 

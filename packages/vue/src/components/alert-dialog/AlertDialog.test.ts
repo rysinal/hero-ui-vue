@@ -48,6 +48,8 @@ const createAlertDialog = () =>
                   <AlertDialogHeading>Are you sure?</AlertDialogHeading>
                 </AlertDialogHeader>
                 <AlertDialogBody>This cannot be undone.</AlertDialogBody>
+                <button data-test="regular-action" type="button">Keep open</button>
+                <button data-test="close-action" slot="close" type="button">Cancel</button>
               </AlertDialogDialog>
             </AlertDialogContainer>
           </AlertDialogBackdrop>
@@ -90,6 +92,22 @@ describe('AlertDialog animation state', () => {
     await wrapper.get('[data-test="trigger"]').trigger('click')
     await flush()
     expect(document.body.style.overflow).toBe('hidden')
+  })
+
+  it('closes from a slot="close" control but not an ordinary action', async () => {
+    const wrapper = createAlertDialog()
+    const trigger = wrapper.get<HTMLElement>('[data-test="trigger"]')
+    trigger.element.focus()
+    await trigger.trigger('click')
+    await flush()
+
+    document.querySelector<HTMLElement>('[data-test="regular-action"]')!.click()
+    expect(document.querySelector('[data-slot="alert-dialog-dialog"]')).not.toBeNull()
+
+    document.querySelector<HTMLElement>('[data-test="close-action"]')!.click()
+    await flush()
+    expect(document.querySelector('[data-slot="alert-dialog-dialog"]')).toBeNull()
+    expect(document.activeElement).toBe(trigger.element)
   })
 
   it('traps Tab focus inside the dialog', async () => {

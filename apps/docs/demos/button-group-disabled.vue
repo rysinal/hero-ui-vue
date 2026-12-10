@@ -59,7 +59,7 @@ import { Button, ButtonGroup, ButtonGroupSeparator } from '@rysinal/heroui-vue'
 
 .demo-button-group-label {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.25rem;
   text-align: left;

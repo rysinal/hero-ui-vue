@@ -9,7 +9,7 @@
         <ColorField.Input />
       </ColorField.Group>
     </ColorField>
-    <p class="text-sm text-muted">Value: {{ color?.toString('hex') ?? 'none' }}</p>
+    <p class="text-sm text-muted">Current value: {{ color?.toString('hex').toUpperCase() ?? '(empty)' }}</p>
   </div>
 </template>
 

@@ -1,16 +1,10 @@
 <template>
-  <!--
-    `DateField.InputContainer` wraps the two range inputs so they scroll as one
-    block and the suffix stays pinned. React also renders a TimeField per end in
-    the popover, bridged through `state.timeRange`; Vue's DateRangePicker has no
-    such bridge (and no `shouldForceLeadingZeros`), so the time is edited through
-    the field's own clock segments instead. Segments are always zero-padded here.
-  -->
   <DateRangePicker
-    :default-value="defaultValue"
+    v-model="range"
     :hour-cycle="12"
-    class="w-full max-w-2xs min-w-72"
+    class="w-full min-w-0 max-w-2xs sm:min-w-80"
     granularity="second"
+    should-force-leading-zeros
   >
     <Label>Date range</Label>
     <DateField.Group>
@@ -53,18 +47,51 @@
           </RangeCalendar.YearPickerGridBody>
         </RangeCalendar.YearPickerGrid>
       </RangeCalendar>
+      <div class="flex flex-col gap-3">
+        <div v-for="{ key, label } in ends" :key="key" class="flex items-center justify-between gap-2">
+          <Label>{{ label }}</Label>
+          <TimeField
+            :aria-label="label"
+            :hour-cycle="12"
+            :model-value="clock(key)"
+            granularity="second"
+            should-force-leading-zeros
+            @update:model-value="(time) => setClock(key, time)"
+          >
+            <TimeField.Group variant="secondary">
+              <TimeField.Input v-slot="{ segments }">
+                <TimeField.Segment v-for="(segment, index) in segments" :key="index" :segment="segment" />
+              </TimeField.Input>
+            </TimeField.Group>
+          </TimeField>
+        </div>
+      </div>
     </DateRangePicker.Popover>
   </DateRangePicker>
 </template>
 
 <script setup lang="ts">
-import { DateField, DateRangePicker, Label, RangeCalendar } from '@rysinal/heroui-vue'
-import { parseDateTime } from '@internationalized/date'
+import { shallowRef } from 'vue'
+import { DateField, DateRangePicker, Label, RangeCalendar, TimeField, type DateRange, type TimeValue } from '@rysinal/heroui-vue'
+import { parseDateTime, Time, toCalendarDateTime } from '@internationalized/date'
 
-// A plain CalendarDateTime rather than React's zoned value: the docs are
-// prerendered, and a zone read at runtime would differ from the built markup.
-const defaultValue = {
+// Keep prerendered and hydrated markup identical across local time zones.
+const range = shallowRef<DateRange | null>({
   end: parseDateTime('2026-02-10T18:45:00'),
   start: parseDateTime('2026-02-03T08:45:00'),
+})
+const ends = [
+  { key: 'start', label: 'Start Time' },
+  { key: 'end', label: 'End Time' },
+] as const
+
+function clock(key: keyof DateRange) {
+  const date = range.value?.[key]
+  return date && 'hour' in date ? new Time(date.hour, date.minute, date.second) : null
+}
+
+function setClock(key: keyof DateRange, time: TimeValue | null) {
+  if (!range.value || !time) return
+  range.value = { ...range.value, [key]: toCalendarDateTime(range.value[key], time) }
 }
 </script>

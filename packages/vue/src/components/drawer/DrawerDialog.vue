@@ -48,6 +48,7 @@ const handlePointerDown = (event: PointerEvent) => {
   if (event.button !== 0) return
 
   const target = event.target instanceof Element ? event.target : null
+  if (target?.closest('[data-slot="drawer-dialog"]') !== event.currentTarget) return
   if (
     target?.closest(
       "input, textarea, button, [role='button'], select, a, [data-slot='drawer-body']",
@@ -94,6 +95,16 @@ const handlePointerMove = (event: PointerEvent) => {
   el.style.transform = `translate${axis}(${delta}px)`
 }
 
+const releaseCapture = (el: HTMLElement, event: PointerEvent) => {
+  if (el.hasPointerCapture?.(event.pointerId)) el.releasePointerCapture(event.pointerId)
+}
+
+const snapBack = (el: HTMLElement) => {
+  el.style.transition = 'transform 300ms cubic-bezier(0.32, 0.72, 0, 1)'
+  el.style.transform = ''
+  el.addEventListener('transitionend', () => { el.style.transition = '' }, { once: true })
+}
+
 const handlePointerUp = (event: PointerEvent) => {
   if (!isDragging) return
   isDragging = false
@@ -105,11 +116,7 @@ const handlePointerUp = (event: PointerEvent) => {
   }
   isActive = false
 
-  try {
-    el.releasePointerCapture(event.pointerId)
-  } catch {
-    // Pointer capture may already be released.
-  }
+  releaseCapture(el, event)
 
   const dimension = isVertical.value ? el.offsetHeight : el.offsetWidth
   const absOffset = Math.abs(currentOffset)
@@ -118,21 +125,33 @@ const handlePointerUp = (event: PointerEvent) => {
     absOffset > dimension * DISMISS_FRACTION || absVelocity > VELOCITY_THRESHOLD
 
   if (shouldDismiss) {
+    // 保留拖动位置，但让组件样式继续播放退出动画。
+    el.style.transition = ''
     context?.close()
   } else {
-    el.style.transition = 'transform 300ms cubic-bezier(0.32, 0.72, 0, 1)'
-    el.style.transform = ''
-    el.addEventListener(
-      'transitionend',
-      () => {
-        el.style.transition = ''
-      },
-      { once: true },
-    )
+    snapBack(el)
   }
 
   currentOffset = 0
   velocity = 0
+}
+
+const handlePointerCancel = (event: PointerEvent) => {
+  if (!isDragging) return
+  const el = dialogRef.value
+  const wasActive = isActive
+  isDragging = false
+  isActive = false
+  currentOffset = 0
+  velocity = 0
+  if (!el || !wasActive) return
+  releaseCapture(el, event)
+  snapBack(el)
+}
+
+const handleLostPointerCapture = (event: PointerEvent) => {
+  // 捕获从手柄转移到抽屉时，手柄也会发出 lostpointercapture。
+  if (event.target === event.currentTarget) handlePointerCancel(event)
 }
 
 const handleClick = (event: MouseEvent) => {
@@ -154,6 +173,8 @@ const handleClick = (event: MouseEvent) => {
     role="dialog"
     tabindex="-1"
     @click.capture="handleClick"
+    @lostpointercapture="handleLostPointerCapture"
+    @pointercancel="handlePointerCancel"
     @pointerdown="handlePointerDown"
     @pointermove="handlePointerMove"
     @pointerup="handlePointerUp"

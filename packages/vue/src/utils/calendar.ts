@@ -1,5 +1,7 @@
-import type { DateValue } from '@internationalized/date'
-import { startOfYear } from '@internationalized/date'
+import { createCalendar, startOfYear, type DateValue } from '@internationalized/date'
+
+export const getDisplayCalendar = (locale: string) =>
+  createCalendar(new Intl.DateTimeFormat(locale).resolvedOptions().calendar as Parameters<typeof createCalendar>[0])
 
 export function getGregorianYearOffset(identifier: string): number {
   switch (identifier) {

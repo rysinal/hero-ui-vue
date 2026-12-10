@@ -77,6 +77,7 @@ demo-preview=../demos/separator-custom-styles.vue
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direction. Inherited from a Toolbar or ToggleButtonGroup ancestor, which imposes the axis crossing their own |
+| `isDecorative` | `boolean` | `false` | Hides a purely visual divider from assistive technology without changing its appearance |
 | `variant` | `'default' \| 'secondary' \| 'tertiary'` | `'default'` | Visual style |
 | `as` | `string` | `'div'` | Root element |
 | `class` | `string` | `undefined` | Additional classes |

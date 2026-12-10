@@ -1,6 +1,6 @@
 <template>
   <div class="flex w-[280px] flex-col gap-3">
-    <ColorField v-for="channel in channels" :key="channel" v-model="color" :channel="channel">
+    <ColorField v-for="channel in channels" :key="channel" v-model="color" :channel="channel" color-space="hsl">
       <Label class="capitalize">{{ channel }}</Label>
       <ColorField.Group>
         <ColorField.Input />
@@ -8,7 +8,7 @@
     </ColorField>
     <div class="flex items-center gap-2">
       <ColorSwatch v-if="color" :color="color" size="sm" />
-      <p class="text-sm text-muted">{{ color?.toString('rgb') }}</p>
+      <p class="text-sm text-muted">Current: {{ color?.toString('hex').toUpperCase() }}</p>
     </div>
   </div>
 </template>
@@ -24,6 +24,6 @@ import {
   type ColorChannel,
 } from '@rysinal/heroui-vue'
 
-const color = shallowRef<Color | null>(parseColor('rgb(4, 133, 247)'))
-const channels: ColorChannel[] = ['red', 'green', 'blue']
+const color = shallowRef<Color | null>(parseColor('hsl(300, 100%, 25%)'))
+const channels: ColorChannel[] = ['hue', 'saturation', 'lightness']
 </script>

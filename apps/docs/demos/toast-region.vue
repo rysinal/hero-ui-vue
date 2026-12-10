@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Toast, type ToastPlacement, type ToastQueue } from '@rysinal/heroui-vue'
 
-defineProps<{ queue?: ToastQueue; placement?: ToastPlacement }>()
+defineProps<{ queue: ToastQueue; placement?: ToastPlacement }>()
 </script>
 
 <template>

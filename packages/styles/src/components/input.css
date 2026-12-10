@@ -3,7 +3,7 @@
 
   border-width: var(--border-width-field);
   border-color: var(--field-border);
-  --input-bg: var(--field);
+  --input-bg: var(--field-background, var(--default));
   --input-bg-hover: var(--field-hover);
   --input-bg-focus: var(--field-focus);
   background-color: var(--input-bg);

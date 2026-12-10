@@ -48,6 +48,8 @@ provide(DATE_INPUT_GROUP_KEY, {
     field.value
       ? field.value.adjustSegment(type, delta)
       : host?.adjustSegment(type, delta, end),
+  clearSegment: (type, end) =>
+    field.value ? field.value.clearSegment?.(type) : host?.clearSegment?.(type, end),
   isDisabled,
   isInvalid,
   isReadOnly,

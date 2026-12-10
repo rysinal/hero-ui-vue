@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, shallowRef } from 'vue'
+import { computed, inject, onBeforeUnmount, provide, ref, shallowRef } from 'vue'
 import { colorSliderVariants } from '@rysinal/heroui-vue-styles'
-import { composeTwClasses, dataAttr, toColor, type Color, type ColorChannel } from '../../utils'
+import { composeTwClasses, dataAttr, toColor, type Color, type ColorChannel, type ColorFormat } from '../../utils'
+import { COLOR_PICKER_CONTEXT_KEY } from '../color-picker/context'
 import { COLOR_SLIDER_CONTEXT_KEY } from './context'
 
 interface ColorSliderProps {
@@ -10,6 +11,7 @@ interface ColorSliderProps {
   modelValue?: string | Color
   defaultValue?: string | Color
   channel?: ColorChannel
+  colorSpace?: Exclude<ColorFormat, 'hex'>
   orientation?: 'horizontal' | 'vertical'
   /** Accessible name for the channel slider; lands on the thumb. */
   ariaLabel?: string
@@ -48,9 +50,14 @@ const emit = defineEmits<{
 // Color is immutable; a deep ref would proxy it and lose the identity the
 // colour model uses to remember exact channels.
 const internalValue = shallowRef<Color>(toColor(props.defaultValue))
-const value = computed(() =>
-  props.modelValue === undefined ? internalValue.value : toColor(props.modelValue),
+const picker = inject(COLOR_PICKER_CONTEXT_KEY, null)
+const rawValue = computed(() =>
+  props.modelValue === undefined ? picker?.value.value ?? internalValue.value : toColor(props.modelValue),
 )
+const value = computed(() => props.colorSpace ? rawValue.value.toFormat(props.colorSpace) : rawValue.value)
+const displayColor = computed(() => props.channel === 'hue'
+  ? toColor(`hsl(${value.value.getChannelValue('hue')}, 100%, 50%)`)
+  : value.value)
 
 const slots = computed(() => colorSliderVariants({ orientation: props.orientation }))
 const sliderClass = computed(() => composeTwClasses(props.class, slots.value.base()))
@@ -74,24 +81,21 @@ const channelValueText = computed(() => {
 
 const ariaName = computed(() => props.ariaLabel ?? CHANNEL_LABELS[props.channel])
 
-/** Samples the channel across its range so the track shows what it controls. */
-const trackBackground = computed(() => {
+const trackStyle = computed(() => {
   const direction = props.orientation === 'vertical' ? 'to top' : 'to right'
-  if (props.channel === 'hue') {
-    return `linear-gradient(${direction}, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)`
+  const color = displayColor.value
+  const { minValue, maxValue } = color.getChannelRange(props.channel)
+  const steps = props.channel === 'hue' ? 6 : props.channel === 'lightness' ? 2 : 1
+  const stops = Array.from({ length: steps + 1 }, (_, index) => color.withChannelValue(
+    props.channel,
+    minValue + (index / steps) * (maxValue - minValue),
+  ).toString('rgb'))
+
+  return {
+    background: `linear-gradient(${direction}, ${stops.join(', ')}), repeating-conic-gradient(#efefef 0% 25%, #f7f7f7 0% 50%) 50% / 16px 16px`,
+    '--track-start-color': stops[0],
+    '--track-end-color': stops[steps],
   }
-
-  const range = value.value.getChannelRange(props.channel)
-  const steps = 8
-  const stops: string[] = []
-
-  for (let index = 0; index <= steps; index += 1) {
-    const ratio = index / steps
-    const channelValue = range.minValue + ratio * (range.maxValue - range.minValue)
-    stops.push(value.value.withChannelValue(props.channel, channelValue).toString('rgb'))
-  }
-
-  return `linear-gradient(${direction}, ${stops.join(', ')})`
 })
 
 const trackRef = ref<HTMLElement | null>(null)
@@ -105,7 +109,10 @@ let teardown: (() => void) | undefined
 onBeforeUnmount(() => teardown?.())
 
 const commit = (next: Color) => {
-  if (props.modelValue === undefined) internalValue.value = next
+  if (props.modelValue === undefined) {
+    if (picker) picker.setValue(next)
+    else internalValue.value = next
+  }
   emit('update:modelValue', next)
   emit('change', next)
 }
@@ -120,10 +127,11 @@ const setFromPoint = (clientX: number, clientY: number) => {
       ? 1 - Math.min(1, Math.max(0, (clientY - rect.top) / rect.height))
       : Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
 
-  const range = value.value.getChannelRange(props.channel)
-  commit(
-    value.value.withChannelValue(props.channel, range.minValue + ratio * (range.maxValue - range.minValue)),
-  )
+  const { minValue, maxValue, step } = value.value.getChannelRange(props.channel)
+  const span = maxValue - minValue
+  const steps = span / step
+  const snapped = minValue + (Math.round(ratio * steps) * span) / steps
+  commit(value.value.withChannelValue(props.channel, snapped))
 }
 
 const registerTrack = (element: HTMLElement | null) => {
@@ -198,6 +206,7 @@ provide(COLOR_SLIDER_CONTEXT_KEY, {
   ariaLabelledby: computed(() => props.ariaLabelledby),
   channel: computed(() => props.channel),
   channelValueText,
+  displayColor,
   isDisabled: computed(() => props.isDisabled),
   isDragging: computed(() => isDragging.value),
   onKeydown: handleKeydown,
@@ -206,7 +215,7 @@ provide(COLOR_SLIDER_CONTEXT_KEY, {
   percent,
   registerTrack,
   slots,
-  trackBackground,
+  trackStyle,
   value,
 })
 </script>

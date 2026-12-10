@@ -1,5 +1,6 @@
 import type { CalendarDateTime, DateValue, ZonedDateTime } from '@internationalized/date'
-import { Time } from '@internationalized/date'
+import { Time, toCalendar, toCalendarDateTime } from '@internationalized/date'
+import { getDisplayCalendar } from '../../utils/calendar'
 import type { DateSegment, DateSegmentType } from './context'
 
 /**
@@ -72,39 +73,27 @@ export function buildSegments(
     ...(granularity === 'second' ? { second: '2-digit' } : {}),
   })
 
-  // Format a reference date purely to learn the locale's part order. The clock
-  // parts have to come from the value, since the day period is read back from
-  // this instant rather than recomputed.
-  const reference = value ?? { day: 1, month: 1, year: 2000 }
-  const withClock = reference as { hour?: number; minute?: number; second?: number }
+  // Intl and the editable fields must describe the same day in the same calendar.
+  const displayDate = value && toCalendar(value, getDisplayCalendar(locale))
   const parts = formatter.formatToParts(
-    zoned?.toDate() ?? new Date(
-      Date.UTC(
-        reference.year,
-        reference.month - 1,
-        reference.day,
-        withClock.hour ?? 12,
-        withClock.minute ?? 0,
-        withClock.second ?? 0,
-      ),
-    ),
+    zoned?.toDate() ?? (value ? toCalendarDateTime(value).toDate('UTC') : new Date(Date.UTC(2000, 0, 1, 12))),
   )
 
   const readValue = (type: DateSegmentType): number | undefined => {
-    if (!value) return undefined
+    if (!displayDate) return undefined
     switch (type) {
       case 'year':
-        return value.year
+        return displayDate.year
       case 'month':
-        return value.month
+        return displayDate.month
       case 'day':
-        return value.day
+        return displayDate.day
       case 'hour':
-        return (value as { hour?: number }).hour
+        return 'hour' in displayDate ? displayDate.hour : undefined
       case 'minute':
-        return (value as { minute?: number }).minute
+        return 'minute' in displayDate ? displayDate.minute : undefined
       case 'second':
-        return (value as { second?: number }).second
+        return 'second' in displayDate ? displayDate.second : undefined
       default:
         return undefined
     }
@@ -115,7 +104,7 @@ export function buildSegments(
       case 'year':
         return { maxValue: 9999, minValue: 1 }
       case 'month':
-        return { maxValue: 12, minValue: 1 }
+        return { maxValue: displayDate?.calendar.getMonthsInYear(displayDate) ?? 12, minValue: 1 }
       case 'day':
         return { maxValue: 31, minValue: 1 }
       case 'hour':

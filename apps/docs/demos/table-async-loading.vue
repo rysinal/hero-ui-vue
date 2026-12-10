@@ -1,49 +1,63 @@
 <template>
-  <div class="flex flex-col gap-3">
-    <Table>
-      <Table.ScrollContainer>
-        <Table.Content aria-label="Async table" class="min-w-[600px]">
-          <Table.Header>
-            <Table.Column is-row-header>Name</Table.Column>
-            <Table.Column>Role</Table.Column>
-            <Table.Column>Email</Table.Column>
-          </Table.Header>
-          <Table.Body>
-            <Table.Row v-for="user in rows" :key="user.id">
-              <Table.Cell>{{ user.name }}</Table.Cell>
-              <Table.Cell>{{ user.role }}</Table.Cell>
-              <Table.Cell>{{ user.email }}</Table.Cell>
-            </Table.Row>
-            <Table.LoadMore :colspan="3" :is-loading="isLoading">
-              <div class="flex items-center justify-center gap-2 py-3">
-                <Spinner class="size-4" />
-                <span class="text-sm text-muted">Loading more...</span>
-              </div>
-            </Table.LoadMore>
-          </Table.Body>
-        </Table.Content>
-      </Table.ScrollContainer>
-    </Table>
-    <Button class="w-fit" size="sm" variant="secondary" :is-disabled="isLoading" @click="loadMore">
-      Load more
-    </Button>
-  </div>
+  <Table>
+    <Table.ScrollContainer class="h-[280px] overflow-y-auto">
+      <Table.Content aria-label="Async loading table" class="min-w-[600px]">
+        <Table.Header class="sticky top-0 z-10 bg-surface-secondary">
+          <Table.Column v-for="column in columns" :id="column.id" :key="column.id" :is-row-header="column.id === 'name'">
+            {{ column.name }}
+          </Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row v-for="user in rows" :id="user.id" :key="user.id">
+            <Table.Cell class="text-left font-normal" is-row-header>{{ user.name }}</Table.Cell>
+            <Table.Cell>{{ user.role }}</Table.Cell>
+            <Table.Cell>
+              <Chip :color="statusColors[user.status]" size="sm" variant="soft">{{ user.status }}</Chip>
+            </Table.Cell>
+            <Table.Cell>{{ user.email }}</Table.Cell>
+          </Table.Row>
+          <Table.LoadMore v-if="rows.length < allUsers.length" :colspan="4" :is-loading="isLoading" :on-load-more="loadMore">
+            <Table.LoadMoreContent>
+              <Spinner size="md" />
+            </Table.LoadMoreContent>
+          </Table.LoadMore>
+        </Table.Body>
+      </Table.Content>
+    </Table.ScrollContainer>
+  </Table>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Button, Spinner, Table } from '@rysinal/heroui-vue'
-import { users, type TableUser } from './table-data'
+import { onBeforeUnmount, ref } from 'vue'
+import { Chip, Spinner, Table } from '@rysinal/heroui-vue'
+import { columns, paginatedUsers, type TableUser } from './table-data'
 
-const rows = ref<TableUser[]>(users.slice(0, 3))
+const allUsers: TableUser[] = [
+  ...paginatedUsers,
+  { email: 'sophia@acme.com', id: 9, name: 'Sophia Anderson', role: 'QA Engineer', status: 'On Leave' },
+  { email: 'liam@acme.com', id: 10, name: 'Liam Thomas', role: 'DevOps Engineer', status: 'Active' },
+  { email: 'lucas@acme.com', id: 11, name: 'Lucas Martinez', role: 'Product Manager', status: 'Active' },
+  { email: 'emma@acme.com', id: 12, name: 'Emma Johnson', role: 'Frontend Engineer', status: 'Active' },
+  { email: 'noah@acme.com', id: 13, name: 'Noah Davis', role: 'Backend Engineer', status: 'Active' },
+  { email: 'ava@acme.com', id: 14, name: 'Ava Wilson', role: 'Lead Designer', status: 'Active' },
+  { email: 'oliver@acme.com', id: 15, name: 'Oliver Martinez', role: 'Frontend Engineer', status: 'Active' },
+  { email: 'isabella@acme.com', id: 16, name: 'Isabella Johnson', role: 'Backend Engineer', status: 'Active' },
+  { email: 'mia@acme.com', id: 17, name: 'Mia Davis', role: 'Lead Designer', status: 'Active' },
+  { email: 'william@acme.com', id: 18, name: 'William Wilson', role: 'Frontend Engineer', status: 'Active' },
+]
+const statusColors: Record<string, 'success' | 'danger' | 'warning'> = { Active: 'success', Inactive: 'danger', 'On Leave': 'warning' }
+const pageSize = 6
+const rows = ref(allUsers.slice(0, pageSize))
 const isLoading = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+onBeforeUnmount(() => clearTimeout(timer))
 
 const loadMore = () => {
-  if (rows.value.length >= users.length) return
+  if (isLoading.value || rows.value.length >= allUsers.length) return
   isLoading.value = true
-  setTimeout(() => {
-    rows.value = users.slice(0, rows.value.length + 3)
+  timer = setTimeout(() => {
+    rows.value = allUsers.slice(0, rows.value.length + pageSize)
     isLoading.value = false
-  }, 800)
+  }, 1500)
 }
 </script>

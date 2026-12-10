@@ -1,15 +1,16 @@
 <template>
-  <ColorPicker v-slot="{ value }" v-model="color" default-value="#0485F7">
+  <ColorPicker default-value="#0485F7">
     <ColorPicker.Trigger>
-      <ColorSwatch :color="value ?? color" size="lg" />
+      <ColorSwatch size="lg" />
       <Label>Pick a color</Label>
     </ColorPicker.Trigger>
-    <ColorPicker.Popover class="flex w-[240px] flex-col gap-3 p-3">
-      <ColorArea v-model="color" class="max-w-full">
+    <ColorPicker.Popover>
+      <ColorArea aria-label="Color area" class="max-w-full" color-space="hsb" x-channel="saturation" y-channel="brightness">
         <ColorArea.Thumb />
       </ColorArea>
-      <ColorSlider v-model="color" channel="hue">
+      <ColorSlider channel="hue" class="gap-1 px-1" color-space="hsb">
         <Label>Hue</Label>
+        <ColorSlider.Output class="text-muted" />
         <ColorSlider.Track>
           <ColorSlider.Thumb />
         </ColorSlider.Track>
@@ -19,16 +20,5 @@
 </template>
 
 <script setup lang="ts">
-import { shallowRef } from 'vue'
-import {
-  ColorArea,
-  ColorPicker,
-  ColorSlider,
-  ColorSwatch,
-  Label,
-  parseColor,
-  type Color,
-} from '@rysinal/heroui-vue'
-
-const color = shallowRef<Color>(parseColor('#0485F7'))
+import { ColorArea, ColorPicker, ColorSlider, ColorSwatch, Label } from '@rysinal/heroui-vue'
 </script>

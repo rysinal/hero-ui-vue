@@ -2,6 +2,7 @@
 import { computed, inject, useSlots } from 'vue'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { NUMBER_FIELD_CONTEXT_KEY } from './context'
+import { useNumberFieldPress } from './useNumberFieldPress'
 
 interface NumberFieldDecrementButtonProps {
   class?: string
@@ -14,6 +15,10 @@ const buttonClass = computed(() =>
   composeTwClasses(props.class, numberFieldContext?.slots.value.decrementButton()),
 )
 const { interactionAttrs, interactionHandlers } = useInteractionStates(
+  () => numberFieldContext?.isDecrementDisabled.value,
+)
+const press = useNumberFieldPress(
+  () => numberFieldContext?.decrement(),
   () => numberFieldContext?.isDecrementDisabled.value,
 )
 </script>
@@ -31,7 +36,12 @@ const { interactionAttrs, interactionHandlers } = useInteractionStates(
     type="button"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"
-    @click="numberFieldContext?.decrement()"
+    @blur="press.stop"
+    @click="press.click"
+    @pointercancel="press.stop"
+    @pointerdown="press.start"
+    @pointerleave="press.stop"
+    @pointerup="press.stop"
   >
     <slot>
       <svg v-if="!slots.default" aria-hidden="true" data-slot="number-field-decrement-button-icon" viewBox="0 0 16 16">

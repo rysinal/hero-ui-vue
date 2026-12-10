@@ -17,8 +17,10 @@ globalThis.ResizeObserver ??= ResizeObserverStub as typeof ResizeObserver;
 // jsdom implements pointer events but not pointer capture, which radix-vue's
 // Slider calls on pointerdown. The throw aborts the rest of the handler chain,
 // so any of our own pointerdown logic on the same element silently never runs.
-Element.prototype.setPointerCapture ??= function setPointerCapture() {};
-Element.prototype.releasePointerCapture ??= function releasePointerCapture() {};
-Element.prototype.hasPointerCapture ??= function hasPointerCapture() {
-  return false;
-};
+if (typeof Element !== 'undefined') {
+  Element.prototype.setPointerCapture ??= function setPointerCapture() {};
+  Element.prototype.releasePointerCapture ??= function releasePointerCapture() {};
+  Element.prototype.hasPointerCapture ??= function hasPointerCapture() {
+    return false;
+  };
+}

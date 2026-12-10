@@ -1,5 +1,9 @@
 <template>
   <div class="flex flex-col gap-3">
+    <Link as="span" href="#" tabindex="0" data-custom="foo">
+      Call to action
+      <Link.Icon />
+    </Link>
     <Link as="button" type="button">
       Rendered as a button
       <Link.Icon />

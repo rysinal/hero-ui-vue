@@ -290,7 +290,7 @@ const { isNextDisabled, isPrevDisabled, onNext, onPrevious } = useDisclosureGrou
 }
 
 .demo-disclosure-group-indicator {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
 }
 
 .demo-disclosure-group-body {
@@ -305,7 +305,7 @@ const { isNextDisabled, isPrevDisabled, onNext, onPrevious } = useDisclosureGrou
 
 .demo-disclosure-group-card .demo-disclosure-group-text {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.4;
 }

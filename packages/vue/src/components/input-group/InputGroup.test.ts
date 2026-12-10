@@ -10,6 +10,18 @@ import ComposedGroup from './__fixtures__/ComposedGroup.vue'
 
 enableAutoUnmount(afterEach)
 
+it('keeps a cleared number input empty so required validation still runs', async () => {
+  const wrapper = mount({
+    components: { InputGroup, InputGroupInput, TextField },
+    template: '<TextField name="price" is-required><InputGroup><InputGroupInput type="number" /></InputGroup></TextField>',
+  })
+  const input = wrapper.get<HTMLInputElement>('input')
+  await input.setValue('42')
+  await input.setValue('')
+  expect(input.element.value).toBe('')
+  expect(input.element.validity.valueMissing).toBe(true)
+})
+
 describe('InputGroup interaction state', () => {
   it('emits data-focus-within while a child holds focus', async () => {
     const wrapper = mount(ComposedGroup, { attachTo: document.body })

@@ -5,12 +5,12 @@ import { DateField } from '../../date-field'
 import { Label } from '../../label'
 import { DatePicker } from '../index'
 
-const props = defineProps<{ isDisabled?: boolean }>()
+const props = defineProps<{ isDisabled?: boolean; empty?: boolean }>()
 </script>
 
 <template>
   <DatePicker
-    :default-value="new CalendarDate(2026, 9, 5)"
+    :default-value="props.empty ? null : new CalendarDate(2026, 9, 5)"
     :is-disabled="props.isDisabled ?? false"
     class="w-64"
     name="date"

@@ -46,7 +46,8 @@
   @apply fixed inset-0;
   z-index: var(--z-index-overlay, 50);
   @apply flex flex-row items-center justify-center;
-  @apply h-(--visual-viewport-height) w-full;
+  @apply w-full;
+  height: var(--visual-viewport-height, 100dvh);
 
   /* Entering animation */
   &[data-entering="true"] {
@@ -94,7 +95,7 @@
  */
 .alert-dialog__container {
   @apply flex flex-col items-center;
-  @apply h-(--visual-viewport-height) w-full min-w-0 flex-1;
+  @apply h-full w-full min-w-0 flex-1;
   @apply p-4;
   @apply sm:w-fit sm:p-10;
   @apply pointer-events-none;

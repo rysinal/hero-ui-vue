@@ -105,7 +105,7 @@ const items = [
 
 .demo-accordion-custom__subtitle,
 .demo-accordion-custom__body {
-  color: color-mix(in oklab, var(--color-muted-foreground) 80%, transparent);
+  color: color-mix(in oklab, var(--muted) 80%, transparent);
 }
 
 .demo-accordion-custom__subtitle {
@@ -114,6 +114,6 @@ const items = [
 }
 
 .demo-accordion-custom__indicator {
-  color: color-mix(in oklab, var(--color-muted-foreground) 50%, transparent);
+  color: color-mix(in oklab, var(--muted) 50%, transparent);
 }
 </style>

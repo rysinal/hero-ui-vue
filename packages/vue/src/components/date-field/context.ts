@@ -11,6 +11,7 @@ export interface DateFieldContextValue {
   isRequired: ComputedRef<boolean>
   setSegment: (type: DateSegmentType, value: number) => void
   adjustSegment: (type: DateSegmentType, delta: number) => void
+  clearSegment?: (type: DateSegmentType) => void
 }
 
 export const DATE_FIELD_CONTEXT_KEY: InjectionKey<DateFieldContextValue> =

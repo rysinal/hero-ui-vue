@@ -1,7 +1,12 @@
 import { toCalendar, toCalendarDateTime, type DateValue } from '@internationalized/date'
+import { getDisplayCalendar } from '../../utils/calendar'
 import type { DateSegmentType } from './context'
 
 const withClock = (value: DateValue) => 'hour' in value ? value : toCalendarDateTime(value)
+
+export function editDateInLocale(date: DateValue, locale: string, edit: (displayDate: DateValue) => DateValue) {
+  return toCalendar(edit(toCalendar(date, getDisplayCalendar(locale))), date.calendar)
+}
 
 export function setDateSegment(value: DateValue, type: DateSegmentType, part: number, hourCycle: 12 | 24) {
   if (type === 'year' || type === 'month' || type === 'day') return value.set({ [type]: part })
@@ -25,7 +30,7 @@ export function adjustDateSegment(value: DateValue, type: DateSegmentType, delta
   if (type === 'hour') return clock.add({ hours: delta })
   if (type === 'minute') return clock.add({ minutes: delta })
   if (type === 'second') return clock.add({ seconds: delta })
-  return clock.set({ hour: (clock.hour + 12) % 24 })
+  return delta === 0 ? clock : clock.set({ hour: (clock.hour + 12) % 24 })
 }
 
 // 日历只选择日期；已有时间或时区不能在回填时丢掉。

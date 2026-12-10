@@ -3,13 +3,16 @@ import { computed, inject, provide, ref, shallowRef } from 'vue'
 import {
   CalendarDate,
   getLocalTimeZone,
+  GregorianCalendar,
   isSameDay,
   today,
+  toCalendar,
   toCalendarDate,
   type DateValue,
 } from '@internationalized/date'
 import { calendarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, getGregorianYearOffset } from '../../utils'
+import { getDisplayCalendar } from '../../utils/calendar'
 import { YEAR_PICKER_CONTEXT_KEY } from '../calendar-year-picker/context'
 import { createCalendarKeyboard } from './calendarKeyboard'
 import { CALENDAR_CONTEXT_KEY, DATE_SELECTION_HOST_KEY, type CalendarProps, type CalendarSelectionMode, type CalendarSelectionValue } from './context'
@@ -40,7 +43,9 @@ const emit = defineEmits<{
   yearPickerOpenChange: [value: boolean]
 }>()
 
-const clampDate = (date: DateValue) => clampCalendarDate(toCalendarDate(date), props.minValue, props.maxValue)
+const displayCalendar = computed(() => getDisplayCalendar(props.locale))
+const clampDate = (date: DateValue) =>
+  clampCalendarDate(toCalendar(toCalendarDate(date), displayCalendar.value), props.minValue, props.maxValue)
 
 const internalValue = shallowRef<CalendarSelectionValue<Mode> | null>(props.defaultValue ?? null)
 // A host such as DatePicker owns the value and merely borrows this calendar to
@@ -56,6 +61,7 @@ const selectedDates = computed<readonly DateValue[]>(() => {
   return selected == null ? [] : 'calendar' in selected ? [selected] : selected
 })
 const isMultiSelectable = computed(() => props.selectionMode === 'multiple')
+const defaultCalendar = new GregorianCalendar()
 
 const initialFocus =
   props.defaultFocusedValue ?? selectedDates.value[0] ?? today(getLocalTimeZone())
@@ -84,17 +90,18 @@ const select = (date: CalendarDate) => {
   if (props.isDisabled || props.isReadOnly) return
   if (isDateOutOfRange(date) || isDateUnavailable(date)) return
 
+  const existing = selectedDates.value
+  const selected = toCalendar(date, existing[0]?.calendar ?? defaultCalendar)
   if (host) {
-    host.select(date)
+    host.select(selected)
     setFocusedDate(date)
     return
   }
 
-  const existing = selectedDates.value
-  const index = existing.findIndex((selected) => isSameDay(selected, date))
+  const index = existing.findIndex((value) => isSameDay(value, date))
   const next = (isMultiSelectable.value
-    ? index === -1 ? [...existing, date] : existing.filter((_, item) => item !== index)
-    : date) as NonNullable<CalendarSelectionValue<Mode>>
+    ? index === -1 ? [...existing, selected] : existing.filter((_, item) => item !== index)
+    : selected) as NonNullable<CalendarSelectionValue<Mode>>
   if (props.modelValue === undefined && props.value === undefined) internalValue.value = next
   emit('update:modelValue', next)
   emit('change', next)
@@ -154,10 +161,10 @@ const setYearPickerOpen = (open: boolean) => {
 /** React defaults the selectable years to 1900-2099, offset per calendar system. */
 const yearOffset = computed(() => getGregorianYearOffset(focusedDate.value.calendar.identifier))
 const yearPickerMin = computed<DateValue>(
-  () => props.minValue ?? new CalendarDate(1900 + yearOffset.value, 1, 1),
+  () => (props.minValue ? clampDate(props.minValue) : new CalendarDate(displayCalendar.value, 1900 + yearOffset.value, 1, 1)),
 )
 const yearPickerMax = computed<DateValue>(
-  () => props.maxValue ?? new CalendarDate(2099 + yearOffset.value, 12, 31),
+  () => (props.maxValue ? clampDate(props.maxValue) : new CalendarDate(displayCalendar.value, 2099 + yearOffset.value, 12, 31)),
 )
 
 provide(YEAR_PICKER_CONTEXT_KEY, {

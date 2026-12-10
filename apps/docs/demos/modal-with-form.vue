@@ -7,10 +7,7 @@
           <ModalCloseTrigger />
           <ModalHeader>
             <ModalIcon class="bg-accent-soft text-accent-soft-foreground">
-              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path d="m3 7 9 6 9-6" />
-              </svg>
+              <Mail class="size-5" />
             </ModalIcon>
             <ModalHeading>Contact Us</ModalHeading>
             <p class="demo-modal-form-copy">
@@ -20,18 +17,18 @@
           </ModalHeader>
           <ModalBody class="demo-modal-form-body">
             <Surface>
-              <form id="demo-modal-contact-form" class="demo-modal-form" @submit.prevent>
-                <TextField class="w-full" full-width is-required label="Name" name="name" placeholder="Enter your name" />
-                <TextField class="w-full" full-width is-required label="Email" name="email" placeholder="Enter your email" type="email" />
-                <TextField class="w-full" full-width label="Phone" name="phone" placeholder="Enter your phone number" type="tel" />
-                <TextField class="w-full" full-width label="Company" name="company" placeholder="Enter your company name" />
-                <TextField class="w-full" full-width is-required label="Message" name="message" placeholder="Enter your message" />
+              <form class="demo-modal-form" @submit.prevent>
+                <TextField class="w-full" full-width label="Name" name="name" placeholder="Enter your name" variant="secondary" />
+                <TextField class="w-full" full-width label="Email" name="email" placeholder="Enter your email" type="email" variant="secondary" />
+                <TextField class="w-full" full-width label="Phone" name="phone" placeholder="Enter your phone number" type="tel" variant="secondary" />
+                <TextField class="w-full" full-width label="Company" name="company" placeholder="Enter your company name" variant="secondary" />
+                <TextField class="w-full" full-width label="Message" name="message" placeholder="Enter your message" variant="secondary" />
               </form>
             </Surface>
           </ModalBody>
-          <ModalFooter v-slot="{ close }">
-            <Button variant="secondary" @click="close">Cancel</Button>
-            <Button @click="submitForm(close)">Send Message</Button>
+          <ModalFooter>
+            <Button slot="close" variant="secondary">Cancel</Button>
+            <Button slot="close">Send Message</Button>
           </ModalFooter>
         </ModalDialog>
       </ModalContainer>
@@ -39,7 +36,8 @@
   </Modal>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { Mail } from '@lucide/vue'
 import {
   Button,
   Modal,
@@ -56,12 +54,6 @@ import {
   TextField,
 } from '@rysinal/heroui-vue'
 
-const submitForm = (close) => {
-  const form = document.getElementById('demo-modal-contact-form')
-
-  if (!(form instanceof HTMLFormElement)) return
-  if (form.reportValidity()) close()
-}
 </script>
 
 <style lang="less">

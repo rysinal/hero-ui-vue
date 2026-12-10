@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { colorSwatchPickerVariants } from '@rysinal/heroui-vue-styles'
 import { useCollectionNavigation } from '../../composables'
 import { composeTwClasses, dataAttr, toColor, type Color } from '../../utils'
+import { COLOR_PICKER_CONTEXT_KEY } from '../color-picker/context'
 import { COLOR_SWATCH_PICKER_KEY } from './context'
 
 interface ColorSwatchPickerProps {
@@ -41,8 +42,9 @@ const normalize = (value: string | Color | null | undefined) =>
   value === null || value === undefined ? null : toColor(value)
 
 const internalValue = shallowRef<Color | null>(normalize(props.defaultValue))
+const picker = inject(COLOR_PICKER_CONTEXT_KEY, null)
 const value = computed(() =>
-  props.modelValue === undefined ? internalValue.value : normalize(props.modelValue),
+  props.modelValue === undefined ? picker?.value.value ?? internalValue.value : normalize(props.modelValue),
 )
 
 const slots = computed(() =>
@@ -52,7 +54,10 @@ const pickerClass = computed(() => composeTwClasses(props.class, slots.value.bas
 
 const select = (color: Color) => {
   if (props.isDisabled) return
-  if (props.modelValue === undefined) internalValue.value = color
+  if (props.modelValue === undefined) {
+    if (picker) picker.setValue(color)
+    else internalValue.value = color
+  }
   emit('update:modelValue', color)
   emit('change', color)
 }
@@ -140,7 +145,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 provide(COLOR_SWATCH_PICKER_KEY, {
   isDisabled: computed(() => props.isDisabled),
   // Compare by css string; two Colors for the same colour are not identical.
-  isSelected: (color: Color) => value.value?.toString('css') === color.toString('css'),
+  isSelected: (color: Color) => value.value?.toString('rgb') === color.toString('rgb'),
   navigation,
   remeasure,
   select,

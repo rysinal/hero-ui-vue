@@ -15,6 +15,11 @@
       <Separator variant="tertiary" />
       <p class="text-sm text-muted">Surface Content</p>
     </Surface>
+    <Surface class="flex w-80 max-w-full flex-col gap-3 rounded-3xl border p-6" variant="transparent">
+      <h3 class="text-base font-semibold text-foreground">Transparent Surface</h3>
+      <Separator />
+      <p class="text-sm text-muted">Surface Content</p>
+    </Surface>
   </div>
 </template>
 

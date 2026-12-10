@@ -112,6 +112,6 @@ const DemoIcon = defineComponent({
   height: 1rem;
   margin-right: 0.75rem;
   flex-shrink: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
 }
 </style>

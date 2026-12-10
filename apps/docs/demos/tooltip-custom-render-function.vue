@@ -3,7 +3,15 @@
     <Tooltip :delay="0">
       <Button variant="secondary">Hover me</Button>
       <Tooltip.Content data-custom="foo">
-        <p>This tooltip carries a custom attribute</p>
+        <p>This is a tooltip</p>
+      </Tooltip.Content>
+    </Tooltip>
+    <Tooltip :delay="0">
+      <Button aria-label="More information" is-icon-only variant="tertiary">
+        <InfoIcon />
+      </Button>
+      <Tooltip.Content data-custom="foo">
+        <p>More information</p>
       </Tooltip.Content>
     </Tooltip>
   </div>
@@ -11,4 +19,5 @@
 
 <script setup lang="ts">
 import { Button, Tooltip } from '@rysinal/heroui-vue'
+import InfoIcon from './tooltip-info-icon.vue'
 </script>

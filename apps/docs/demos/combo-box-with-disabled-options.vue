@@ -1,6 +1,6 @@
 <template>
-  <ComboBox class="w-[256px]" :disabled-keys="['cat', 'snake']">
-    <Label>Favorite Animal</Label>
+  <ComboBox class="w-[256px]" :disabled-keys="['cat', 'kangaroo']">
+    <Label>Animal</Label>
     <ComboBox.InputGroup>
       <Input placeholder="Search animals..." />
       <ComboBox.Trigger />
@@ -18,5 +18,12 @@
 
 <script setup lang="ts">
 import { ComboBox, Input, Label, ListBox, ListBoxItem, ListBoxItemIndicator } from '@rysinal/heroui-vue'
-import { animals } from './combo-box-data'
+const animals = [
+  { id: 'dog', name: 'Dog' },
+  { id: 'cat', name: 'Cat' },
+  { id: 'bird', name: 'Bird' },
+  { id: 'kangaroo', name: 'Kangaroo' },
+  { id: 'elephant', name: 'Elephant' },
+  { id: 'tiger', name: 'Tiger' },
+]
 </script>

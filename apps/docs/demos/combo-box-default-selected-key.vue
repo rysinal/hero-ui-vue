@@ -1,5 +1,5 @@
 <template>
-  <ComboBox class="w-[256px]" default-value="panda">
+  <ComboBox class="w-[256px]" default-value="cat">
     <Label>Favorite Animal</Label>
     <ComboBox.InputGroup>
       <Input placeholder="Search animals..." />

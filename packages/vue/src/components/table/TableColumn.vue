@@ -60,7 +60,7 @@ function handleKeydown(event: KeyboardEvent) {
     :data-row-header="dataAttr(props.isRowHeader)"
     :data-sorted="dataAttr(isSorted)"
     :style="columnStyle"
-    :tabindex="props.allowsSorting ? 0 : undefined"
+    tabindex="-1"
     scope="col"
     data-slot="table-column"
     v-bind="interactionAttrs"

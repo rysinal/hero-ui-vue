@@ -19,6 +19,14 @@ demo-preview=../demos/form-basic.vue
 
 :::
 
+## Custom Element Attributes
+
+:::preview
+
+demo-preview=../demos/form-custom-element.vue
+
+:::
+
 ## Validation Behavior
 
 Set `validation-behavior="aria"` to suppress the browser's own validation UI

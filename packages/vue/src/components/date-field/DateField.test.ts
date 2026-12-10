@@ -1,4 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { getLocalTimeZone, today } from '@internationalized/date'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import BasicDateField from './__fixtures__/BasicDateField.vue'
@@ -43,6 +44,36 @@ describe('DateField', () => {
 
     await segmentFor(wrapper, 'month').trigger('keydown', { key: '2' })
     expect(segmentFor(wrapper, 'month').text()).toBe('12')
+  })
+
+  it('starts a blank date at the current part without filling the other parts', async () => {
+    const wrapper = mount(BasicDateField, { attachTo: document.body, props: { empty: true } })
+    await segmentFor(wrapper, 'day').trigger('keydown', { key: 'ArrowDown' })
+    expect(segmentFor(wrapper, 'day').attributes('aria-valuenow')).toBe(String(today(getLocalTimeZone()).day))
+    expect(segmentFor(wrapper, 'month').attributes('data-placeholder')).toBe('true')
+    expect(segmentFor(wrapper, 'year').attributes('data-placeholder')).toBe('true')
+    expect(wrapper.get('input[type="hidden"]').attributes('value')).toBe('')
+  })
+
+  it('advances on a leading-zero month and submits only a complete date', async () => {
+    const wrapper = mount(BasicDateField, { attachTo: document.body, props: { empty: true } })
+    const month = segmentFor(wrapper, 'month')
+    const day = segmentFor(wrapper, 'day')
+    ;(month.element as HTMLElement).focus()
+    for (const key of '07') await month.trigger('keydown', { key })
+    expect(document.activeElement).toBe(day.element)
+    expect(month.attributes('aria-valuenow')).toBe('7')
+    const hidden = wrapper.get('input[type="hidden"]')
+    expect(hidden.attributes('value')).toBe('')
+
+    for (const key of '08') await day.trigger('keydown', { key })
+    for (const key of '2027') await segmentFor(wrapper, 'year').trigger('keydown', { key })
+    expect(hidden.attributes('value')).toBe('2027-07-08')
+
+    await day.trigger('keydown', { key: 'Backspace' })
+    expect(day.attributes('data-placeholder')).toBe('true')
+    expect(month.attributes('aria-valuenow')).toBe('7')
+    expect(hidden.attributes('value')).toBe('')
   })
 
   it('clamps a typed value to the segment range', async () => {

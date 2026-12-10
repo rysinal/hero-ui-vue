@@ -35,12 +35,13 @@ const isComplete = ref(false)
 const isSubmitting = ref(false)
 
 const handleSubmit = () => {
+  if (!isComplete.value || isSubmitting.value) return
   isSubmitting.value = true
   window.setTimeout(() => {
     value.value = ''
     isComplete.value = false
     isSubmitting.value = false
-  }, 1200)
+  }, 2000)
 }
 </script>
 

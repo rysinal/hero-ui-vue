@@ -11,7 +11,6 @@
           <DrawerBody>
             <form class="flex flex-col gap-4" @submit.prevent>
               <TextField
-                v-model="form.name"
                 class="w-full"
                 label="Name"
                 name="name"
@@ -19,7 +18,6 @@
                 variant="secondary"
               />
               <TextField
-                v-model="form.email"
                 class="w-full"
                 label="Email"
                 name="email"
@@ -28,7 +26,6 @@
                 variant="secondary"
               />
               <TextField
-                v-model="form.bio"
                 class="w-full"
                 label="Bio"
                 name="bio"
@@ -48,7 +45,6 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
 import {
   Button,
   Drawer,
@@ -63,9 +59,4 @@ import {
   TextField,
 } from '@rysinal/heroui-vue'
 
-const form = reactive({
-  bio: '',
-  email: '',
-  name: '',
-})
 </script>

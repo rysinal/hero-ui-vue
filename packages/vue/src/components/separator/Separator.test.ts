@@ -15,6 +15,21 @@ describe('Separator', () => {
     expect(el.attributes('data-slot')).toBe('separator')
   })
 
+  it('hides a decorative separator from assistive technology without changing its styling', async () => {
+    const wrapper = mount(Separator, {
+      props: { as: 'hr', orientation: 'horizontal', variant: 'secondary' },
+    })
+    const el = wrapper.get('hr[data-slot="separator"]')
+    const classes = el.classes()
+
+    await wrapper.setProps({ isDecorative: true })
+    expect(el.attributes('role')).toBe('presentation')
+    expect(el.attributes('aria-hidden')).toBe('true')
+    expect(el.attributes('aria-orientation')).toBeUndefined()
+    expect(el.attributes('data-orientation')).toBe('horizontal')
+    expect(el.classes()).toEqual(classes)
+  })
+
   // A void element cannot carry children. The earlier single-component template
   // always rendered a slot (a v-if="false" slot still emits an empty comment
   // node), so <hr> gained a child on the client that SSR never produced.

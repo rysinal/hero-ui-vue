@@ -176,6 +176,7 @@ demo-preview=../demos/dropdown-custom-styles.vue
 | `isOpen` | `boolean` | `undefined` | Controlled open state. Supports `v-model:is-open` |
 | `defaultOpen` | `boolean` | `false` | Initial open state |
 | `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | Selection behaviour. May also be set on `Dropdown.Menu` |
+| `trigger` | `'press' \| 'longPress'` | `'press'` | Long-press mode also opens with Alt+Arrow Down or Alt+Arrow Up |
 | `selectedKeys` | `Array<string \| number>` | `undefined` | Controlled selection. Supports `v-model:selected-keys` |
 | `defaultSelectedKeys` | `Array<string \| number>` | `[]` | Initial selection |
 | `disallowEmptySelection` | `boolean` | `false` | Prevents clearing the last selected item |
@@ -189,7 +190,7 @@ demo-preview=../demos/dropdown-custom-styles.vue
 ### Dropdown.Menu
 
 Accepts `selectionMode`, `selectedKeys` and `defaultSelectedKeys` too, which
-is where React declares them. Emits `selectionChange` and `update:selectedKeys`.
+is where React declares them. Emits `action`, `selectionChange` and `update:selectedKeys`.
 
 ### Dropdown.Popover
 
@@ -220,6 +221,9 @@ is where React declares them. Emits `selectionChange` and `update:selectedKeys`.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `title` | `string` | `undefined` | Heading above the section |
+| `selectionMode` | `'none' \| 'single' \| 'multiple'` | Inherits | Lets one section use a different selection mode |
+| `selectedKeys` | `Array<string \| number>` | `undefined` | Use `v-model:selected-keys` to control the section's selection and retain it after closing |
+| `disallowEmptySelection` | `boolean` | `false` | Prevents clearing the section's last selection |
 
 ### Dropdown.SubmenuTrigger
 

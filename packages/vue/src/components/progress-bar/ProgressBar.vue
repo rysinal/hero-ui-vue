@@ -2,6 +2,7 @@
 import { computed, provide, useId, useSlots } from 'vue'
 import { progressBarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { formatProgressValue } from '../../utils/format-progress'
 import ProgressBarTrack from './ProgressBarTrack.vue'
 import { PROGRESS_BAR_CONTEXT_KEY } from './context'
 
@@ -46,10 +47,7 @@ const percentage = computed(() => {
 const valueText = computed(() => {
   if (props.valueLabel !== undefined) return props.valueLabel
   if (percentage.value === undefined) return undefined
-  if (props.formatOptions) {
-    return new Intl.NumberFormat(undefined, props.formatOptions).format(props.value ?? 0)
-  }
-  return `${Math.round(percentage.value)}%`
+  return formatProgressValue(props.value ?? 0, percentage.value, props.formatOptions)
 })
 const slotContent = useSlots()
 const hasLabel = computed(() => Boolean(props.label) || Boolean(slotContent.label))

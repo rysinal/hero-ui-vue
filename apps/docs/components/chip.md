@@ -66,6 +66,16 @@ demo-preview=../demos/chip-custom-styles.vue
 
 ## Styling
 
+### Vibrant Palette
+
+Set `data-vibrant-palette="true"` on a container to opt its chips into more saturated soft foregrounds. The default palette provides higher contrast.
+
+:::preview
+
+demo-preview=../demos/chip-release-vibrant-palette.vue
+
+:::
+
 ### Passing Classes
 
 ```vue

@@ -32,6 +32,13 @@ describe('buildSegments', () => {
     expect(gb).toEqual(['day', 'month', 'year'])
   })
 
+  it('displays the same instant in the calendar selected by the locale', () => {
+    const segments = buildSegments(new CalendarDate(2026, 12, 7), 'hi-IN-u-ca-indian')
+    expect(segments.filter((segment) => segment.isEditable).map(({ type, value }) => [type, value])).toEqual([
+      ['day', 16], ['month', 9], ['year', 1948],
+    ])
+  })
+
   it('keeps the separators between the parts', () => {
     const literals = buildSegments(new CalendarDate(2026, 9, 5), 'en-US').filter(
       (segment) => segment.type === 'literal',

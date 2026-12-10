@@ -1,6 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
+import { Tab, TabList, Tabs } from './index'
 import BasicTabs from './__fixtures__/BasicTabs.vue'
 import BareTabs from './__fixtures__/BareTabs.vue'
 
@@ -58,5 +59,24 @@ describe('Tabs indicator', () => {
     await nextTick()
     expect(wrapper.get('[data-slot="tabs"]').classes()).toContain('tabs--align-start')
     expect(wrapper.findAll('[role="tab"][disabled]')).toHaveLength(2)
+  })
+
+  it('renders link tabs and removes the href of disabled links', () => {
+    const wrapper = mount({
+      components: { Tab, TabList, Tabs },
+      template: `
+        <Tabs default-value="guide">
+          <TabList>
+            <Tab value="guide" href="/guide/">Guide</Tab>
+            <Tab value="disabled" href="/disabled/" is-disabled>Disabled</Tab>
+          </TabList>
+        </Tabs>
+      `,
+    })
+    expect(wrapper.get('[role="tab"][data-value="guide"]').element.tagName).toBe('A')
+    expect(wrapper.get('[role="tab"][data-value="guide"]').attributes('href')).toBe('/guide/')
+    const disabled = wrapper.get('[role="tab"][data-value="disabled"]')
+    expect(disabled.attributes('aria-disabled')).toBe('true')
+    expect(disabled.attributes('href')).toBeUndefined()
   })
 })

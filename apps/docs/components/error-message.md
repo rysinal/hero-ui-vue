@@ -12,6 +12,8 @@ import { ErrorMessage } from '@rysinal/heroui-vue'
 
 `ErrorMessage` is designed for collection-style components such as `TagGroup`, `Calendar`, and similar non-form contexts.
 
+Inside `TagGroup`, place `ErrorMessage` after `TagGroup.List` so the list can reference it. Keep the message mounted and update its contents when the selection changes.
+
 :::preview
 
 demo-preview=../demos/error-message-basic.vue
@@ -21,8 +23,10 @@ demo-preview=../demos/error-message-basic.vue
 ## Anatomy
 
 ```vue
-<TagGroup>
-  <Tag />
+<TagGroup label="Required categories" selection-mode="multiple">
+  <TagGroup.List>
+    <Tag />
+  </TagGroup.List>
   <Description />
   <ErrorMessage />
 </TagGroup>
@@ -56,3 +60,4 @@ demo-preview=../demos/error-message-custom-styles.vue
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `class` | `string` | `undefined` | Additional CSS classes |
+| `id` | `string` | `undefined` | Optional ID for the message element |

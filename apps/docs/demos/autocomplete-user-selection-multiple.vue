@@ -96,7 +96,7 @@ import {
 import { users } from './autocomplete-data'
 
 const { contains } = useFilter({ sensitivity: 'base' })
-const selectedKeys = ref<Array<string | number>>(['1', '2'])
+const selectedKeys = ref<Array<string | number>>([])
 
 const userById = (key: string | number) => users.find((user) => user.id === key)
 const hasMatch = (inputValue: string) => users.some((user) => contains(user.name, inputValue))

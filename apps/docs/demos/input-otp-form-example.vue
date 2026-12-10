@@ -62,7 +62,7 @@ const handleSubmit = () => {
     }
 
     isSubmitting.value = false
-  }, 1200)
+  }, 1500)
 }
 </script>
 

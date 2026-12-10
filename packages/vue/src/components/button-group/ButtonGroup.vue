@@ -55,7 +55,6 @@ const GroupContent: FunctionalComponent = () => h(Fragment, null, content.defaul
 
 <template>
   <div
-    :aria-disabled="dataAttr(props.isDisabled)"
     :aria-orientation="props.orientation"
     :class="groupClass"
     :data-disabled="dataAttr(props.isDisabled)"

@@ -1,6 +1,8 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { Description } from '../description'
+import { ErrorMessage } from '../error-message'
 import { Tag, TagRemoveButton } from '../tag/index'
 import { TagGroup, TagGroupList } from './index'
 
@@ -27,6 +29,40 @@ const mountGroup = (props: Record<string, unknown> = {}, tags: ReturnType<typeof
 }
 
 describe('TagGroup keyboard navigation', () => {
+  it('keeps the error linked while the selection clears and restores the message', async () => {
+    const keys = ref<Array<string | number>>([])
+    const wrapper = mount(defineComponent(() => () => h(TagGroup, {
+      label: 'Categories',
+      selectionMode: 'multiple',
+      selectedKeys: keys.value,
+      isInvalid: keys.value.length === 0,
+      'onUpdate:selectedKeys': (next) => { keys.value = next },
+    }, () => [
+      h(TagGroupList, {}, () => tag('news', 'News')),
+      h(Description, { id: 'categories-description' }, () => 'Choose a category'),
+      h(ErrorMessage, {}, () => keys.value.length ? '' : 'A category is required'),
+    ])))
+    await flush()
+
+    const list = wrapper.get('[role="listbox"]')
+    const message = wrapper.get('[data-slot="error-message"]')
+    const id = message.attributes('id')
+    expect(id).toBeTruthy()
+    expect(list.attributes('aria-describedby')).toBe(`categories-description ${id}`)
+    expect(list.attributes('aria-invalid')).toBe('true')
+    expect(message.attributes('aria-live')).toBe('polite')
+    expect(message.text()).toBe('A category is required')
+
+    await wrapper.get('[role="option"]').trigger('click')
+    expect(message.text()).toBe('')
+    expect(list.attributes('aria-invalid')).toBeUndefined()
+
+    await wrapper.get('[role="option"]').trigger('keydown', { key: ' ' })
+    expect(message.text()).toBe('A category is required')
+    expect(list.attributes('aria-describedby')).toBe(`categories-description ${id}`)
+    expect(list.attributes('aria-invalid')).toBe('true')
+  })
+
   it('keeps a single roving tab stop and skips the disabled tag', async () => {
     const { list } = mountGroup(
       { selectionMode: 'multiple' },
@@ -130,6 +166,7 @@ describe('TagGroup keyboard navigation', () => {
 
 describe('TagGroup removable tags', () => {
   interface DemoTag {
+    disabled?: boolean
     key: string
     label: string
   }
@@ -153,7 +190,7 @@ describe('TagGroup removable tags', () => {
             },
             () =>
               tags.value.map((item) =>
-                h(Tag, { value: item.key, key: item.key }, () => [
+                h(Tag, { value: item.key, key: item.key, isDisabled: item.disabled }, () => [
                   h('span', item.label),
                   h(TagRemoveButton),
                 ]),
@@ -172,6 +209,24 @@ describe('TagGroup removable tags', () => {
 
     const button = wrapper.find('button[data-slot="tag-remove-button"]').element as HTMLButtonElement
     expect(button.getAttribute('aria-label')).toBe('Remove News')
+  })
+
+  it('moves focus to the next enabled tag after using the remove button', async () => {
+    const { Harness, tags } = removableSetup([
+      { key: 'news', label: 'News' },
+      { key: 'travel', label: 'Travel', disabled: true },
+      { key: 'gaming', label: 'Gaming' },
+    ])
+    const wrapper = mount(Harness, { attachTo: document.body })
+    await flush()
+    const remove = wrapper.get<HTMLButtonElement>('button[aria-label="Remove News"]').element
+    expect(wrapper.get<HTMLButtonElement>('button[aria-label="Remove Travel"]').element.disabled).toBe(true)
+    remove.focus()
+    remove.click()
+    await flush(3)
+
+    expect(tags.value.map((tag) => tag.key)).toEqual(['travel', 'gaming'])
+    expect(document.activeElement?.textContent).toContain('Gaming')
   })
 
   it('removes the focused tag on Backspace and moves focus to the next tag', async () => {

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, shallowRef } from 'vue'
+import { computed, inject, onBeforeUnmount, provide, ref, shallowRef } from 'vue'
 import { colorAreaVariants } from '@rysinal/heroui-vue-styles'
-import { composeTwClasses, dataAttr, toColor, type Color, type ColorChannel } from '../../utils'
+import { composeTwClasses, dataAttr, toColor, type Color, type ColorChannel, type ColorFormat } from '../../utils'
+import { COLOR_PICKER_CONTEXT_KEY } from '../color-picker/context'
+import { colorAreaBackground } from './colorAreaBackground'
 import { COLOR_AREA_CONTEXT_KEY } from './context'
 
 interface ColorAreaProps {
@@ -9,6 +11,7 @@ interface ColorAreaProps {
   /** Current colour. Supports `v-model`. */
   modelValue?: string | Color
   defaultValue?: string | Color
+  colorSpace?: Exclude<ColorFormat, 'hex'>
   xChannel?: ColorChannel
   yChannel?: ColorChannel
   /** Accessible name for the two-channel slider; lands on the thumb. */
@@ -26,9 +29,17 @@ const props = withDefaults(defineProps<ColorAreaProps>(), {
   isDisabled: false,
   modelValue: undefined,
   showDots: false,
-  xChannel: 'saturation',
-  yChannel: 'brightness',
 })
+
+const SPACE_CHANNELS: Record<Exclude<ColorFormat, 'hex'>, readonly ColorChannel[]> = {
+  hsb: ['hue', 'saturation', 'brightness'],
+  hsl: ['hue', 'saturation', 'lightness'],
+  rgb: ['red', 'green', 'blue'],
+}
+
+const availableChannels = computed(() => props.colorSpace ? SPACE_CHANNELS[props.colorSpace] : undefined)
+const xChannel = computed(() => props.xChannel ?? availableChannels.value?.find((channel) => channel !== props.yChannel) ?? 'saturation')
+const yChannel = computed(() => props.yChannel ?? availableChannels.value?.find((channel) => channel !== xChannel.value) ?? 'brightness')
 
 // Human names for the accessible name/value; React Aria localises the same set.
 const CHANNEL_LABELS: Record<ColorChannel, string> = {
@@ -50,13 +61,14 @@ const emit = defineEmits<{
 // Color is immutable; a deep ref would proxy it and lose the identity the
 // colour model uses to remember exact channels.
 const internalValue = shallowRef<Color>(toColor(props.defaultValue))
+const picker = inject(COLOR_PICKER_CONTEXT_KEY, null)
 const rawValue = computed(() =>
-  props.modelValue === undefined ? internalValue.value : toColor(props.modelValue),
+  props.modelValue === undefined ? picker?.value.value ?? internalValue.value : toColor(props.modelValue),
 )
 const value = computed(() => {
   const current = rawValue.value
-  const channels = [props.xChannel, props.yChannel]
-  const format = channels.includes('brightness') ? 'hsb' : channels.includes('lightness') ? 'hsl' : current.format
+  const channels = [xChannel.value, yChannel.value]
+  const format = props.colorSpace ?? (channels.includes('brightness') ? 'hsb' : channels.includes('lightness') ? 'hsl' : current.format)
   return current.format === format ? current : current.toFormat(format)
 })
 
@@ -71,8 +83,8 @@ const fraction = (channel: ColorChannel) => {
 
 // The y axis runs bottom-up, so invert it for CSS positioning.
 const position = computed(() => ({
-  x: fraction(props.xChannel),
-  y: 1 - fraction(props.yChannel),
+  x: fraction(xChannel.value),
+  y: 1 - fraction(yChannel.value),
 }))
 
 // One focusable thumb drives two channels. The x axis is exposed numerically
@@ -101,8 +113,8 @@ const channelMeta = (channel: ColorChannel) => {
   }
 }
 
-const xChannelMeta = computed(() => channelMeta(props.xChannel))
-const yChannelMeta = computed(() => channelMeta(props.yChannel))
+const xChannelMeta = computed(() => channelMeta(xChannel.value))
+const yChannelMeta = computed(() => channelMeta(yChannel.value))
 
 const valueText = computed(
   () =>
@@ -115,19 +127,7 @@ const ariaName = computed(
   () => props.ariaLabel ?? `${xChannelMeta.value.label} and ${yChannelMeta.value.label}`,
 )
 
-/**
- * React Aria hands the gradient down as a style; build the equivalent here —
- * the x channel across, the y channel up, over the current hue.
- */
-const background = computed(() => {
-  const hue = value.value.getChannelValue('hue')
-  return [
-    'linear-gradient(to top, rgba(0,0,0,1), rgba(0,0,0,0))',
-    `linear-gradient(to right, rgba(255,255,255,1), hsl(${hue}, 100%, 50%))`,
-  ].join(', ')
-})
-
-const areaStyle = computed(() => ({ '--color-area-background': background.value }))
+const areaStyle = computed(() => colorAreaBackground(value.value, xChannel.value, yChannel.value))
 
 const areaRef = ref<HTMLElement | null>(null)
 
@@ -141,7 +141,10 @@ onBeforeUnmount(() => teardown?.())
 
 const commit = (next: Color) => {
   const output = next.format === rawValue.value.format ? next : next.toFormat(rawValue.value.format)
-  if (props.modelValue === undefined) internalValue.value = output
+  if (props.modelValue === undefined) {
+    if (picker) picker.setValue(output)
+    else internalValue.value = output
+  }
   emit('update:modelValue', output)
   emit('change', output)
 }
@@ -154,13 +157,13 @@ const setFromPoint = (clientX: number, clientY: number) => {
   const xFraction = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
   const yFraction = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height))
 
-  const xRange = value.value.getChannelRange(props.xChannel)
-  const yRange = value.value.getChannelRange(props.yChannel)
+  const xRange = value.value.getChannelRange(xChannel.value)
+  const yRange = value.value.getChannelRange(yChannel.value)
 
   const next = value.value
-    .withChannelValue(props.xChannel, xRange.minValue + xFraction * (xRange.maxValue - xRange.minValue))
+    .withChannelValue(xChannel.value, xRange.minValue + xFraction * (xRange.maxValue - xRange.minValue))
     // Screen y grows downward while the channel grows upward.
-    .withChannelValue(props.yChannel, yRange.minValue + (1 - yFraction) * (yRange.maxValue - yRange.minValue))
+    .withChannelValue(yChannel.value, yRange.minValue + (1 - yFraction) * (yRange.maxValue - yRange.minValue))
 
   commit(next)
 }
@@ -189,6 +192,8 @@ const handlePointerDown = (event: PointerEvent) => {
 
 const handleKeydown = (event: KeyboardEvent) => {
   if (props.isDisabled) return
+  const x = xChannel.value
+  const y = yChannel.value
 
   const rangeOf = (channel: ColorChannel) => value.value.getChannelRange(channel)
   // Shift+arrow and PageUp/PageDown move a tenth of the range at a time.
@@ -208,40 +213,40 @@ const handleKeydown = (event: KeyboardEvent) => {
   const nudgeBoth = (direction: number) => {
     event.preventDefault()
     const next = value.value.withChannelValue(
-      props.xChannel,
-      value.value.getChannelValue(props.xChannel) + direction * largeStep(props.xChannel),
+      x,
+      value.value.getChannelValue(x) + direction * largeStep(x),
     )
     commit(
       next.withChannelValue(
-        props.yChannel,
-        next.getChannelValue(props.yChannel) + direction * largeStep(props.yChannel),
+        y,
+        next.getChannelValue(y) + direction * largeStep(y),
       ),
     )
   }
 
   const setEdges = (toMin: boolean) => {
     event.preventDefault()
-    const xRange = rangeOf(props.xChannel)
-    const yRange = rangeOf(props.yChannel)
+    const xRange = rangeOf(x)
+    const yRange = rangeOf(y)
     commit(
       value.value
-        .withChannelValue(props.xChannel, toMin ? xRange.minValue : xRange.maxValue)
-        .withChannelValue(props.yChannel, toMin ? yRange.minValue : yRange.maxValue),
+        .withChannelValue(x, toMin ? xRange.minValue : xRange.maxValue)
+        .withChannelValue(y, toMin ? yRange.minValue : yRange.maxValue),
     )
   }
 
   switch (event.key) {
     case 'ArrowRight':
-      nudge(props.xChannel, 1)
+      nudge(x, 1)
       break
     case 'ArrowLeft':
-      nudge(props.xChannel, -1)
+      nudge(x, -1)
       break
     case 'ArrowUp':
-      nudge(props.yChannel, 1)
+      nudge(y, 1)
       break
     case 'ArrowDown':
-      nudge(props.yChannel, -1)
+      nudge(y, -1)
       break
     case 'PageUp':
       nudgeBoth(1)
@@ -269,9 +274,9 @@ provide(COLOR_AREA_CONTEXT_KEY, {
   slots,
   value,
   valueText,
-  xChannel: computed(() => props.xChannel),
+  xChannel,
   xChannelMeta,
-  yChannel: computed(() => props.yChannel),
+  yChannel,
   yChannelMeta,
 })
 </script>

@@ -66,6 +66,12 @@ describe('ProgressCircle geometry parity with React', () => {
 })
 
 describe('ProgressCircle accessible value', () => {
+  it('announces the fraction of the range as a percentage by default', () => {
+    const wrapper = mount(ProgressCircle, { props: { value: 750, minValue: 500, maxValue: 1000 } })
+    expect(wrapper.attributes('aria-valuetext')).toBe(new Intl.NumberFormat(undefined, { style: 'percent' }).format(0.5))
+    wrapper.unmount()
+  })
+
   it('exposes aria-valuetext from valueLabel', () => {
     const wrapper = mount(ProgressCircle, { props: { value: 50, valueLabel: 'Half done' } })
     expect(wrapper.attributes('aria-valuetext')).toBe('Half done')

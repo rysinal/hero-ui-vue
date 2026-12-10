@@ -124,6 +124,7 @@ demo-preview=../demos/color-field-custom-styles.vue
 | `placeholder` | `string` | `undefined` | Placeholder text |
 | `name` | `string` | `undefined` | Form field name |
 | `isDisabled` / `isRequired` / `isInvalid` | `boolean` | `undefined` | Field state |
+| `isReadOnly` | `boolean` | `false` | Allow focus and copying but prevent changing the color |
 | `fullWidth` | `boolean` | `false` | Fill the parent width |
 
 The text the user is typing is kept separate from the parsed colour, so an

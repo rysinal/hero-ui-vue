@@ -42,6 +42,7 @@ const formatYear = (year: number) => {
   return new Intl.DateTimeFormat(calendar?.locale.value ?? 'en-US', {
     calendar: identifier,
     era: identifier === 'gregory' && focused?.era === 'BC' ? 'short' : undefined,
+    timeZone: 'UTC',
     year: 'numeric',
   }).format(date.toDate('UTC'))
 }
@@ -51,10 +52,17 @@ const setActiveYear = (year: number) => {
   activeYear.value = year
 }
 
+const closeYearPicker = () => {
+  yearPicker?.setIsOpen(false)
+  yearPicker?.calendarRef.value
+    ?.querySelector<HTMLElement>('[data-slot="calendar-year-picker-trigger"]')
+    ?.focus({ preventScroll: true })
+}
+
 const selectYear = (year: number) => {
   const focused = calendar?.focusedDate.value
   if (focused) calendar?.setFocusedDate(focused.set({ year }))
-  yearPicker?.setIsOpen(false)
+  closeYearPicker()
 }
 
 const focusYearCell = (year: number) => {
@@ -85,19 +93,19 @@ const cancelPendingFocus = () => {
 }
 
 // Anchor keyboard navigation to the selected year whenever the picker opens.
-watch([isOpen, focusedYear, years], ([open]) => {
-  alignToDayGrid()
+watch([isOpen, focusedYear, years, gridRef, () => yearPicker?.calendarRef.value], ([open]) => {
+  cancelPendingFocus()
   if (!open || years.value.length === 0) return
 
+  alignToDayGrid()
   const next = years.value.includes(focusedYear.value) ? focusedYear.value : years.value[0]!
   activeYear.value = next
 
-  cancelPendingFocus()
   rafId = requestAnimationFrame(() => {
     rafId = undefined
     focusYearCell(next)
   })
-})
+}, { flush: 'post' })
 
 watch([activeYear, isOpen, years], ([active, open]) => {
   if (!open || years.value.length === 0) return
@@ -109,7 +117,7 @@ onBeforeUnmount(cancelPendingFocus)
 const handleKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape' && isOpen.value) {
     event.preventDefault()
-    yearPicker?.setIsOpen(false)
+    closeYearPicker()
     return
   }
 

@@ -1,24 +1,25 @@
 <template>
   <div class="flex max-w-2xl flex-col gap-8">
     <div class="flex flex-col gap-2">
-      <h3 class="text-lg font-semibold">Using the footer slot</h3>
+      <h3 class="text-lg font-semibold">Using slot="close"</h3>
       <p class="text-sm text-muted">
-        The footer slot exposes <code>close</code>, which closes the dialog when called.
+        Add <code>slot="close"</code> to a button inside the dialog to close it automatically.
       </p>
       <AlertDialog>
         <Button variant="secondary">Open Dialog</Button>
         <AlertDialog.Backdrop>
           <AlertDialog.Container>
             <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
               <AlertDialog.Header>
-              <AlertDialog.Icon status="accent" />
-                <AlertDialog.Heading>Closing from the footer</AlertDialog.Heading>
+                <AlertDialog.Icon status="accent" />
+                <AlertDialog.Heading>Using slot="close"</AlertDialog.Heading>
               </AlertDialog.Header>
-              <AlertDialog.Body>Both buttons below call the close function from the slot.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Cancel</Button>
-                <Button variant="primary" @click="close">Confirm</Button>
+              <AlertDialog.Body>
+                <p>Both buttons below use <code>slot="close"</code> to close the dialog.</p>
+              </AlertDialog.Body>
+              <AlertDialog.Footer>
+                <Button slot="close" variant="tertiary">Cancel</Button>
+                <Button slot="close">Confirm</Button>
               </AlertDialog.Footer>
             </AlertDialog.Dialog>
           </AlertDialog.Container>
@@ -26,24 +27,25 @@
       </AlertDialog>
     </div>
     <div class="flex flex-col gap-2">
-      <h3 class="text-lg font-semibold">Using CloseTrigger</h3>
+      <h3 class="text-lg font-semibold">Using the Dialog slot</h3>
       <p class="text-sm text-muted">
-        <code>AlertDialog.CloseTrigger</code> renders a dismiss button in the corner.
+        The Dialog slot provides <code>close</code>, so you can run logic before closing.
       </p>
       <AlertDialog>
         <Button variant="secondary">Open Dialog</Button>
         <AlertDialog.Backdrop>
           <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
+            <AlertDialog.Dialog v-slot="{ close }" class="sm:max-w-[400px]">
               <AlertDialog.Header>
-              <AlertDialog.Icon status="accent" />
-                <AlertDialog.Heading>Closing from the corner</AlertDialog.Heading>
+                <AlertDialog.Icon status="success" />
+                <AlertDialog.Heading>Using the Dialog slot</AlertDialog.Heading>
               </AlertDialog.Header>
-              <AlertDialog.Body>Use the × in the top-right corner, or press Escape.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Cancel</Button>
-                <Button variant="primary" @click="close">Confirm</Button>
+              <AlertDialog.Body>
+                <p>Either button calls <code>close()</code> from the Dialog slot.</p>
+              </AlertDialog.Body>
+              <AlertDialog.Footer>
+                <Button variant="tertiary" @click="close">Cancel</Button>
+                <Button @click="close">Confirm</Button>
               </AlertDialog.Footer>
             </AlertDialog.Dialog>
           </AlertDialog.Container>

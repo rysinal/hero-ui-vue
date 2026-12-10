@@ -161,10 +161,8 @@ describe('ToggleButtonGroup keyboard navigation', () => {
     await nextTick()
 
     const buttons = wrapper.findAll('button')
-    const first = buttons[0]!.element as HTMLElement
-    first.focus()
-    first.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' }))
-    await nextTick()
+    buttons[0]!.element.focus()
+    await buttons[0]!.trigger('keydown', { key: 'ArrowRight' })
 
     expect(document.activeElement).toBe(buttons[1]!.element)
     wrapper.unmount()

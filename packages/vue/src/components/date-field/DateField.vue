@@ -5,7 +5,8 @@ import { dateFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { buildSegments, type DateGranularity } from '../date-input-group/segments'
 import type { DateSegmentType } from '../date-input-group/context'
-import { adjustDateSegment, setDateSegment } from '../date-input-group/date-edits'
+import { adjustDateSegment, editDateInLocale, setDateSegment } from '../date-input-group/date-edits'
+import { useSegmentDraft } from '../date-input-group/useSegmentDraft'
 import { LABEL_TEXT_ONLY_KEY } from '../label/context'
 import { provideFieldLabels } from '../select/useSelectFieldId'
 import { DATE_FIELD_CONTEXT_KEY } from './context'
@@ -60,10 +61,6 @@ const fieldClass = computed(() =>
   composeTwClasses(props.class, dateFieldVariants({ fullWidth: props.fullWidth })),
 )
 
-const segments = computed(() =>
-  buildSegments(value.value, props.locale, props.granularity, props.hourCycle, props),
-)
-
 const isOutOfRange = computed(() => {
   const current = value.value
   if (!current) return false
@@ -78,13 +75,17 @@ const commit = (next: DateValue | null) => {
   emit('change', next)
 }
 
-/** Editing any part of an empty field starts from today. */
-const baseline = () => value.value ?? today(getLocalTimeZone())
+const draft = useSegmentDraft({
+  value,
+  buildSegments: (current) => buildSegments(current, props.locale, props.granularity, props.hourCycle, props),
+  baseline: () => today(getLocalTimeZone()),
+  commit,
+})
 
 const applySegment = (type: DateSegmentType, apply: (current: DateValue) => DateValue) => {
   if (props.isDisabled || props.isReadOnly) return
   if (type === 'literal') return
-  commit(apply(baseline()))
+  draft.edit(type, (current) => editDateInLocale(current, props.locale, apply))
 }
 
 const setSegment = (type: DateSegmentType, next: number) => {
@@ -99,11 +100,12 @@ provideFieldLabels(ref(`heroui-date-field-${useId()}`))
 provide(LABEL_TEXT_ONLY_KEY, 'group')
 provide(DATE_FIELD_CONTEXT_KEY, {
   adjustSegment,
+  clearSegment: (type) => { if (!props.isDisabled && !props.isReadOnly) draft.clear(type) },
   isDisabled: computed(() => props.isDisabled),
   isInvalid: computed(() => props.isInvalid || isOutOfRange.value),
   isReadOnly: computed(() => props.isReadOnly),
   isRequired: computed(() => props.isRequired),
-  segments,
+  segments: draft.segments,
   setSegment,
   value,
 })
@@ -117,7 +119,7 @@ provide(DATE_FIELD_CONTEXT_KEY, {
     :data-required="dataAttr(props.isRequired)"
     data-slot="date-field"
   >
-    <slot :is-invalid="props.isInvalid || isOutOfRange" :segments="segments" :value="value" />
-    <input v-if="props.name" :name="props.name" :value="value?.toString() ?? ''" type="hidden" />
+    <slot :is-invalid="props.isInvalid || isOutOfRange" :segments="draft.segments.value" :value="value" />
+    <input v-if="props.name" :disabled="props.isDisabled" :name="props.name" :value="value?.toString() ?? ''" type="hidden" />
   </div>
 </template>

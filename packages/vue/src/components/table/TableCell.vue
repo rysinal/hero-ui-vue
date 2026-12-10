@@ -15,7 +15,7 @@ const cellClass = computed(() => composeTwClasses(props.class, context?.slots.va
 </script>
 
 <template>
-  <component :is="props.isRowHeader ? 'th' : 'td'" :class="cellClass" :colspan="props.colspan" :scope="props.isRowHeader ? 'row' : undefined" data-slot="table-cell">
+  <component :is="props.isRowHeader ? 'th' : 'td'" :class="cellClass" :colspan="props.colspan" :scope="props.isRowHeader ? 'row' : undefined" data-slot="table-cell" tabindex="-1">
     <slot />
   </component>
 </template>

@@ -110,7 +110,7 @@ const PersonIcon = defineComponent({
 .demo-avatar-variant-label {
   width: 6rem;
   flex-shrink: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -122,7 +122,7 @@ const PersonIcon = defineComponent({
 }
 
 .demo-avatar-variant-header {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.75rem;
   text-transform: capitalize;
 }

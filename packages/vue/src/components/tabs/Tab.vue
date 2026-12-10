@@ -8,6 +8,7 @@ import { TAB_CONTEXT_KEY } from './tab-context'
 interface TabProps {
   class?: string
   disabled?: boolean
+  href?: string
   isDisabled?: boolean
   value: string
 }
@@ -30,11 +31,14 @@ const tabClass = computed(() => composeTwClasses(props.class, tabsContext?.slots
 
 <template>
   <TabsTrigger
+    :aria-disabled="dataAttr(finalIsDisabled)"
+    :as="props.href ? 'a' : 'button'"
     :class="tabClass"
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-selected="dataAttr(isSelected)"
     :data-value="props.value"
     :disabled="finalIsDisabled"
+    :href="finalIsDisabled ? undefined : props.href"
     :value="props.value"
     data-slot="tabs-tab"
     v-bind="interactionAttrs"

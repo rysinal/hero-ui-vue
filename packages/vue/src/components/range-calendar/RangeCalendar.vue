@@ -3,13 +3,16 @@ import { computed, inject, provide, ref, shallowRef } from 'vue'
 import {
   CalendarDate,
   getLocalTimeZone,
+  GregorianCalendar,
   isSameDay,
   today,
+  toCalendar,
   toCalendarDate,
   type DateValue,
 } from '@internationalized/date'
 import { rangeCalendarVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr, getGregorianYearOffset } from '../../utils'
+import { getDisplayCalendar } from '../../utils/calendar'
 import { YEAR_PICKER_CONTEXT_KEY } from '../calendar-year-picker/context'
 import { createCalendarKeyboard } from '../calendar/calendarKeyboard'
 import { CALENDAR_CONTEXT_KEY, type DayOfWeek } from '../calendar/context'
@@ -77,7 +80,9 @@ const emit = defineEmits<{
   yearPickerOpenChange: [value: boolean]
 }>()
 
-const clampDate = (date: DateValue) => clampCalendarDate(toCalendarDate(date), props.minValue, props.maxValue)
+const displayCalendar = computed(() => getDisplayCalendar(props.locale))
+const clampDate = (date: DateValue) =>
+  clampCalendarDate(toCalendar(toCalendarDate(date), displayCalendar.value), props.minValue, props.maxValue)
 
 const internalValue = shallowRef<DateRange | null>(props.defaultValue)
 // A host such as DateRangePicker owns the range and merely borrows this
@@ -88,6 +93,7 @@ const value = computed(() => {
   if (props.modelValue !== undefined) return props.modelValue
   return props.value === undefined ? internalValue.value : props.value
 })
+const defaultCalendar = new GregorianCalendar()
 
 /** The first click of a new range, before the second click completes it. */
 const anchor = shallowRef<CalendarDate | null>(null)
@@ -136,13 +142,17 @@ const moveFocusedDate = createCalendarKeyboard({
 })
 
 const commit = (range: DateRange) => {
+  const next = {
+    start: toCalendar(range.start, value.value?.start.calendar ?? defaultCalendar),
+    end: toCalendar(range.end, value.value?.end.calendar ?? defaultCalendar),
+  }
   if (host) {
-    host.select(range)
+    host.select(next)
     return
   }
-  if (props.modelValue === undefined && props.value === undefined) internalValue.value = range
-  emit('update:modelValue', range)
-  emit('change', range)
+  if (props.modelValue === undefined && props.value === undefined) internalValue.value = next
+  emit('update:modelValue', next)
+  emit('change', next)
 }
 
 /** Refuses a range that steps over an unavailable day, unless allowed. */
@@ -234,10 +244,10 @@ const setYearPickerOpen = (open: boolean) => {
 /** React defaults the selectable years to 1900-2099, offset per calendar system. */
 const yearOffset = computed(() => getGregorianYearOffset(focusedDate.value.calendar.identifier))
 const yearPickerMin = computed<DateValue>(
-  () => props.minValue ?? new CalendarDate(1900 + yearOffset.value, 1, 1),
+  () => (props.minValue ? clampDate(props.minValue) : new CalendarDate(displayCalendar.value, 1900 + yearOffset.value, 1, 1)),
 )
 const yearPickerMax = computed<DateValue>(
-  () => props.maxValue ?? new CalendarDate(2099 + yearOffset.value, 12, 31),
+  () => (props.maxValue ? clampDate(props.maxValue) : new CalendarDate(displayCalendar.value, 2099 + yearOffset.value, 12, 31)),
 )
 
 provide(YEAR_PICKER_CONTEXT_KEY, {

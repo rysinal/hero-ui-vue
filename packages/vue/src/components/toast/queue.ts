@@ -61,12 +61,24 @@ export class ToastQueue {
     const timeout = options?.timeout ?? DEFAULT_TOAST_TIMEOUT
 
     this.toasts.push({ ...content, key, onClose: options?.onClose, timeout })
-    if (timeout > 0) {
-      if (this.suspensions.size) this.remaining.set(key, timeout)
-      else this.scheduleClose(key, timeout)
-    }
+    this.startCountdown(key, timeout)
 
     return key
+  }
+
+  update(key: string, content: ToastContentValue, options?: Pick<ToastOptions, 'onClose' | 'timeout'>): boolean {
+    const index = this.toasts.findIndex((toast) => toast.key === key)
+    const previous = this.toasts[index]
+    if (!previous) return false
+
+    const timeout = options?.timeout ?? previous.timeout
+    const onClose = options && 'onClose' in options ? options.onClose : previous.onClose
+    this.toasts[index] = { ...content, key, onClose, timeout }
+    if (options?.timeout !== undefined) {
+      this.clearTimer(key)
+      this.startCountdown(key, timeout)
+    }
+    return true
   }
 
   close(key: string): void {
@@ -79,8 +91,14 @@ export class ToastQueue {
   }
 
   clear(): void {
-    for (const key of this.remaining.keys()) this.clearTimer(key)
-    this.toasts.splice(0, this.toasts.length)
+    const keys = this.toasts.map((toast) => toast.key)
+    for (const key of keys) this.close(key)
+  }
+
+  private startCountdown(key: string, timeout: number) {
+    if (timeout <= 0) return
+    if (this.suspensions.size) this.remaining.set(key, timeout)
+    else this.scheduleClose(key, timeout)
   }
 
   /** Freezes the countdown, e.g. while the pointer is over the region. */
@@ -126,6 +144,7 @@ export class ToastQueue {
 
 export interface ToastFunction {
   (message: string, options?: ToastOptions): string
+  update: (key: string, message: string, options?: ToastOptions) => string
   success: (message: string, options?: Omit<ToastOptions, 'variant'>) => string
   danger: (message: string, options?: Omit<ToastOptions, 'variant'>) => string
   info: (message: string, options?: Omit<ToastOptions, 'variant'>) => string
@@ -142,18 +161,19 @@ export interface ToastFunction {
 }
 
 export const createToast = (queue: ToastQueue): ToastFunction => {
-  const toastFn = ((message: string, options?: ToastOptions) =>
-    queue.add(
-      {
-        action: options?.action,
-        description: options?.description,
-        isLoading: options?.isLoading,
-        title: message,
-        variant: options?.variant ?? 'default',
-      },
-      options,
-    )) as ToastFunction
+  const createContent = (message: string, options?: ToastOptions): ToastContentValue => ({
+    action: options?.action,
+    description: options?.description,
+    isLoading: options?.isLoading,
+    title: message,
+    variant: options?.variant ?? 'default',
+  })
+  const toastFn = ((message: string, options?: ToastOptions) => queue.add(createContent(message, options), options)) as ToastFunction
 
+  toastFn.update = (key, message, options) => {
+    const content = createContent(message, options)
+    return queue.update(key, content, options) ? key : queue.add(content, options)
+  }
   toastFn.success = (message, options) => toastFn(message, { ...options, variant: 'success' })
   toastFn.danger = (message, options) => toastFn(message, { ...options, variant: 'danger' })
   toastFn.info = (message, options) => toastFn(message, { ...options, variant: 'accent' })
@@ -161,19 +181,23 @@ export const createToast = (queue: ToastQueue): ToastFunction => {
 
   toastFn.promise = (promise, options) => {
     const running = typeof promise === 'function' ? promise() : promise
-    // A loading toast never auto-dismisses; it is replaced by the outcome.
+    // 保留同一个通知节点与它的焦点；从完成时才开始计时。
     const loadingKey = queue.add({ isLoading: true, title: options.loading }, { timeout: 0 })
 
     void running
       .then((data) => {
-        queue.close(loadingKey)
-        toastFn.success(
+        toastFn.update(
+          loadingKey,
           typeof options.success === 'function' ? options.success(data) : options.success,
+          { timeout: DEFAULT_TOAST_TIMEOUT, variant: 'success' },
         )
       })
       .catch((error: Error) => {
-        queue.close(loadingKey)
-        toastFn.danger(typeof options.error === 'function' ? options.error(error) : options.error)
+        toastFn.update(
+          loadingKey,
+          typeof options.error === 'function' ? options.error(error) : options.error,
+          { timeout: DEFAULT_TOAST_TIMEOUT, variant: 'danger' },
+        )
       })
 
     return loadingKey

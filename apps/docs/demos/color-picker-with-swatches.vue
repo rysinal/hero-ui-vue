@@ -1,15 +1,20 @@
 <template>
-  <ColorPicker v-model="color">
+  <ColorPicker default-value="#F43F5E">
     <ColorPicker.Trigger>
-      <ColorSwatch :color="color" size="lg" />
-      <Label>Pick a color</Label>
+      <ColorSwatch size="lg" />
+      <Label>Brand Color</Label>
     </ColorPicker.Trigger>
-    <ColorPicker.Popover class="flex w-[240px] flex-col gap-3 p-3">
-      <ColorArea v-model="color" class="max-w-full">
+    <ColorPicker.Popover>
+      <ColorArea aria-label="Color area" class="max-w-full" color-space="hsb" x-channel="saturation" y-channel="brightness">
         <ColorArea.Thumb />
       </ColorArea>
-      <ColorSwatchPicker v-model="swatch">
-        <ColorSwatchPicker.Item v-for="preset in swatchColors" :key="preset" :color="preset">
+      <ColorSlider aria-label="Hue slider" channel="hue" class="gap-1 px-1" color-space="hsb">
+        <Label>Hue</Label>
+        <ColorSlider.Output class="text-muted" />
+        <ColorSlider.Track><ColorSlider.Thumb /></ColorSlider.Track>
+      </ColorSlider>
+      <ColorSwatchPicker class="justify-center px-1" size="xs">
+        <ColorSwatchPicker.Item v-for="preset in pickerPresets" :key="preset" :color="preset">
           <ColorSwatchPicker.Swatch />
           <ColorSwatchPicker.Indicator />
         </ColorSwatchPicker.Item>
@@ -19,25 +24,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
-import {
-  ColorArea,
-  ColorPicker,
-  ColorSwatch,
-  ColorSwatchPicker,
-  Label,
-  parseColor,
-  type Color,
-} from '@rysinal/heroui-vue'
-import { swatchColors } from './color-data'
-
-const color = shallowRef<Color>(parseColor('#0485F7'))
-
-// Choosing a preset drives the same colour the area edits.
-const swatch = computed({
-  get: () => color.value,
-  set: (next: Color | null) => {
-    if (next) color.value = next
-  },
-})
+import { ColorArea, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, Label } from '@rysinal/heroui-vue'
+import { pickerPresets } from './color-data'
 </script>

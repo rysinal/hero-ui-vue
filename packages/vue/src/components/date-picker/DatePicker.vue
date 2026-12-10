@@ -8,7 +8,8 @@ import { DATE_FIELD_CONTEXT_KEY } from '../date-field/context'
 import { DATE_SELECTION_HOST_KEY } from '../calendar/context'
 import { buildSegments, type DateGranularity } from '../date-input-group/segments'
 import type { DateSegmentType } from '../date-input-group/context'
-import { adjustDateSegment, replaceCalendarDate, setDateSegment } from '../date-input-group/date-edits'
+import { adjustDateSegment, editDateInLocale, replaceCalendarDate, setDateSegment } from '../date-input-group/date-edits'
+import { useSegmentDraft } from '../date-input-group/useSegmentDraft'
 import { LABEL_TEXT_ONLY_KEY } from '../label/context'
 import { provideFieldLabels } from '../select/useSelectFieldId'
 import { getLocalTimeZone, today } from '@internationalized/date'
@@ -101,10 +102,6 @@ watch(isOpen, (open) => {
 
 onBeforeUnmount(() => window.removeEventListener('keydown', markKeyboardIntent, true))
 
-const segments = computed(() =>
-  buildSegments(value.value, props.locale, props.granularity, props.hourCycle, props),
-)
-
 const isOutOfRange = computed(() => {
   const current = value.value
   if (!current) return false
@@ -119,13 +116,18 @@ const commit = (next: DateValue | null) => {
   emit('change', next)
 }
 
-/** Editing any part of an empty field starts from today. */
-const baseline = () => value.value ?? today(getLocalTimeZone())
+const draft = useSegmentDraft({
+  value,
+  buildSegments: (current) => buildSegments(current, props.locale, props.granularity, props.hourCycle, props),
+  baseline: () => today(getLocalTimeZone()),
+  commit,
+})
+const segments = draft.segments
 
 const applySegment = (type: DateSegmentType, apply: (current: DateValue) => DateValue) => {
   if (props.isDisabled || props.isReadOnly) return
   if (type === 'literal') return
-  commit(apply(baseline()))
+  draft.edit(type, (current) => editDateInLocale(current, props.locale, apply))
 }
 
 const setSegment = (type: DateSegmentType, next: number) => {
@@ -147,6 +149,7 @@ provideFieldLabels(ref(`heroui-date-picker-${useId()}`))
 provide(LABEL_TEXT_ONLY_KEY, 'group')
 provide(DATE_FIELD_CONTEXT_KEY, {
   adjustSegment,
+  clearSegment: (type) => { if (!props.isDisabled && !props.isReadOnly) draft.clear(type) },
   isDisabled: computed(() => props.isDisabled),
   isInvalid: computed(() => props.isInvalid || isOutOfRange.value),
   isReadOnly: computed(() => props.isReadOnly),
@@ -182,7 +185,7 @@ provide(DATE_SELECTION_HOST_KEY, {
       data-slot="date-picker"
     >
       <slot :is-open="isOpen" :segments="segments" :select="selectFromCalendar" :value="value" />
-      <input v-if="props.name" :name="props.name" :value="value?.toString() ?? ''" type="hidden" />
+      <input v-if="props.name" :disabled="props.isDisabled" :name="props.name" :value="value?.toString() ?? ''" type="hidden" />
     </div>
   </PopoverRoot>
 </template>

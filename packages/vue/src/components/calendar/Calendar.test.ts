@@ -35,6 +35,17 @@ describe('Calendar', () => {
     expect(wrapper.get('[data-slot="calendar-heading"]').text()).toBe('September 2026')
   })
 
+  it('renders and selects a day from the calendar requested by the locale', async () => {
+    const wrapper = mount(WeekStartCalendar, {
+      props: { locale: 'hi-IN-u-ca-indian', month: new CalendarDate(2026, 12, 7) },
+    })
+    const day = wrapper.get('[data-slot="calendar-cell"][data-date="2026-12-07"]')
+    expect(day.text()).toBe('16')
+    expect(day.attributes('data-outside-month')).toBeUndefined()
+    await day.trigger('click')
+    expect(day.attributes('data-selected')).toBe('true')
+  })
+
   it('marks days from the neighbouring months', async () => {
     const wrapper = mount(BasicCalendar, { attachTo: document.body })
     await nextTick()
@@ -118,6 +129,12 @@ describe('Calendar', () => {
     const first = () => wrapper.get('[data-testid="first-label"]').text()
     const second = () => wrapper.get('[data-testid="second-label"]').text()
 
+    expect(first()).toBe('September 2026')
+    expect(second()).toBe('October 2026')
+
+    const october = wrapper.get('[data-date="2026-10-10"]:not([data-outside-month])')
+    await october.trigger('click')
+    expect(october.attributes('data-selected')).toBe('true')
     expect(first()).toBe('September 2026')
     expect(second()).toBe('October 2026')
 

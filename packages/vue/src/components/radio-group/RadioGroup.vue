@@ -24,6 +24,7 @@ interface RadioGroupProps {
   required?: boolean
   isRequired?: boolean
   name?: string
+  /** Layout direction only; all four arrows remain available. */
   orientation?: 'horizontal' | 'vertical'
   loop?: boolean
 }
@@ -121,7 +122,7 @@ function handleInvalid(event: Event) {
   <RadioGroupRoot
     :id="groupId"
     ref="root"
-    :as="props.as"
+    as-child
     :class="radioGroupClass"
     :model-value="selectedValue"
     :default-value="defaultValue"
@@ -137,12 +138,13 @@ function handleInvalid(event: Event) {
     :disabled="finalIsDisabled"
     :required="required ?? isRequired"
     :name="name"
-    :orientation="orientation"
     :loop="loop"
     data-slot="radio-group"
     @invalid.capture="handleInvalid"
     @update:model-value="handleValueChange"
   >
-    <slot :value="selectedValue" :is-invalid="finalIsInvalid" />
+    <component :is="props.as ?? 'div'" :aria-orientation="orientation" :data-orientation="orientation">
+      <slot :value="selectedValue" :is-invalid="finalIsInvalid" />
+    </component>
   </RadioGroupRoot>
 </template>

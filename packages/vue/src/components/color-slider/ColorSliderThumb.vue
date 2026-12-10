@@ -16,7 +16,7 @@ const thumbStyle = computed(() => {
   const percent = (context?.percent.value ?? 0) * 100
   const isVertical = context?.orientation.value === 'vertical'
   return {
-    '--color-slider-thumb-color': context?.value.value.toString('css'),
+    backgroundColor: context?.isDisabled.value ? undefined : context?.displayColor.value.toString('css'),
     ...(isVertical ? { bottom: `${percent}%` } : { left: `${percent}%` }),
   }
 })

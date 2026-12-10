@@ -11,20 +11,16 @@
         <Label for="form-marketing">Receive marketing updates</Label>
       </Checkbox>
     </div>
-    <Button class="w-fit" size="sm" type="submit">Submit</Button>
-    <p v-if="message" class="text-sm text-muted">{{ message }}</p>
+    <Button class="mt-4" size="sm" type="submit" variant="primary">Submit</Button>
   </form>
 </template>
 
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
 import { Button, Checkbox, Label } from '@rysinal/heroui-vue'
 
-const message = ref('')
-
-const handleSubmit = (event) => {
-  const formData = new FormData(event.currentTarget)
+function handleSubmit(event: SubmitEvent) {
+  const formData = new FormData(event.currentTarget as HTMLFormElement)
   const values = Array.from(formData.entries()).map(([key, value]) => `${key}: ${value}`)
-  message.value = values.length ? values.join(', ') : 'No options selected'
+  window.alert(`Form submitted with:\n${values.join('\n')}`)
 }
 </script>

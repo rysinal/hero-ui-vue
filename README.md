@@ -109,7 +109,7 @@ Visit the [documentation site](https://hero-ui-vue.pages.dev) for usage, API ref
 
 ## Component Coverage
 
-Baseline: HeroUI React v3.2.8 (`9adb9c893`). All 73 open-source component pages and their 703 live examples have Vue counterparts, including the Button ripple example. The Vue docs also provide 26 interactive configuration panels. Coverage counts do not imply identical behavior in every browser or configuration.
+Baseline: HeroUI React v3.2.8 (`9adb9c893`). Vue has documented counterparts for all 73 open-source component pages, including the Button ripple example. The Vue docs also provide interactive configuration panels. Component coverage is not a claim of complete example, visual, or interaction parity.
 
 ### Documented React counterparts (73/73)
 
@@ -123,7 +123,7 @@ EmptyState, Header, Radio, SwitchGroup, Tag, Text (retained for compatibility).
 
 ### Known gaps
 
-The `data-vibrant-palette` theme opt-in and the release-note comparison demo for ListBox scrollbar modes are not yet ported. Real-device touch, other browsers, and some advanced interaction combinations remain unverified.
+Representative gaps include separately focusable ColorArea axes for assistive technology and grid boundary shortcuts in virtualized tables. Example coverage does not imply that all interaction branches, real-device touch gestures or cross-browser behavior have been verified.
 
 ## Development
 

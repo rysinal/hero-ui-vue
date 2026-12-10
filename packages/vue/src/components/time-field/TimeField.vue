@@ -5,6 +5,7 @@ import { timeFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { buildTimeSegments, type TimeGranularity, type TimeValue } from '../date-input-group/segments'
 import type { DateSegmentType } from '../date-input-group/context'
+import { useSegmentDraft } from '../date-input-group/useSegmentDraft'
 import { LABEL_TEXT_ONLY_KEY } from '../label/context'
 import { provideFieldLabels } from '../select/useSelectFieldId'
 import { TIME_FIELD_CONTEXT_KEY } from './context'
@@ -61,10 +62,6 @@ const fieldClass = computed(() =>
   composeTwClasses(props.class, timeFieldVariants({ fullWidth: props.fullWidth })),
 )
 
-const segments = computed(() =>
-  buildTimeSegments(value.value, props.locale, props.granularity, props.hourCycle, props),
-)
-
 /**
  * Seconds since midnight, so the bounds compare by clock position alone.
  * `compare` cannot be used here: the TimeValue members declare incompatible
@@ -89,13 +86,17 @@ const commit = (next: TimeValue | null) => {
   emit('change', next)
 }
 
-/** Editing any part of an empty field starts from midnight. */
-const baseline = (): TimeValue => value.value ?? new Time(0, 0, 0)
+const draft = useSegmentDraft({
+  value,
+  buildSegments: (current) => buildTimeSegments(current, props.locale, props.granularity, props.hourCycle, props),
+  baseline: () => new Time(0, 0, 0),
+  commit,
+})
 
 const applySegment = (type: DateSegmentType, apply: (current: TimeValue) => TimeValue) => {
   if (props.isDisabled || props.isReadOnly) return
   if (type === 'literal') return
-  commit(apply(baseline()))
+  draft.edit(type, apply)
 }
 
 const setSegment = (type: DateSegmentType, next: number) => {
@@ -122,7 +123,7 @@ const adjustSegment = (type: DateSegmentType, delta: number) => {
     if (type === 'minute') return current.add({ minutes: delta })
     if (type === 'second') return current.add({ seconds: delta })
     // The day period has only two states, so either arrow flips it.
-    if (type === 'dayPeriod') return current.add({ hours: current.hour >= 12 ? -12 : 12 })
+    if (type === 'dayPeriod' && delta !== 0) return current.add({ hours: current.hour >= 12 ? -12 : 12 })
     return current
   })
 }
@@ -131,11 +132,12 @@ provideFieldLabels(ref(`heroui-time-field-${useId()}`))
 provide(LABEL_TEXT_ONLY_KEY, 'group')
 provide(TIME_FIELD_CONTEXT_KEY, {
   adjustSegment,
+  clearSegment: (type) => { if (!props.isDisabled && !props.isReadOnly) draft.clear(type) },
   isDisabled: computed(() => props.isDisabled),
   isInvalid: computed(() => props.isInvalid || isOutOfRange.value),
   isReadOnly: computed(() => props.isReadOnly),
   isRequired: computed(() => props.isRequired),
-  segments,
+  segments: draft.segments,
   setSegment,
   value,
 })
@@ -149,7 +151,7 @@ provide(TIME_FIELD_CONTEXT_KEY, {
     :data-required="dataAttr(props.isRequired)"
     data-slot="time-field"
   >
-    <slot :is-invalid="props.isInvalid || isOutOfRange" :segments="segments" :value="value" />
-    <input v-if="props.name" :name="props.name" :value="value?.toString() ?? ''" type="hidden" />
+    <slot :is-invalid="props.isInvalid || isOutOfRange" :segments="draft.segments.value" :value="value" />
+    <input v-if="props.name" :disabled="props.isDisabled" :name="props.name" :value="value?.toString() ?? ''" type="hidden" />
   </div>
 </template>

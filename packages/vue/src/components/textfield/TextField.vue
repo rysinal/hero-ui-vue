@@ -101,8 +101,13 @@ watch(
   },
 )
 
-const customValidity = computed(() => props.validate?.(String(currentValue.value ?? '')) ?? '')
-const validationMessage = computed(() => isDirty.value ? customValidity.value || nativeValidationMessage.value || undefined : undefined)
+const validatorError = computed(() => props.validate?.(String(currentValue.value ?? '')) ?? '')
+// 只把显式错误写进原生校验，不能把浏览器旧的错误消息回写成永久错误。
+const customValidity = computed(() => validatorError.value ||
+  ((props.isInvalid ?? Boolean(props.error || slots.error)) ? props.error || 'Please enter a valid value.' : ''),
+)
+const validationMessage = computed(() => isDirty.value ? validatorError.value || nativeValidationMessage.value || undefined : undefined)
+watch(customValidity, () => { nativeValidationMessage.value = '' })
 
 watch(() => root.value?.closest('form'), (form, _, cleanup) => {
   if (!form) return

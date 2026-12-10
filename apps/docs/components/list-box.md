@@ -100,6 +100,16 @@ demo-preview=../demos/list-box-custom-styles.vue
 
 :::
 
+## Scrollbar Modes
+
+Set `data-scrollbar` on an ancestor to use the themed thin scrollbar, the browser scrollbar, or a hidden scrollbar. Hidden scrollbars still allow scrolling and keyboard navigation.
+
+:::preview
+
+demo-preview=../demos/list-box-release-scrollbar-modes.vue
+
+:::
+
 ## Related Components
 
 - [Autocomplete](/components/autocomplete)

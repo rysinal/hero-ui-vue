@@ -49,4 +49,26 @@ describe('Button states', () => {
     expect(nested!.attributes('disabled')).toBeUndefined()
     wrapper.unmount()
   })
+
+  it('keeps an explicitly enabled child available inside a disabled group', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(ButtonGroup, {
+      props: { isDisabled: true },
+      slots: {
+        default: () => [
+          h(Button, { onClick }, () => 'Disabled'),
+          h(Button, { isDisabled: false, onClick }, () => 'Enabled'),
+        ],
+      },
+    })
+    expect(wrapper.attributes('data-disabled')).toBe('true')
+    expect(wrapper.attributes('aria-disabled')).toBeUndefined()
+    const [disabled, enabled] = wrapper.findAll<HTMLButtonElement>('button')
+    expect(disabled!.element.disabled).toBe(true)
+    expect(enabled!.element.disabled).toBe(false)
+    disabled!.element.click()
+    await enabled!.trigger('click')
+    expect(onClick).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
 })

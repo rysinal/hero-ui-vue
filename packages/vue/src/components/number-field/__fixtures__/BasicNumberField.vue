@@ -6,8 +6,11 @@ interface BasicNumberFieldProps {
   defaultValue?: number
   formatOptions?: Intl.NumberFormatOptions
   isDisabled?: boolean
+  isReadOnly?: boolean
+  locale?: string
   max?: number
   min?: number
+  name?: string
   step?: number
 }
 
@@ -19,8 +22,11 @@ defineProps<BasicNumberFieldProps>()
     :default-value="defaultValue"
     :format-options="formatOptions"
     :is-disabled="isDisabled"
+    :is-read-only="isReadOnly"
+    :locale="locale"
     :max-value="max"
     :min-value="min"
+    :name="name"
     :step="step"
   >
     <Label>Quantity</Label>

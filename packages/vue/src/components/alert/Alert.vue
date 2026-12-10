@@ -20,8 +20,12 @@ const props = defineProps<AlertProps>()
 const slots = computed(() => alertVariants({ status: props.status }))
 
 provide(ALERT_CONTEXT_KEY, {
-  slots: slots.value,
-  status: props.status,
+  get slots() {
+    return slots.value
+  },
+  get status() {
+    return props.status
+  },
 })
 
 const alertClass = computed(() => composeTwClasses(props.class, slots.value.base()))

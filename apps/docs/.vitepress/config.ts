@@ -205,7 +205,8 @@ export default defineConfig({
       postcss: {
         plugins: [postcssIsolateStyles({
           includeFiles: [/theme-default\/styles\/(?:base|components\/vp-doc)\.css$/],
-          prefix: ':not(:where(.vp-raw, .vp-raw *, .vitepress-demo-preview-preview, .vitepress-demo-preview-preview *))',
+          // Portalled overlays are outside the demo wrapper but retain HeroUI data slots.
+          prefix: ':not(:where(.vp-raw, .vp-raw *, .vitepress-demo-preview-preview, .vitepress-demo-preview-preview *, [data-slot], [data-slot] *))',
         })],
       },
     },

@@ -30,6 +30,17 @@ const popoverStyle = computed(() => ({
   '--trigger-anchor-point': 'var(--radix-dropdown-menu-content-transform-origin)',
   '--trigger-width': 'var(--radix-dropdown-menu-trigger-width)',
 }))
+
+function focusLongPressItem(event: Event) {
+  const edge = context?.longPressFocus.value
+  const content = event.target
+  if (!context?.isLongPress.value || !edge || event.defaultPrevented || !(content instanceof HTMLElement)) return
+  const items = content.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')
+  const target = items[edge === 'first' ? 0 : items.length - 1]
+  if (!target) return
+  event.preventDefault()
+  target.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -43,6 +54,7 @@ const popoverStyle = computed(() => ({
       :side-offset="props.offset"
       :style="popoverStyle"
       data-slot="dropdown-popover"
+      @open-auto-focus="focusLongPressItem"
     >
       <slot />
     </DropdownMenuContent>

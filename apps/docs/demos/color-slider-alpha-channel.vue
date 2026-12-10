@@ -1,5 +1,5 @@
 <template>
-  <ColorSlider channel="alpha" class="w-full max-w-xs" default-value="rgba(116, 52, 255, 1)">
+  <ColorSlider channel="alpha" class="w-full max-w-xs" default-value="hsla(0, 100%, 50%, 0.5)">
     <Label>Alpha</Label>
     <ColorSlider.Output />
     <ColorSlider.Track>

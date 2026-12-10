@@ -1,14 +1,13 @@
 <template>
-  <ComboBox class="w-[256px]" :filter="startsWith">
-    <Label>Favorite Animal</Label>
+  <ComboBox class="w-[256px]" :default-filter="includes">
+    <Label>Animal (custom filter)</Label>
     <ComboBox.InputGroup>
-      <Input placeholder="Type the first letters..." />
+      <Input placeholder="Search animals..." />
       <ComboBox.Trigger />
     </ComboBox.InputGroup>
-    <Description>This one matches from the start rather than anywhere</Description>
     <ComboBox.Popover>
       <ListBox>
-        <ListBoxItem v-for="animal in animals" :key="animal.id" :text-value="animal.name" :value="animal.id">
+        <ListBoxItem v-for="animal in petOptions" :key="animal.id" :text-value="animal.name" :value="animal.id">
           {{ animal.name }}
           <ListBoxItemIndicator />
         </ListBoxItem>
@@ -18,9 +17,9 @@
 </template>
 
 <script setup lang="ts">
-import { ComboBox, Description, Input, Label, ListBox, ListBoxItem, ListBoxItemIndicator } from '@rysinal/heroui-vue'
-import { animals } from './combo-box-data'
+import { ComboBox, Input, Label, ListBox, ListBoxItem, ListBoxItemIndicator } from '@rysinal/heroui-vue'
+import { petOptions } from './combo-box-data'
 
-const startsWith = (textValue: string, query: string) =>
-  textValue.toLowerCase().startsWith(query.toLowerCase())
+const includes = (textValue: string, query: string) =>
+  textValue.toLowerCase().includes(query.toLowerCase())
 </script>

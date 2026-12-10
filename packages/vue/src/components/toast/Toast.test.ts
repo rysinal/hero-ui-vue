@@ -92,12 +92,12 @@ describe('ToastQueue', () => {
     ])
   })
 
-  it('swaps a loading toast for the outcome of a promise', async () => {
+  it('settles a promise without moving its toast to a new node', async () => {
     vi.useRealTimers()
     const queue = new ToastQueue()
     const toast = createToast(queue)
 
-    toast.promise(Promise.resolve('done'), {
+    const key = toast.promise(Promise.resolve('done'), {
       error: 'Failed',
       loading: 'Working',
       success: (data) => `Got ${data}`,
@@ -107,8 +107,37 @@ describe('ToastQueue', () => {
     await flush()
 
     expect(queue.toasts).toHaveLength(1)
+    expect(queue.toasts[0]?.key).toBe(key)
+    expect(queue.toasts[0]?.isLoading).not.toBe(true)
     expect(queue.toasts[0]?.title).toBe('Got done')
     expect(queue.toasts[0]?.variant).toBe('success')
+  })
+
+  it('updates in place and preserves the running countdown unless timeout is supplied', () => {
+    const queue = new ToastQueue()
+    const toast = createToast(queue)
+    const onClose = vi.fn()
+    const key = toast('first', { onClose, timeout: 500 })
+    toast('second', { timeout: 0 })
+    vi.advanceTimersByTime(400)
+
+    expect(toast.update(key, 'first updated')).toBe(key)
+    expect(queue.toasts.map((item) => item.title)).toEqual(['first updated', 'second'])
+    vi.advanceTimersByTime(100)
+    expect(queue.toasts.map((item) => item.title)).toEqual(['second'])
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts a countdown on update and fires an existing onClose only once', () => {
+    const queue = new ToastQueue()
+    const toast = createToast(queue)
+    const onClose = vi.fn()
+    const key = toast('loading', { isLoading: true, onClose, timeout: 0 })
+
+    toast.update(key, 'saved', { timeout: 100, variant: 'success' })
+    vi.advanceTimersByTime(100)
+    toast.clear()
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it('reports a rejected promise as a danger toast', async () => {

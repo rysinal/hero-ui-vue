@@ -25,3 +25,30 @@ it('associates the label and help text and preserves a read-only search', () => 
   expect(input.element.value).toBe('calendar')
   expect(wrapper.get('button').element.disabled).toBe(true)
 })
+
+it('restores the displayed value when the caller does not accept an edit', async () => {
+  const wrapper = mount({
+    components: { SearchField, SearchFieldClearButton, SearchFieldInput },
+    template: `<SearchField value="ab"><SearchFieldInput /><SearchFieldClearButton /></SearchField>`,
+  })
+  await wrapper.get('input').setValue('boots')
+  expect(wrapper.getComponent(SearchField).emitted('change')).toEqual([['boots']])
+  expect(wrapper.get('input').element.value).toBe('ab')
+
+  await wrapper.get('button').trigger('click')
+  expect(wrapper.getComponent(SearchField).emitted('change')?.at(-1)).toEqual([''])
+  expect(wrapper.get('input').element.value).toBe('ab')
+})
+
+it('keeps edits that update the v-model', async () => {
+  const wrapper = mount({
+    components: { SearchField, SearchFieldClearButton, SearchFieldInput },
+    data: () => ({ query: 'ab' }),
+    template: `<SearchField v-model="query"><SearchFieldInput /><SearchFieldClearButton /></SearchField>`,
+  })
+  await wrapper.get('input').setValue('boots')
+  expect(wrapper.get('input').element.value).toBe('boots')
+
+  await wrapper.get('button').trigger('click')
+  expect(wrapper.get('input').element.value).toBe('')
+})

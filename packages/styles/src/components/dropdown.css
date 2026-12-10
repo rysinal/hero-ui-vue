@@ -26,7 +26,7 @@
   cursor: var(--cursor-interactive);
 
   /* Focus state */
-  &:focus-visible:not(:focus),
+  &:focus-visible,
   &[data-focus-visible="true"] {
     @apply status-focused;
   }
@@ -51,9 +51,10 @@
 
 /* Similar to select popover styles */
 .dropdown__popover {
-  @apply origin-(--trigger-anchor-point) scroll-py-1 scrollbar overflow-y-auto overscroll-contain bg-overlay p-0 text-sm text-foreground;
+  @apply origin-(--trigger-anchor-point) scroll-py-1 scrollbar overflow-y-auto overscroll-contain border-8 border-transparent bg-overlay p-0 text-sm text-foreground;
   min-width: min(calc(var(--spacing) * 55), calc(100svw - 2rem));
   max-width: calc(100svw - 2rem);
+  max-height: max(0px, var(--radix-dropdown-menu-content-available-height, 100dvh));
   border-radius: min(32px, calc(var(--radius-2xl) + var(--spacing) * 1.5));
   box-shadow: var(--shadow-overlay);
 
@@ -83,7 +84,7 @@
 
   /* Menu styles */
   [data-slot="dropdown-menu"] {
-    @apply p-1.5 outline-none;
+    @apply p-0 outline-none;
   }
 
   [data-slot="menu-item"] {

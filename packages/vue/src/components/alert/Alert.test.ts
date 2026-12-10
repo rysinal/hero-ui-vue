@@ -22,4 +22,16 @@ describe('Alert', () => {
 
     expect(wrapper.get('[data-slot="alert-root"]').attributes('role')).toBe('alert')
   })
+
+  it('changes the default indicator when status changes without remounting', async () => {
+    const wrapper = mount(Alert, {
+      props: { status: 'warning' },
+      slots: { default: Alert.Indicator },
+    })
+
+    const warningIcon = wrapper.get('[data-slot="alert-default-icon"]').html()
+    await wrapper.setProps({ status: 'success' })
+    expect(wrapper.classes()).toContain('alert--success')
+    expect(wrapper.get('[data-slot="alert-default-icon"]').html()).not.toBe(warningIcon)
+  })
 })

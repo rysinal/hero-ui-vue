@@ -18,7 +18,7 @@
           </SearchField>
           <ListBox>
             <template v-for="(section, index) in visibleSections(inputValue)" :key="section.id">
-              <ListBoxSection>
+              <ListBoxSection :label="section.name">
                 <Header>{{ section.name }}</Header>
                 <ListBoxItem
                   v-for="country in section.items"

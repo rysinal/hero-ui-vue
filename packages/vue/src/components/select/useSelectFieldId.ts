@@ -13,9 +13,9 @@ export function provideFieldLabels(triggerId: Ref<string>) {
   })
 }
 
-export function useSelectFieldId(
-  field: SelectFieldContext | null,
-  part: FieldPart,
+export function useSelectFieldId<Part extends FieldPart>(
+  field: Pick<SelectFieldContext, Part> | null,
+  part: Part,
   explicitId: () => string | undefined,
   linked = () => true,
 ) {

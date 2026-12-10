@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { Description } from '../description'
 import { Label } from '../label'
@@ -14,6 +14,34 @@ describe('Radio composition', () => {
     expect(wrapper.findAll('[data-slot="radio-control"]')).toHaveLength(1)
     expect(wrapper.find('[data-slot="radio-indicator"]').exists()).toBe(true)
     expect(wrapper.find('[data-slot="radio-content"]').text()).toBe('Option A')
+  })
+
+  it.each([
+    ['vertical', 'ArrowLeft'],
+    ['horizontal', 'ArrowUp'],
+  ] as const)('keeps cross-axis keyboard selection in a %s group', async (orientation, key) => {
+    const wrapper = mount({
+      render: () => h(RadioGroup, { defaultValue: 'business', orientation }, () => [
+        h(Radio, { value: 'basic' }, () => 'Basic'),
+        h(Radio, { value: 'pro', isDisabled: true }, () => 'Pro'),
+        h(Radio, { value: 'business' }, () => 'Business'),
+      ]),
+    }, { attachTo: document.body })
+    try {
+      await nextTick()
+      const group = wrapper.get('[role="radiogroup"]')
+      expect(group.attributes('data-orientation')).toBe(orientation)
+      expect(group.attributes('aria-orientation')).toBe(orientation)
+      const items = group.findAll<HTMLButtonElement>('button[role="radio"]')
+      items[2]!.element.focus()
+      items[2]!.element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      await vi.waitFor(() => {
+        expect(document.activeElement).toBe(items[0]!.element)
+        expect(items[0]!.attributes('aria-checked')).toBe('true')
+      })
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('focuses the first radio on failed validation and submits the selected label', async () => {

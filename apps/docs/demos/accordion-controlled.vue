@@ -137,7 +137,7 @@ const DemoIcon = defineComponent({
 
 .demo-accordion-controlled__state {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
 }
 

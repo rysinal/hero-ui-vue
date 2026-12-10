@@ -1,5 +1,5 @@
 <template>
-  <ColorArea default-value="rgb(116, 52, 255)" is-disabled>
+  <ColorArea color-space="hsl" default-value="hsl(200, 100%, 50%)" is-disabled x-channel="hue" y-channel="saturation">
     <ColorArea.Thumb />
   </ColorArea>
 </template>

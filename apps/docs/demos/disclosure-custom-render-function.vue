@@ -134,7 +134,7 @@ const expanded = ref(true)
 
 .demo-disclosure-text {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.4;
 }

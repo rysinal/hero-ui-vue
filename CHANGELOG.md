@@ -4,6 +4,18 @@ All notable changes to HeroUI Vue are documented here.
 
 ## Unreleased
 
+### Added
+
+- Documented the opt-in vibrant Chip palette and ListBox scrollbar modes.
+
+### Fixed
+
+- Restored interaction colors for alert actions and form controls in the docs, including portalled examples.
+- Centered color slider thumbs and aligned drag values with keyboard steps.
+- Kept calendar grids inside date popovers and prevented multi-month ranges from jumping when selecting a visible date.
+- Linked error messages and descriptions to their tag list, including when the last selection is removed.
+- Inset native scrollbars in rounded cards, tables and option popovers, and constrained long dropdown menus to the available height.
+
 ## 0.0.5
 
 ### Added

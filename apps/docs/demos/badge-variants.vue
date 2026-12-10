@@ -57,7 +57,7 @@ const colors = ['accent', 'default', 'success', 'warning', 'danger'] as const
 
 .demo-badge-stack .demo-badge-heading {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
   font-weight: 600;
   text-transform: capitalize;

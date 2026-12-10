@@ -39,6 +39,7 @@ const handleClick = () => {
   <button
     :aria-label="resolvedAriaLabel"
     :class="removeButtonClass"
+    :disabled="tagContext?.isDisabled.value"
     data-slot="tag-remove-button"
     type="button"
     @click.stop="handleClick"

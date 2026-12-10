@@ -28,6 +28,10 @@ const inputClass = computed(() =>
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
+  if (numberFieldContext?.isReadOnly.value) {
+    target.value = numberFieldContext.inputText.value
+    return
+  }
   numberFieldContext?.parseInput(target.value)
   emit('input', event)
 }
@@ -51,6 +55,7 @@ const handleBlur = (event: FocusEvent) => {
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
+  if (numberFieldContext?.isReadOnly.value) return
   // APG Spinbutton pattern: arrows move one step; PageUp/PageDown and
   // Shift+Arrow move ten steps; Home/End jump to the minimum/maximum.
   const isLargeStep = event.key === 'PageUp' || event.key === 'PageDown' || event.shiftKey
@@ -85,6 +90,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     :aria-describedby="describedBy"
     :aria-disabled="dataAttr(numberFieldContext?.isDisabled.value)"
     :aria-invalid="dataAttr(numberFieldContext?.isInvalid.value)"
+    :aria-readonly="dataAttr(numberFieldContext?.isReadOnly.value)"
     :aria-valuemax="numberFieldContext?.maxValue.value"
     :aria-valuemin="numberFieldContext?.minValue.value"
     :aria-valuenow="numberFieldContext?.value.value"
@@ -92,12 +98,13 @@ const handleKeydown = (event: KeyboardEvent) => {
     :class="inputClass"
     :data-disabled="dataAttr(numberFieldContext?.isDisabled.value)"
     :data-invalid="dataAttr(numberFieldContext?.isInvalid.value)"
+    :data-readonly="dataAttr(numberFieldContext?.isReadOnly.value)"
     :data-required="dataAttr(numberFieldContext?.isRequired.value)"
     :disabled="numberFieldContext?.isDisabled.value"
     :max="numberFieldContext?.maxValue.value"
     :min="numberFieldContext?.minValue.value"
-    :name="numberFieldContext?.name.value"
     :placeholder="props.placeholder"
+    :readonly="numberFieldContext?.isReadOnly.value"
     :required="numberFieldContext?.isRequired.value"
     :step="numberFieldContext?.step.value"
     :value="numberFieldContext?.inputText.value"

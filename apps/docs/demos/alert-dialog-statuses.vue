@@ -1,84 +1,68 @@
 <template>
   <div class="flex flex-wrap gap-4">
-      <AlertDialog>
-        <Button variant="secondary">Sign Out</Button>
-        <AlertDialog.Backdrop>
-          <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
+    <AlertDialog v-for="example in examples" :key="example.status">
+      <Button :class="example.className">{{ example.trigger }}</Button>
+      <AlertDialog.Backdrop>
+        <AlertDialog.Container>
+          <AlertDialog.Dialog class="sm:max-w-[400px]">
             <AlertDialog.CloseTrigger />
-              <AlertDialog.Header>
-              <AlertDialog.Icon status="accent" />
-                <AlertDialog.Heading>Sign out of your account?</AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>You'll need to sign in again to access your account. Any unsaved changes will be lost.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Stay Signed In</Button>
-                <Button variant="primary" @click="close">Sign Out</Button>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
-      </AlertDialog>
-      <AlertDialog>
-        <Button variant="secondary">Mark Complete</Button>
-        <AlertDialog.Backdrop>
-          <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
-              <AlertDialog.Header>
-              <AlertDialog.Icon status="success" />
-                <AlertDialog.Heading>Mark this task as complete?</AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>The task will move to your completed list and stop appearing in active work.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Not Yet</Button>
-                <Button variant="primary" @click="close">Mark Complete</Button>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
-      </AlertDialog>
-      <AlertDialog>
-        <Button variant="secondary">Archive</Button>
-        <AlertDialog.Backdrop>
-          <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
-              <AlertDialog.Header>
-              <AlertDialog.Icon status="warning" />
-                <AlertDialog.Heading>Archive this project?</AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>Archived projects become read-only. You can restore them later from the archive.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Cancel</Button>
-                <Button variant="primary" @click="close">Archive</Button>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
-      </AlertDialog>
-      <AlertDialog>
-        <Button variant="secondary">Delete</Button>
-        <AlertDialog.Backdrop>
-          <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
-              <AlertDialog.Header>
-              <AlertDialog.Icon status="danger" />
-                <AlertDialog.Heading>Delete project permanently?</AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>This action cannot be undone. This will permanently delete the project and remove all associated data.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Cancel</Button>
-                <Button variant="danger" @click="close">Delete</Button>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
-      </AlertDialog>
+            <AlertDialog.Header>
+              <AlertDialog.Icon :status="example.status" />
+              <AlertDialog.Heading>{{ example.heading }}</AlertDialog.Heading>
+            </AlertDialog.Header>
+            <AlertDialog.Body><p>{{ example.body }}</p></AlertDialog.Body>
+            <AlertDialog.Footer>
+              <Button slot="close" variant="tertiary">{{ example.cancel }}</Button>
+              <Button slot="close" :variant="example.status === 'danger' ? 'danger' : 'primary'">
+                {{ example.confirm }}
+              </Button>
+            </AlertDialog.Footer>
+          </AlertDialog.Dialog>
+        </AlertDialog.Container>
+      </AlertDialog.Backdrop>
+    </AlertDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { AlertDialog, Button } from '@rysinal/heroui-vue'
+
+const examples = [
+  {
+    status: 'accent',
+    className: 'bg-accent-soft text-accent-soft-foreground',
+    trigger: 'Sign Out',
+    heading: 'Sign out of your account?',
+    body: "You'll need to sign in again to access your account. Any unsaved changes will be lost.",
+    cancel: 'Stay Signed In',
+    confirm: 'Sign Out',
+  },
+  {
+    status: 'success',
+    className: 'bg-success-soft text-success-soft-foreground',
+    trigger: 'Complete Task',
+    heading: 'Complete this task?',
+    body: 'This will mark the task as complete and notify all team members. The task will be moved to your completed list.',
+    cancel: 'Not Yet',
+    confirm: 'Mark Complete',
+  },
+  {
+    status: 'warning',
+    className: 'bg-warning-soft text-warning-soft-foreground',
+    trigger: 'Discard Changes',
+    heading: 'Discard unsaved changes?',
+    body: 'You have unsaved changes that will be permanently lost. Are you sure you want to discard them?',
+    cancel: 'Keep Editing',
+    confirm: 'Discard',
+  },
+  {
+    status: 'danger',
+    className: 'bg-danger-soft text-danger-soft-foreground',
+    trigger: 'Delete Account',
+    heading: 'Delete your account?',
+    body: 'This will permanently delete your account and remove all your data from our servers. This action is irreversible.',
+    cancel: 'Cancel',
+    confirm: 'Delete Account',
+  },
+] as const
 </script>

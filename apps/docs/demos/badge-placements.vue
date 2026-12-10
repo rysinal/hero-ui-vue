@@ -48,7 +48,7 @@ const placements = ['top-right', 'top-left', 'bottom-right', 'bottom-left'] as c
 }
 
 .demo-badge-label {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.75rem;
 }
 </style>

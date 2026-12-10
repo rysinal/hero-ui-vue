@@ -105,9 +105,9 @@ demo-preview=../demos/tabs-custom-styles.vue
 
 :::
 
-## Reading the Selection
+## Custom Render Function
 
-The default slot exposes `selectedValue`.
+Pass `href` to render a tab as a link. Custom attributes such as `data-custom` are forwarded to the root.
 
 :::preview
 
@@ -139,6 +139,7 @@ demo-preview=../demos/tabs-custom-render-function.vue
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `value` | `string` | — | Identifies the tab and its panel |
+| `href` | `string` | `undefined` | Renders a link tab that navigates when activated |
 | `isDisabled` | `boolean` | `undefined` | Disables this tab |
 | `class` | `string` | `undefined` | Additional classes |
 

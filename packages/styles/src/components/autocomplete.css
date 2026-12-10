@@ -230,7 +230,7 @@
 
   /* Listbox styles */
   [data-slot="list-box"] {
-    @apply max-h-80 min-h-0 overflow-y-auto p-1.5 outline-none;
+    @apply max-h-80 min-h-0 scrollbar overflow-y-auto border-x-8 border-b-8 border-transparent p-0 pt-1.5 outline-none;
   }
 
   [data-slot="separator"][data-orientation="horizontal"] {

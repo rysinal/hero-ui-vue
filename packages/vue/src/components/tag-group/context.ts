@@ -1,4 +1,4 @@
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { tagGroupVariants } from '@rysinal/heroui-vue-styles'
 import type {
   CollectionKey,
@@ -36,6 +36,8 @@ export interface TagGroupContext {
   isNavigable: ComputedRef<boolean>
   /** id of the group label, wired to the listbox via aria-labelledby. */
   labelId: ComputedRef<string | undefined>
+  descriptionId: Ref<string | undefined>
+  errorId: Ref<string | undefined>
   /** Roving-tabindex model shared across all visible tags. */
   navigation: TagGroupNavigation
   addRemovable: (navigationKey: string) => void

@@ -180,6 +180,7 @@ demo-preview=../demos/number-field-custom-styles.vue
 | `formatOptions` | `Intl.NumberFormatOptions` | `undefined` | Display formatting options |
 | `isInvalid` | `boolean` | `false` | Invalid state |
 | `isDisabled` | `boolean` | `false` | Disabled state |
+| `isReadOnly` | `boolean` | `false` | Allow focus and copying but prevent editing and stepping |
 | `isRequired` | `boolean` | `false` | Required state |
 | `fullWidth` | `boolean` | `false` | Fill container width |
 | `variant` | `'primary' \\| 'secondary'` | `'primary'` | Visual variant |

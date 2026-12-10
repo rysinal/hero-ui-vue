@@ -12,14 +12,16 @@
         Warning
       </Button>
       <Button size="sm" variant="secondary" @click="toast.danger('Something went wrong')">
-        Danger
+        Error
       </Button>
     </div>
-    <ToastRegion />
+    <ToastRegion :queue="toast.getQueue()" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Button, toast } from '@rysinal/heroui-vue'
+import { Button, ToastQueue, createToast } from '@rysinal/heroui-vue'
 import ToastRegion from './toast-region.vue'
+
+const toast = createToast(new ToastQueue())
 </script>

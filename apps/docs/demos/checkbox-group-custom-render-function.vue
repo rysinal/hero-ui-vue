@@ -33,7 +33,7 @@
 import { ref } from 'vue'
 import { Checkbox, CheckboxGroup, Description, Label } from '@rysinal/heroui-vue'
 
-const selectedInterests = ref<string[]>(['coding'])
+const selectedInterests = ref<string[]>([])
 </script>
 
 <style lang="less">

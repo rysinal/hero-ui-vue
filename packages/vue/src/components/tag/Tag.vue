@@ -70,10 +70,11 @@ const slots = computed(() => tagVariants({ size: finalSize.value, variant: final
 const { interactionAttrs, interactionHandlers } = useInteractionStates(() => finalIsDisabled.value)
 
 provide(TAG_CONTEXT_KEY, {
+  isDisabled: finalIsDisabled,
   navigationKey,
   remove: () => {
-    if (tagKey.value != null) {
-      tagGroupContext?.removeKey(tagKey.value)
+    if (!finalIsDisabled.value && tagKey.value != null && navigationKey.value != null) {
+      tagGroupContext?.removeAndRefocus(navigationKey.value, tagKey.value)
     }
   },
   slots: slots.value,

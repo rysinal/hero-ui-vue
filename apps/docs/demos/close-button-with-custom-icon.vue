@@ -77,7 +77,7 @@ const CircleXIcon = defineComponent({
 }
 
 .demo-close-button-label {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.75rem;
 }
 </style>

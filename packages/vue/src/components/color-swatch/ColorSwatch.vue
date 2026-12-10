@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import { colorSwatchVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, toColor, type Color } from '../../utils'
+import { COLOR_PICKER_CONTEXT_KEY } from '../color-picker/context'
 
 interface ColorSwatchProps {
   class?: string
   /** The colour to show, as a CSS string or a Color. */
-  color: string | Color
+  color?: string | Color
   shape?: 'circle' | 'square'
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 }
@@ -16,7 +17,9 @@ const props = withDefaults(defineProps<ColorSwatchProps>(), {
   size: 'md',
 })
 
-const resolved = computed(() => toColor(props.color))
+const picker = inject(COLOR_PICKER_CONTEXT_KEY, null)
+const transparent = toColor('rgba(0, 0, 0, 0)')
+const resolved = computed(() => props.color === undefined ? picker?.value.value ?? transparent : toColor(props.color))
 const swatchClass = computed(() =>
   composeTwClasses(props.class, colorSwatchVariants({ shape: props.shape, size: props.size })),
 )

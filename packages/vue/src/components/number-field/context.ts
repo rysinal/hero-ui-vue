@@ -17,10 +17,10 @@ export interface NumberFieldContext {
   isFocused: Ref<boolean>
   isIncrementDisabled: ComputedRef<boolean>
   isInvalid: ComputedRef<boolean | undefined>
+  isReadOnly: ComputedRef<boolean>
   isRequired: ComputedRef<boolean | undefined>
   maxValue: ComputedRef<number | undefined>
   minValue: ComputedRef<number | undefined>
-  name: ComputedRef<string | undefined>
   parseInput: (value: string) => void
   setFocused: (focused: boolean) => void
   slots: ComputedRef<{

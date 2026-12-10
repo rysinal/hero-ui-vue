@@ -7,17 +7,21 @@
     </ComboBox.InputGroup>
     <ComboBox.Popover>
       <ListBox>
-        <ListBoxSection v-for="region in regions" :key="region" :title="region">
-          <ListBoxItem
-            v-for="country in byRegion(region)"
-            :key="country.id"
-            :text-value="country.name"
-            :value="country.id"
-          >
-            {{ country.name }}
-            <ListBoxItemIndicator />
-          </ListBoxItem>
-        </ListBoxSection>
+        <template v-for="(region, index) in regions" :key="region">
+          <Separator v-if="index > 0" is-decorative />
+          <ListBoxSection :label="region">
+            <Header>{{ region }}</Header>
+            <ListBoxItem
+              v-for="country in byRegion(region)"
+              :key="country.id"
+              :text-value="country.name"
+              :value="country.id"
+            >
+              {{ country.name }}
+              <ListBoxItemIndicator />
+            </ListBoxItem>
+          </ListBoxSection>
+        </template>
       </ListBox>
     </ComboBox.Popover>
   </ComboBox>
@@ -26,12 +30,14 @@
 <script setup lang="ts">
 import {
   ComboBox,
+  Header,
   Input,
   Label,
   ListBox,
   ListBoxItem,
   ListBoxItemIndicator,
   ListBoxSection,
+  Separator,
 } from '@rysinal/heroui-vue'
 import { countries } from './combo-box-data'
 

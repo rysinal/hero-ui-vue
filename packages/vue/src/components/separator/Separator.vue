@@ -8,6 +8,7 @@ interface SeparatorProps {
   /** Element to render as the root. React exposes this as `render`. */
   as?: string
   class?: string
+  isDecorative?: boolean
   orientation?: SeparatorOrientation
   variant?: 'default' | 'secondary' | 'tertiary'
 }
@@ -47,11 +48,12 @@ const separatorClass = computed(() => {
 // therefore have no children vnode at all. (Keep this note out of <template>:
 // a comment there becomes a real root node.)
 const separatorAttrs = computed(() => ({
-  'aria-orientation': finalOrientation.value,
+  'aria-hidden': props.isDecorative || undefined,
+  'aria-orientation': props.isDecorative ? undefined : finalOrientation.value,
   class: separatorClass.value,
   'data-orientation': finalOrientation.value,
   'data-slot': 'separator',
-  role: 'separator',
+  role: props.isDecorative ? 'presentation' : 'separator',
 }))
 </script>
 

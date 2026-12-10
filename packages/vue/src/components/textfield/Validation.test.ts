@@ -31,6 +31,16 @@ describe('TextField validate', () => {
     expect(wrapper.find('[data-slot="field-error"]').exists()).toBe(false)
     expect(wrapper.get('[data-slot="textfield"]').attributes('data-invalid')).toBeUndefined()
   })
+
+  it('blocks native submission when invalid is supplied and unblocks when it clears', async () => {
+    const wrapper = mount(TextField, { props: { defaultValue: 'ready', isInvalid: true } })
+    const input = wrapper.get<HTMLInputElement>('input')
+    await nextTick()
+    expect(input.element.validity.customError).toBe(true)
+    expect(input.element.checkValidity()).toBe(false)
+    await wrapper.setProps({ isInvalid: false })
+    expect(input.element.checkValidity()).toBe(true)
+  })
 })
 
 describe('TextField validation timing', () => {

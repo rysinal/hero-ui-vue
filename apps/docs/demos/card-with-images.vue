@@ -333,7 +333,7 @@ const DollarIcon = defineComponent({
 .demo-card-community-members,
 .demo-card-author-text,
 .demo-card-event-time {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.75rem;
 }
 
@@ -374,7 +374,7 @@ const DollarIcon = defineComponent({
 }
 
 .demo-card-eyebrow {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;

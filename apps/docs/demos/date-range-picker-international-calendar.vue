@@ -5,6 +5,7 @@
   -->
   <DateRangePicker
     :default-value="defaultValue"
+    :should-force-leading-zeros="false"
     class="w-72"
     end-name="endDate"
     locale="hi-IN-u-ca-indian"

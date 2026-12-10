@@ -58,6 +58,23 @@ describe('DatePicker', () => {
     expect(hidden.attributes('value')).toBe('2026-09-05')
   })
 
+  it('does not submit a date until all the segments are entered', async () => {
+    const wrapper = mount(BasicDatePicker, { props: { empty: true } })
+    const input = wrapper.get('input[type="hidden"]')
+    await segmentFor(wrapper, 'day').trigger('keydown', { key: '8' })
+    expect(segmentFor(wrapper, 'month').attributes('data-placeholder')).toBe('true')
+    expect(segmentFor(wrapper, 'year').attributes('data-placeholder')).toBe('true')
+    expect(input.attributes('value')).toBe('')
+
+    await segmentFor(wrapper, 'month').trigger('keydown', { key: '7' })
+    for (const key of '2027') await segmentFor(wrapper, 'year').trigger('keydown', { key })
+    expect(input.attributes('value')).toBe('2027-07-08')
+
+    await segmentFor(wrapper, 'day').trigger('keydown', { key: 'Backspace' })
+    expect(input.attributes('value')).toBe('')
+    expect(segmentFor(wrapper, 'month').text()).toBe('07')
+  })
+
   it('opens the popover from the trigger', async () => {
     const wrapper = mount(BasicDatePicker, { attachTo: document.body })
     await nextTick()
@@ -109,5 +126,6 @@ describe('DatePicker', () => {
     const trigger = wrapper.get('[data-slot="date-picker-trigger"]')
     expect(trigger.attributes('data-disabled')).toBe('true')
     expect(trigger.attributes('disabled')).toBeDefined()
+    expect(wrapper.get('input[type="hidden"]').attributes('disabled')).toBeDefined()
   })
 })

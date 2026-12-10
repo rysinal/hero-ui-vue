@@ -1,21 +1,38 @@
 <template>
-  <div class="flex h-full max-w-xl flex-col items-center justify-center">
-    <div class="flex w-full flex-wrap items-center justify-center gap-4">
-      <Button size="sm" variant="secondary" @click="showUpload">Upload (resolves)</Button>
-      <Button size="sm" variant="secondary" @click="showFailure">Create (rejects)</Button>
-      <Button size="sm" variant="secondary" @click="showRandom">Save (either)</Button>
+  <div class="flex h-full max-w-2xl flex-col items-center justify-center gap-8">
+    <div class="w-full space-y-3">
+      <h3 class="text-center text-sm font-medium">Using toast.promise()</h3>
+      <div class="flex w-full flex-wrap items-center justify-center gap-4">
+        <Button size="sm" variant="secondary" @click="showUpload">Upload file</Button>
+        <Button size="sm" variant="secondary" @click="showFailure">Create event (error)</Button>
+        <Button size="sm" variant="secondary" @click="showRandom">Save data (random)</Button>
+        <Button size="sm" variant="secondary" @click="showUser">Fetch user</Button>
+      </div>
     </div>
-    <ToastRegion />
+    <div class="w-full space-y-3">
+      <h3 class="text-center text-sm font-medium">Manual Loading State</h3>
+      <div class="flex w-full flex-wrap items-center justify-center gap-4">
+        <Button
+          v-for="step in manualExamples"
+          :key="step.label"
+          size="sm"
+          variant="secondary"
+          @click="showManual(step)"
+        >{{ step.label }}</Button>
+      </div>
+    </div>
+    <ToastRegion :queue="toast.getQueue()" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Button, toast } from '@rysinal/heroui-vue'
+import { Button, ToastQueue, createToast, type ToastVariant } from '@rysinal/heroui-vue'
 import ToastRegion from './toast-region.vue'
 
+const toast = createToast(new ToastQueue())
 const uploadFile = () =>
-  new Promise<{ filename: string }>((resolve) => {
-    setTimeout(() => resolve({ filename: 'document.pdf' }), 2000)
+  new Promise<{ filename: string; size: number }>((resolve) => {
+    setTimeout(() => resolve({ filename: 'document.pdf', size: 1024 }), 2000)
   })
 
 const createEvent = () =>
@@ -33,9 +50,9 @@ const saveData = () =>
 
 const showUpload = () =>
   toast.promise(uploadFile(), {
-    error: 'Upload failed',
+    error: 'Failed to upload file',
     loading: 'Uploading file...',
-    success: (data) => `Uploaded ${data.filename}`,
+    success: (data) => `File ${data.filename} uploaded (${data.size}KB)`,
   })
 
 const showFailure = () =>
@@ -48,7 +65,23 @@ const showFailure = () =>
 const showRandom = () =>
   toast.promise(saveData(), {
     error: (error) => error.message,
-    loading: 'Saving...',
-    success: (data) => `Saved ${data.count} records`,
+    loading: 'Saving changes...',
+    success: (data) => `Saved ${data.count} items`,
   })
+
+const showUser = () => toast.promise(
+  new Promise<string>((resolve) => setTimeout(() => resolve('John Doe'), 2000)),
+  { error: 'Failed to fetch user', loading: 'Loading user...', success: (name) => `Welcome back, ${name}!` },
+)
+
+const manualExamples: Array<{ label: string; loading: string; title: string; description: string; variant: ToastVariant; delay: number }> = [
+  { delay: 3000, description: 'Your file has been uploaded successfully', label: 'Upload with loading', loading: 'Uploading file...', title: 'File uploaded', variant: 'success' },
+  { delay: 2500, description: 'Your payment has been processed successfully', label: 'Payment processing', loading: 'Processing payment...', title: 'Payment processed', variant: 'success' },
+  { delay: 2000, description: 'Please try again', label: 'Loading to error', loading: 'Saving changes...', title: 'Failed to save', variant: 'danger' },
+]
+
+const showManual = (step: typeof manualExamples[number]) => {
+  const id = toast(step.loading, { isLoading: true, timeout: 0 })
+  setTimeout(() => toast.update(id, step.title, { description: step.description, variant: step.variant }), step.delay)
+}
 </script>

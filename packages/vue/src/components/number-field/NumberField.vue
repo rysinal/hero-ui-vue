@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, provide, ref, useId, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, provide, ref, useId, watch } from 'vue'
 import { numberFieldVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { provideFieldLabels } from '../select/useSelectFieldId'
@@ -14,6 +14,7 @@ interface NumberFieldProps {
   id?: string
   isDisabled?: boolean
   isInvalid?: boolean
+  isReadOnly?: boolean
   isRequired?: boolean
   locale?: string
   maxValue?: number
@@ -62,18 +63,20 @@ const inputRef = ref<HTMLInputElement | null>(null)
 const isFocused = ref(false)
 const inputDraft = ref('')
 
-const value = computed(() =>
-  hasProp('modelValue')
+const value = computed(() => {
+  const current = hasProp('modelValue')
     ? props.modelValue
     : hasProp('value')
       ? props.value
-      : internalValue.value,
-)
+      : internalValue.value
+  return normalizeValue(current)
+})
 // SSR-safe stable id; Math.random() produced a different value on server and
 // client, drifting the label/aria wiring.
 const generatedId = `heroui-number-field-${useId()}`
 const id = computed(() => props.id || generatedId)
 const finalIsDisabled = computed(() => props.disabled ?? props.isDisabled)
+const isReadOnly = computed(() => props.isReadOnly)
 const finalIsInvalid = computed(() => props.isInvalid)
 const finalIsRequired = computed(() => props.required ?? props.isRequired)
 const minValue = computed(() => props.minValue)
@@ -87,48 +90,22 @@ const slots = computed(() =>
 )
 const numberFieldClass = computed(() => composeTwClasses(props.class, slots.value.base()))
 
-const numberFormatter = computed(() => {
-  if (!props.formatOptions) return undefined
-
-  return new Intl.NumberFormat(props.locale, props.formatOptions)
-})
+const numberFormatter = computed(() => new Intl.NumberFormat(props.locale, props.formatOptions))
 const isPercentFormat = computed(() => props.formatOptions?.style === 'percent')
 
-const getEditableValue = (nextValue: number | undefined) => {
-  if (nextValue === undefined) return ''
-  if (props.formatOptions) return formatValue(nextValue)
-
-  return String(nextValue)
-}
-
-const normalizeNumber = (nextValue: number | undefined) => {
+function normalizeValue(nextValue: number | undefined) {
   if (nextValue === undefined || Number.isNaN(nextValue)) return undefined
 
-  return nextValue
-}
-
-const normalizeStepValue = (nextValue: number) => {
-  const precision = String(step.value).split('.')[1]?.length ?? 0
-
-  return Number(nextValue.toFixed(Math.min(Math.max(precision, 0), 12)))
+  return Math.min(Math.max(nextValue, props.minValue ?? -Infinity), props.maxValue ?? Infinity)
 }
 
 const setValue = (nextValue: number | undefined) => {
-  const normalizedValue = normalizeNumber(nextValue)
+  const normalizedValue = normalizeValue(nextValue)
 
   internalValue.value = normalizedValue
   emit('update:modelValue', normalizedValue)
   emit('update:value', normalizedValue)
   emit('change', normalizedValue)
-}
-
-const clampValue = (nextValue: number) => {
-  let clampedValue = nextValue
-
-  if (minValue.value !== undefined) clampedValue = Math.max(clampedValue, minValue.value)
-  if (maxValue.value !== undefined) clampedValue = Math.min(clampedValue, maxValue.value)
-
-  return clampedValue
 }
 
 const parseInput = (nextText: string) => {
@@ -157,7 +134,7 @@ const parseInput = (nextText: string) => {
 const formatValue = (nextValue: number | undefined) => {
   if (nextValue === undefined) return ''
 
-  return numberFormatter.value?.format(nextValue) ?? String(nextValue)
+  return numberFormatter.value.format(nextValue)
 }
 
 const inputText = computed(() => {
@@ -171,36 +148,57 @@ const valueText = computed(() =>
 )
 
 const isIncrementDisabled = computed(() =>
-  Boolean(finalIsDisabled.value || (maxValue.value !== undefined && (value.value ?? 0) >= maxValue.value)),
+  Boolean(finalIsDisabled.value || isReadOnly.value || (maxValue.value !== undefined && value.value !== undefined && value.value >= maxValue.value)),
 )
 const isDecrementDisabled = computed(() =>
-  Boolean(finalIsDisabled.value || (minValue.value !== undefined && (value.value ?? 0) <= minValue.value)),
+  Boolean(finalIsDisabled.value || isReadOnly.value || (minValue.value !== undefined && value.value !== undefined && value.value <= minValue.value)),
 )
 
-// APG spinbutton: PageUp/PageDown and Shift+Arrow move ten steps at a time.
-const increment = (stepScale = 1) => {
-  if (isIncrementDisabled.value) return
-  setValue(clampValue(normalizeStepValue((value.value ?? 0) + step.value * stepScale)))
+const setSteppedValue = async (nextValue: number) => {
+  setValue(nextValue)
+  await nextTick()
+  if (isFocused.value) inputDraft.value = formatValue(value.value)
 }
 
-const decrement = (stepScale = 1) => {
-  if (isDecrementDisabled.value) return
-  setValue(clampValue(normalizeStepValue((value.value ?? 0) - step.value * stepScale)))
+const precisionOf = (number: number) => {
+  const [digits = '', exponent = '0'] = String(number).split('e')
+  return Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent))
 }
+
+const stepBy = (direction: 1 | -1, stepScale: number) => {
+  if (direction === 1 ? isIncrementDisabled.value : isDecrementDisabled.value) return
+  if (value.value === undefined) {
+    void setSteppedValue((direction === 1 ? minValue.value : maxValue.value) ?? 0)
+    return
+  }
+  if (step.value <= 0) return
+
+  const base = minValue.value ?? 0
+  const position = (value.value - base) / step.value
+  // 未落在步长刻度上的值应前往相邻刻度，而不是先加一步再四舍五入。
+  const epsilon = Number.EPSILON * Math.max(1, Math.abs(position)) * 4
+  const index = direction === 1 ? Math.floor(position + epsilon) : Math.ceil(position - epsilon)
+  const nextValue = base + (index + direction * stepScale) * step.value
+  const precision = Math.min(12, Math.max(precisionOf(step.value), precisionOf(base)))
+  void setSteppedValue(Number(nextValue.toFixed(precision)))
+}
+
+const increment = (stepScale = 1) => stepBy(1, stepScale)
+const decrement = (stepScale = 1) => stepBy(-1, stepScale)
 
 const incrementToMax = () => {
   if (isIncrementDisabled.value || maxValue.value === undefined) return
-  setValue(maxValue.value)
+  void setSteppedValue(maxValue.value)
 }
 
 const decrementToMin = () => {
   if (isDecrementDisabled.value || minValue.value === undefined) return
-  setValue(minValue.value)
+  void setSteppedValue(minValue.value)
 }
 
 const setFocused = (focused: boolean) => {
   isFocused.value = focused
-  inputDraft.value = focused ? getEditableValue(value.value) : ''
+  inputDraft.value = focused ? formatValue(value.value) : ''
 }
 
 watch(
@@ -227,10 +225,10 @@ provide(NUMBER_FIELD_CONTEXT_KEY, {
   isFocused,
   isIncrementDisabled,
   isInvalid: finalIsInvalid,
+  isReadOnly,
   isRequired: finalIsRequired,
   maxValue,
   minValue,
-  name: computed(() => props.name),
   parseInput,
   setFocused,
   slots,
@@ -247,6 +245,7 @@ provide(NUMBER_FIELD_CONTEXT_KEY, {
     :class="numberFieldClass"
     :data-disabled="dataAttr(finalIsDisabled)"
     :data-invalid="dataAttr(finalIsInvalid)"
+    :data-readonly="dataAttr(isReadOnly)"
     :data-required="dataAttr(finalIsRequired)"
     data-slot="number-field"
   >
@@ -257,5 +256,6 @@ provide(NUMBER_FIELD_CONTEXT_KEY, {
       :is-invalid="finalIsInvalid"
       :is-disabled="finalIsDisabled"
     />
+    <input v-if="name" :disabled="finalIsDisabled" :name="name" :value="value ?? ''" type="hidden" />
   </div>
 </template>

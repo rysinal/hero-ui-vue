@@ -9,8 +9,9 @@ import { dateRangePickerVariants } from '@rysinal/heroui-vue-styles'
 import { PopoverRoot } from 'radix-vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { DATE_INPUT_GROUP_KEY, type DateRangeEnd, type DateSegmentType } from '../date-input-group/context'
-import { adjustDateSegment, replaceCalendarDate, setDateSegment } from '../date-input-group/date-edits'
+import { adjustDateSegment, editDateInLocale, replaceCalendarDate, setDateSegment } from '../date-input-group/date-edits'
 import { buildSegments, type DateGranularity } from '../date-input-group/segments'
+import { useSegmentDraft } from '../date-input-group/useSegmentDraft'
 import { LABEL_TEXT_ONLY_KEY } from '../label/context'
 import { provideFieldLabels } from '../select/useSelectFieldId'
 import { dateInputGroupVariants } from '@rysinal/heroui-vue-styles'
@@ -106,21 +107,10 @@ watch(isOpen, (open) => {
 
 onBeforeUnmount(() => window.removeEventListener('keydown', markKeyboardIntent, true))
 
-/** Each end gets its own segment list, tagged so edits land on the right side. */
-const segmentsFor = (end: DateRangeEnd) => {
-  const date = end === 'start' ? (value.value?.start ?? null) : (value.value?.end ?? null)
-  return buildSegments(date, props.locale, props.granularity, props.hourCycle, props).map((segment) => ({
-    ...segment,
-    end,
-  }))
-}
-
-const startSegments = computed(() => segmentsFor('start'))
-const endSegments = computed(() => segmentsFor('end'))
-
 const isOutOfRange = computed(() => {
   const current = value.value
   if (!current) return false
+  if (current.start.compare(current.end) > 0) return true
   if (props.minValue && current.start.compare(props.minValue) < 0) return true
   if (props.maxValue && current.end.compare(props.maxValue) > 0) return true
   return false
@@ -132,6 +122,32 @@ const commit = (next: DateRange | null) => {
   emit('change', next)
 }
 
+// 编辑只完成一端时先保留它，两端齐全才提交整个范围。
+const unfinished = shallowRef<Record<DateRangeEnd, DateValue | null> | null>(null)
+const endpoint = (end: DateRangeEnd) => unfinished.value ? unfinished.value[end] : value.value?.[end] ?? null
+watch(value, (next) => { if (next) unfinished.value = null })
+
+const makeDraft = (side: DateRangeEnd) => useSegmentDraft({
+  value: computed(() => endpoint(side)),
+  buildSegments: (date) => buildSegments(date, props.locale, props.granularity, props.hourCycle, props)
+    .map((segment) => ({ ...segment, end: side })),
+  baseline: () => today(getLocalTimeZone()),
+  commit: (next) => {
+    const start = side === 'start' ? next : endpoint('start')
+    const end = side === 'end' ? next : endpoint('end')
+    if (start && end) {
+      unfinished.value = null
+      commit({ start, end })
+    } else {
+      unfinished.value = { start, end }
+      if (value.value) commit(null)
+    }
+  },
+})
+const drafts = { start: makeDraft('start'), end: makeDraft('end') }
+const startSegments = drafts.start.segments
+const endSegments = drafts.end.segments
+
 const applySegment = (
   type: DateSegmentType,
   end: DateRangeEnd,
@@ -139,16 +155,7 @@ const applySegment = (
 ) => {
   if (props.isDisabled || props.isReadOnly) return
   if (type === 'literal') return
-
-  // Editing an empty range starts both ends from today.
-  const current = value.value ?? { end: today(getLocalTimeZone()), start: today(getLocalTimeZone()) }
-  const edited = apply(end === 'start' ? current.start : current.end)
-
-  const next: DateRange =
-    end === 'start' ? { end: current.end, start: edited } : { end: edited, start: current.start }
-
-  // Keep the ends ordered, as react-aria does while typing.
-  commit(next.start.compare(next.end) <= 0 ? next : { end: next.start, start: next.end })
+  drafts[end].edit(type, (current) => editDateInLocale(current, props.locale, apply))
 }
 
 const setSegment = (type: DateSegmentType, next: number, end: DateRangeEnd = 'start') => {
@@ -161,8 +168,9 @@ const adjustSegment = (type: DateSegmentType, delta: number, end: DateRangeEnd =
 
 /** Completing a range in the calendar fills both fields and dismisses. */
 const selectFromCalendar = (range: DateRange) => {
-  const start = replaceCalendarDate(value.value?.start ?? null, range.start)
-  const end = replaceCalendarDate(value.value?.end ?? null, range.end)
+  const start = replaceCalendarDate(endpoint('start'), range.start)
+  const end = replaceCalendarDate(endpoint('end'), range.end)
+  unfinished.value = null
   commit(start.compare(end) <= 0 ? { start, end } : { start, end: start })
   setOpen(false)
 }
@@ -173,11 +181,14 @@ provideFieldLabels(ref(`heroui-date-range-picker-${useId()}`))
 provide(LABEL_TEXT_ONLY_KEY, 'group')
 provide(DATE_INPUT_GROUP_KEY, {
   adjustSegment,
+  clearSegment: (type, end = 'start') => {
+    if (!props.isDisabled && !props.isReadOnly) drafts[end].clear(type)
+  },
   isDisabled: computed(() => props.isDisabled),
   isInvalid: computed(() => props.isInvalid || isOutOfRange.value),
   isReadOnly: computed(() => props.isReadOnly),
   segments: startSegments,
-  segmentsFor,
+  segmentsFor: (end) => drafts[end].segments.value,
   setSegment,
   slots: computed(() => dateInputGroupVariants({ fullWidth: true })),
   value: computed(() => value.value?.start ?? null),
@@ -214,12 +225,14 @@ provide(RANGE_SELECTION_HOST_KEY, {
       />
       <input
         v-if="props.startName"
+        :disabled="props.isDisabled"
         :name="props.startName"
         :value="value?.start.toString() ?? ''"
         type="hidden"
       />
       <input
         v-if="props.endName"
+        :disabled="props.isDisabled"
         :name="props.endName"
         :value="value?.end.toString() ?? ''"
         type="hidden"

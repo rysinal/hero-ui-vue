@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, inject, watchEffect } from 'vue'
+import { computed, inject, provide, watchEffect } from 'vue'
 import { composeTwClasses } from '../../utils'
 import {
   DROPDOWN_CONTEXT_KEY,
+  DROPDOWN_MENU_ACTION_KEY,
+  DROPDOWN_SECTION_SELECTION_KEY,
   type DropdownKey,
   type DropdownSelectionMode,
 } from './context'
@@ -28,6 +30,8 @@ const emit = defineEmits<{
 }>()
 
 const context = inject(DROPDOWN_CONTEXT_KEY, null)
+provide(DROPDOWN_MENU_ACTION_KEY, (key) => emit('action', key))
+provide(DROPDOWN_SECTION_SELECTION_KEY, null)
 
 // Hand the menu's selection settings up to the root, which owns the state.
 watchEffect(() => {

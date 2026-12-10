@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { ColorSwatch } from '../color-swatch'
 import HueSlider from './__fixtures__/HueSlider.vue'
@@ -26,11 +26,17 @@ describe('ColorSlider', () => {
   })
 
   it('paints the track with a gradient across the channel', async () => {
-    const wrapper = mount(HueSlider, { attachTo: document.body })
+    const wrapper = mount(HueSlider, {
+      attachTo: document.body,
+      props: { defaultValue: 'hsl(210, 40%, 33%)' },
+    })
     await nextTick()
 
-    const style = wrapper.get('[data-slot="color-slider-track"]').attributes('style')
-    expect(style).toContain('linear-gradient')
+    const track = wrapper.get<HTMLElement>('[data-slot="color-slider-track"]').element
+    expect(track.style.background).toContain('linear-gradient')
+    expect(track.style.getPropertyValue('--track-start-color')).toBe('rgb(255, 0, 0)')
+    expect(track.style.getPropertyValue('--track-end-color')).toBe('rgb(255, 0, 0)')
+    expect(wrapper.get<HTMLElement>(thumb()).element.style.backgroundColor).toBe('rgb(0, 128, 255)')
   })
 
   it('exposes the channel range and value text to assistive tech', async () => {
@@ -171,6 +177,21 @@ describe('ColorSlider', () => {
     document.dispatchEvent(new PointerEvent('pointerup'))
     await nextTick()
     expect(wrapper.get(thumb()).attributes('data-dragging')).toBeUndefined()
+  })
+
+  it('snaps a pointer position to the same channel step used by the keyboard', async () => {
+    const wrapper = mount(HueSlider, { attachTo: document.body })
+    await nextTick()
+
+    const track = wrapper.get('[data-slot="color-slider-track"]')
+    vi.spyOn(track.element, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 20))
+    track.element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 63, clientY: 10 }))
+    document.dispatchEvent(new PointerEvent('pointerup'))
+    await nextTick()
+    expect(wrapper.get(thumb()).attributes('aria-valuenow')).toBe('227')
+
+    await wrapper.get(thumb()).trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.get(thumb()).attributes('aria-valuenow')).toBe('228')
   })
 
   it('stops tracking the drag once unmounted', async () => {

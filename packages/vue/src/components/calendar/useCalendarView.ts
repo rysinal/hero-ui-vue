@@ -1,5 +1,5 @@
 import { computed, shallowRef, watch, type ComputedRef } from 'vue'
-import { startOfMonth, startOfWeek, toCalendarDate, type CalendarDate, type DateValue } from '@internationalized/date'
+import { startOfMonth, startOfWeek, toCalendar, toCalendarDate, type CalendarDate, type DateValue } from '@internationalized/date'
 import type { CalendarView, DayOfWeek } from './context'
 
 export type CalendarVisibleDuration = { days?: number; weeks?: number; months?: number }
@@ -18,8 +18,8 @@ export interface CalendarViewProps {
 }
 
 export function clampCalendarDate(date: CalendarDate, min?: DateValue, max?: DateValue) {
-  if (min && date.compare(min) < 0) return toCalendarDate(min)
-  if (max && date.compare(max) > 0) return toCalendarDate(max)
+  if (min && date.compare(min) < 0) return toCalendar(toCalendarDate(min), date.calendar)
+  if (max && date.compare(max) > 0) return toCalendar(toCalendarDate(max), date.calendar)
   return date
 }
 
@@ -32,6 +32,7 @@ export function useCalendarView(
 ) {
   const kind = computed<CalendarView['kind']>(() => props.visibleDuration?.days != null ? 'days' : props.visibleDuration?.weeks != null ? 'weeks' : 'months')
   const count = computed(() => Math.max(1, Math.trunc(props.visibleDuration?.[kind.value] ?? props.visibleMonths)))
+  const usesPageStart = computed(() => Boolean(props.visibleDuration) || count.value > 1)
   const align = (date: CalendarDate, amount = count.value) => {
     if (kind.value === 'months') return startOfMonth(date)
     if (kind.value === 'weeks' || amount > 7) return startOfWeek(date, props.locale, props.firstDayOfWeek)
@@ -39,24 +40,25 @@ export function useCalendarView(
   }
   const add = (date: CalendarDate, amount: number) => date.add({ [kind.value]: amount })
   const constrainStart = (date: CalendarDate) => {
-    const min = props.minValue && align(toCalendarDate(props.minValue))
-    const max = props.maxValue && add(align(toCalendarDate(props.maxValue)), 1 - count.value)
+    const min = props.minValue && align(toCalendar(toCalendarDate(props.minValue), date.calendar))
+    const max = props.maxValue && add(align(toCalendar(toCalendarDate(props.maxValue), date.calendar)), 1 - count.value)
     if (min && date.compare(min) < 0) return min
     if (max && date.compare(max) > 0 && (!min || max.compare(min) >= 0)) return max
     return date
   }
   const initialStart = () => {
+    if (!props.visibleDuration) return startOfMonth(focusedDate.value)
     const offset = props.selectionAlignment === 'start' ? 0
       : props.selectionAlignment === 'end' ? count.value - 1 : Math.floor((count.value - 1) / 2)
     return constrainStart(add(align(focusedDate.value), -offset))
   }
   const pageStart = shallowRef(initialStart())
-  const start = computed(() => props.visibleDuration ? pageStart.value : startOfMonth(focusedDate.value))
+  const start = computed(() => usesPageStart.value ? pageStart.value : startOfMonth(focusedDate.value))
   const end = computed(() => add(start.value, count.value).subtract({ days: 1 }))
 
   watch([kind, count, () => props.locale, () => props.firstDayOfWeek], () => { pageStart.value = initialStart() }, { flush: 'sync' })
   watch(focusedDate, (date) => {
-    if (!props.visibleDuration) return
+    if (!usesPageStart.value) return
     if (date.compare(start.value) < 0) pageStart.value = constrainStart(add(align(date), 1 - count.value))
     else if (date.compare(end.value) > 0) pageStart.value = constrainStart(align(date))
   }, { flush: 'sync' })
@@ -65,11 +67,11 @@ export function useCalendarView(
   const canGoNext = computed(() => !props.maxValue || end.value.compare(props.maxValue) < 0)
   const goToPage = (direction: 1 | -1) => {
     if (!(direction === 1 ? canGoNext.value : canGoPrevious.value)) return
-    if (!props.visibleDuration) {
+    if (!usesPageStart.value) {
       setFocusedDate(clampCalendarDate(add(start.value, direction), props.minValue, props.maxValue))
       return
     }
-    const amount = props.pageBehavior === 'single' ? 1 : count.value
+    const amount = !props.visibleDuration || props.pageBehavior === 'single' ? 1 : count.value
     pageStart.value = constrainStart(align(add(start.value, amount * direction), amount))
     setFocusedDate(clampCalendarDate(add(focusedDate.value, amount * direction), props.minValue, props.maxValue))
   }

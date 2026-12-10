@@ -1,23 +1,16 @@
 <template>
   <Dropdown>
-    <Dropdown.Trigger>
-      <Button aria-label="Menu" is-icon-only variant="secondary">
-        <DropdownIcon name="ellipsis" />
-      </Button>
-    </Dropdown.Trigger>
+    <Dropdown.Trigger><Button aria-label="Menu" variant="secondary">Actions</Button></Dropdown.Trigger>
     <Dropdown.Popover>
       <Dropdown.Menu>
-        <Dropdown.Item value="new-file" text-value="New file">
-          <DropdownIcon name="plus" class="text-muted" />
-          <Label>New file</Label>
-        </Dropdown.Item>
-        <Dropdown.Item value="edit-file" text-value="Edit file">
-          <DropdownIcon name="pencil" class="text-muted" />
-          <Label>Edit file</Label>
-        </Dropdown.Item>
-        <Dropdown.Item value="delete-file" text-value="Delete file" variant="danger">
-          <DropdownIcon name="trash" />
-          <Label>Delete file</Label>
+        <Dropdown.Item v-for="action in actions" :key="action.id" :value="action.id" :text-value="action.label" :variant="action.variant">
+          <component :is="action.icon" aria-hidden="true" class="size-4 shrink-0" :class="action.shift ? 'text-danger' : 'text-muted'" />
+          <Label>{{ action.label }}</Label>
+          <Kbd class="ms-auto" slot="keyboard" variant="light">
+            <Kbd.Abbr key-value="command" />
+            <Kbd.Abbr v-if="action.shift" key-value="shift" />
+            <Kbd.Content>{{ action.key }}</Kbd.Content>
+          </Kbd>
         </Dropdown.Item>
       </Dropdown.Menu>
     </Dropdown.Popover>
@@ -25,6 +18,13 @@
 </template>
 
 <script setup lang="ts">
-import { Button, Dropdown, Label } from '@rysinal/heroui-vue'
-import DropdownIcon from './dropdown-icons.vue'
+import { FolderOpen, Save, SquarePlus, Trash2 } from '@lucide/vue'
+import { Button, Dropdown, Kbd, Label } from '@rysinal/heroui-vue'
+
+const actions = [
+  { id: 'new-file', label: 'New file', icon: SquarePlus, key: 'N', shift: false, variant: 'default' },
+  { id: 'open-file', label: 'Open file', icon: FolderOpen, key: 'O', shift: false, variant: 'default' },
+  { id: 'save-file', label: 'Save file', icon: Save, key: 'S', shift: false, variant: 'default' },
+  { id: 'delete-file', label: 'Delete file', icon: Trash2, key: 'D', shift: true, variant: 'danger' },
+] as const
 </script>

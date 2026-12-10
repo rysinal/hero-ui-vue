@@ -105,7 +105,7 @@ import {
 
 .demo-accordion-disabled .demo-accordion-heading {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
   font-weight: 500;
 }

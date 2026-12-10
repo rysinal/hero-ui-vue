@@ -119,7 +119,7 @@
 .range-calendar__grid[data-slot="range-calendar-grid"] {
   /* Override table display with CSS Grid for easier customization */
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   @apply w-full;
 
   &[aria-readonly="true"] {
@@ -160,7 +160,7 @@
 
 .range-calendar__header-cell {
   /* Header cell (th - weekday names) styles */
-  @apply flex items-center justify-center pb-2 text-xs font-medium text-muted;
+  @apply block min-w-0 truncate pb-2 text-center text-xs font-medium text-muted;
 }
 
 /* -----------------------------------------------------------------------------

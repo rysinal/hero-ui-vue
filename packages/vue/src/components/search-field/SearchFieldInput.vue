@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, nextTick } from 'vue'
 import { composeTwClasses, dataAttr } from '../../utils'
 import { SELECT_FIELD_CONTEXT_KEY } from '../select/context'
 import { SEARCH_FIELD_CONTEXT_KEY } from './context'
@@ -26,10 +26,16 @@ const inputClass = computed(() =>
   composeTwClasses(props.class, searchFieldContext?.slots.value.input()),
 )
 
-const handleInput = (event: Event) => {
+const handleInput = async (event: Event) => {
   const target = event.target as HTMLInputElement
   searchFieldContext?.updateValue(target.value)
   emit('input', event)
+
+  // 受控值未更新时，Vue 不会重新写入被浏览器改过的输入框。
+  if (!searchFieldContext || target.value === searchFieldContext.value.value) return
+  await nextTick()
+  const value = searchFieldContext.value.value
+  if (target.value !== value) target.value = value
 }
 
 const handleFocus = (event: FocusEvent) => {

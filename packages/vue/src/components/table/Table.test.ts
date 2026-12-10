@@ -45,7 +45,7 @@ describe('Table', () => {
     const wrapper = mount(SortableTable, { attachTo: document.body })
     const column = wrapper.get('[data-allows-sorting="true"]')
     const indicator = () => column.get('[data-slot="table-sortable-column-indicator"]')
-    expect(column.attributes('tabindex')).toBe('0')
+    expect(column.attributes('tabindex')).toBe('-1')
     await column.trigger('keydown', { key: 'Enter' })
     expect(indicator().attributes('data-direction')).toBe('ascending')
     await column.trigger('keydown', { key: ' ' })
@@ -67,5 +67,23 @@ describe('Table', () => {
 
     await kate.trigger('click')
     expect(kate.attributes('data-selected')).toBeUndefined()
+  })
+
+  it('moves focus by row and column and selects the focused row with Space', async () => {
+    const wrapper = mount(SortableTable, { attachTo: document.body })
+    const grid = wrapper.get<HTMLTableElement>('[role="grid"]')
+    const rows = wrapper.findAll('[data-slot="table-row"]')
+    const firstCell = rows[0]!.get('[data-slot="table-cell"]')
+    const nextRow = rows[1]!.get('[data-slot="table-cell"]')
+    grid.element.focus()
+    expect(document.activeElement).toBe(firstCell.element)
+    await firstCell.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(nextRow.element)
+    const right = rows[1]!.findAll('[data-slot="table-cell"]')[1]!
+    await nextRow.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(right.element)
+    const before = rows[1]!.attributes('aria-selected')
+    await right.trigger('keydown', { key: ' ' })
+    expect(rows[1]!.attributes('aria-selected')).not.toBe(before)
   })
 })

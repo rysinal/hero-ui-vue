@@ -32,6 +32,7 @@ export interface DateInputGroupContextValue {
   /** Applies a typed or stepped value to one segment. */
   setSegment: (type: DateSegmentType, value: number, end?: DateRangeEnd) => void
   adjustSegment: (type: DateSegmentType, delta: number, end?: DateRangeEnd) => void
+  clearSegment?: (type: DateSegmentType, end?: DateRangeEnd) => void
   /** Supplied by a range host, so each input renders only its own parts. */
   segmentsFor?: (end: DateRangeEnd) => DateSegment[]
 }

@@ -25,4 +25,14 @@ describe('Meter/ProgressBar label wiring', () => {
     expect(wrapper.attributes('aria-labelledby')).toBeUndefined()
     wrapper.unmount()
   })
+
+  it.each([Meter, ProgressBar])('formats a bounded percentage from the fill ratio', (component) => {
+    const wrapper = mount(component, {
+      props: { value: 750, minValue: 500, maxValue: 1000, formatOptions: { style: 'percent' } },
+    })
+    const percent = new Intl.NumberFormat(undefined, { style: 'percent' }).format(0.5)
+    expect(wrapper.attributes('aria-valuetext')).toBe(percent)
+    expect(wrapper.text()).toBe(percent)
+    wrapper.unmount()
+  })
 })

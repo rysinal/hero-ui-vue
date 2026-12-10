@@ -105,7 +105,7 @@ const CircleDashedIcon = defineComponent({
 
 .demo-chip-variants .demo-chip-heading {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
   font-weight: 600;
   text-transform: capitalize;
@@ -126,7 +126,7 @@ const CircleDashedIcon = defineComponent({
 .demo-chip-variant-label {
   width: 6rem;
   flex-shrink: 0;
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.875rem;
   text-transform: capitalize;
 }
@@ -139,7 +139,7 @@ const CircleDashedIcon = defineComponent({
 }
 
 .demo-chip-variant-header {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.75rem;
   text-transform: capitalize;
 }

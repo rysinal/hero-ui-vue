@@ -102,7 +102,7 @@ describe('Calendar year picker', () => {
     ).toBeUndefined()
   })
 
-  it('closes on Escape', async () => {
+  it('closes on Escape and returns focus to the trigger', async () => {
     const wrapper = mount(YearPickerCalendar, { attachTo: document.body })
     await nextTick()
 
@@ -110,8 +110,11 @@ describe('Calendar year picker', () => {
     await trigger.trigger('click')
     expect(trigger.attributes('data-open')).toBe('true')
 
-    await trigger.trigger('keydown', { key: 'Escape' })
+    const cell = wrapper.get<HTMLElement>('[data-slot="calendar-year-picker-year-cell"][data-year="2026"]')
+    cell.element.focus()
+    await cell.trigger('keydown', { key: 'Escape' })
     expect(trigger.attributes('data-open')).toBeUndefined()
+    expect(document.activeElement).toBe(trigger.element)
   })
 
   it('moves the active year with the arrow keys', async () => {

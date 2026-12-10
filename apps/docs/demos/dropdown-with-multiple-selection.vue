@@ -6,11 +6,15 @@
     <Dropdown.Popover class="min-w-[256px]">
       <Dropdown.Menu v-model:selected-keys="selected" selection-mode="multiple">
         <Dropdown.Section title="Select a fruit">
-          <Dropdown.Item v-for="fruit in fruits" :key="fruit" :value="fruit" :text-value="fruit">
+          <Dropdown.Item v-for="fruit in fruits" :key="fruit" :value="fruit.toLowerCase()" :text-value="fruit">
             <Dropdown.ItemIndicator />
-            <Label class="capitalize">{{ fruit }}</Label>
+            <Label>{{ fruit }}</Label>
           </Dropdown.Item>
         </Dropdown.Section>
+        <Dropdown.Item v-for="fruit in otherFruits" :key="fruit" :value="fruit.toLowerCase()" :text-value="fruit">
+          <Dropdown.ItemIndicator />
+          <Label>{{ fruit }}</Label>
+        </Dropdown.Item>
       </Dropdown.Menu>
     </Dropdown.Popover>
   </Dropdown>
@@ -20,6 +24,7 @@
 import { ref } from 'vue'
 import { Button, Dropdown, Label } from '@rysinal/heroui-vue'
 
-const fruits = ['apple', 'banana', 'cherry', 'grape']
+const fruits = ['Apple', 'Banana', 'Cherry']
+const otherFruits = ['Orange', 'Pear']
 const selected = ref<Array<string | number>>(['apple'])
 </script>

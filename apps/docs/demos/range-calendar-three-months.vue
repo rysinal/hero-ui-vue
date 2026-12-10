@@ -7,12 +7,12 @@
   <RangeCalendar
     v-slot="{ visibleMonths }"
     aria-label="Vacation planning"
-    class="w-auto overflow-x-auto"
+    class="w-full"
     :visible-months="3"
   >
     <RangeCalendar.Heading class="sr-only" />
-    <div class="flex w-max gap-7">
-      <div class="w-64">
+    <div class="flex flex-wrap justify-center gap-7">
+      <div class="w-64 max-w-full">
         <RangeCalendar.Header>
           <RangeCalendar.NavButton slot="previous" />
           <span class="text-sm font-medium">{{ monthLabel(visibleMonths[0]) }}</span>
@@ -27,7 +27,7 @@
           </RangeCalendar.GridBody>
         </RangeCalendar.Grid>
       </div>
-      <div class="w-64">
+      <div class="w-64 max-w-full">
         <RangeCalendar.Header>
           <div class="size-6" />
           <span class="text-sm font-medium">{{ monthLabel(visibleMonths[1]) }}</span>
@@ -42,7 +42,7 @@
           </RangeCalendar.GridBody>
         </RangeCalendar.Grid>
       </div>
-      <div class="w-64">
+      <div class="w-64 max-w-full">
         <RangeCalendar.Header>
           <div class="size-6" />
           <span class="text-sm font-medium">{{ monthLabel(visibleMonths[2]) }}</span>

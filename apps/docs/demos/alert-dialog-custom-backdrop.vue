@@ -1,65 +1,35 @@
 <template>
-  <div class="flex flex-wrap gap-4">
-      <AlertDialog>
-        <Button variant="secondary">Transparent</Button>
-        <AlertDialog.Backdrop variant="transparent">
-          <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
-              <AlertDialog.Header>
-              <AlertDialog.Icon status="accent" />
-                <AlertDialog.Heading>Transparent backdrop</AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>This dialog uses the transparent backdrop variant.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Cancel</Button>
-                <Button variant="primary" @click="close">Confirm</Button>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
-      </AlertDialog>
-      <AlertDialog>
-        <Button variant="secondary">Opaque</Button>
-        <AlertDialog.Backdrop variant="opaque">
-          <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
-              <AlertDialog.Header>
-              <AlertDialog.Icon status="accent" />
-                <AlertDialog.Heading>Opaque backdrop</AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>This dialog uses the opaque backdrop variant.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Cancel</Button>
-                <Button variant="primary" @click="close">Confirm</Button>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
-      </AlertDialog>
-      <AlertDialog>
-        <Button variant="secondary">Blur</Button>
-        <AlertDialog.Backdrop variant="blur">
-          <AlertDialog.Container>
-            <AlertDialog.Dialog class="sm:max-w-[400px]">
-            <AlertDialog.CloseTrigger />
-              <AlertDialog.Header>
-              <AlertDialog.Icon status="accent" />
-                <AlertDialog.Heading>Blur backdrop</AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>This dialog uses the blur backdrop variant.</AlertDialog.Body>
-              <AlertDialog.Footer v-slot="{ close }">
-                <Button variant="secondary" @click="close">Cancel</Button>
-                <Button variant="primary" @click="close">Confirm</Button>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
-      </AlertDialog>
-  </div>
+  <AlertDialog>
+    <Button variant="danger">Delete Account</Button>
+    <AlertDialog.Backdrop
+      class="bg-linear-to-t from-red-950/90 via-red-950/50 to-transparent dark:from-red-950/95 dark:via-red-950/60"
+      variant="blur"
+    >
+      <AlertDialog.Container>
+        <AlertDialog.Dialog class="sm:max-w-[420px]">
+          <AlertDialog.CloseTrigger />
+          <AlertDialog.Header class="items-center text-center">
+            <AlertDialog.Icon status="danger"><TriangleAlert class="size-5" /></AlertDialog.Icon>
+            <AlertDialog.Heading>Permanently delete your account?</AlertDialog.Heading>
+          </AlertDialog.Header>
+          <AlertDialog.Body>
+            <p>
+              This action cannot be undone. All your data, settings, and content will be
+              permanently removed from our servers. The red backdrop emphasizes that the
+              action can't be undone.
+            </p>
+          </AlertDialog.Body>
+          <AlertDialog.Footer class="flex-col-reverse">
+            <Button slot="close" class="w-full">Keep Account</Button>
+            <Button slot="close" class="w-full" variant="danger">Delete Forever</Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
+  </AlertDialog>
 </template>
 
 <script setup lang="ts">
+import { TriangleAlert } from '@lucide/vue'
 import { AlertDialog, Button } from '@rysinal/heroui-vue'
 </script>

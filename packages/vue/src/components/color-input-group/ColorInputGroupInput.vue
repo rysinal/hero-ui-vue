@@ -21,7 +21,18 @@ const describedBy = computed(() => [
 const inputClass = computed(() => composeTwClasses(props.class, group?.slots.value.input()))
 
 const handleInput = (event: Event) => {
-  field?.setText((event.target as HTMLInputElement).value)
+  const input = event.target as HTMLInputElement
+  if (field && !field.setText(input.value)) input.value = field.text.value
+}
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (field?.isReadOnly.value) return
+  if (event.key === 'Enter') field?.commitText()
+  if (!field?.channel.value) return
+  const direction = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
+  if (!direction) return
+  event.preventDefault()
+  field.nudge(direction)
 }
 </script>
 
@@ -30,14 +41,20 @@ const handleInput = (event: Event) => {
     :id="labels?.triggerId.value"
     :aria-describedby="describedBy"
     :aria-invalid="dataAttr(field?.isInvalid.value)"
+    :aria-label="field?.ariaLabel.value"
+    :aria-readonly="dataAttr(field?.isReadOnly.value)"
     :class="inputClass"
     :data-disabled="dataAttr(field?.isDisabled.value)"
+    :data-readonly="dataAttr(field?.isReadOnly.value)"
     :disabled="field?.isDisabled.value"
     :placeholder="field?.placeholder.value"
+    :readonly="field?.isReadOnly.value"
     :required="field?.isRequired.value"
     :value="field?.text.value"
     data-slot="color-input-group-input"
     type="text"
+    @blur="field?.commitText()"
     @input="handleInput"
+    @keydown="handleKeydown"
   />
 </template>

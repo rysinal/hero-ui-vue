@@ -1,6 +1,11 @@
 <template>
   <Breadcrumbs :as="CustomList">
-    <BreadcrumbsItem v-for="item in items" :key="item" :as="CustomItem">{{ item }}</BreadcrumbsItem>
+    <BreadcrumbsItem
+      v-for="(item, index) in items"
+      :key="item"
+      :as="CustomItem"
+      :href="index === items.length - 1 ? undefined : '#'"
+    >{{ item }}</BreadcrumbsItem>
   </Breadcrumbs>
 </template>
 

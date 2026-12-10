@@ -4,50 +4,36 @@
       <CardTitle>Login</CardTitle>
       <CardDescription>Enter your credentials to access your account</CardDescription>
     </CardHeader>
-    <form @submit.prevent="submitted = true">
+    <Form @submit.prevent="submit">
       <CardContent>
         <div class="demo-card-form-fields">
-          <TextField
-            v-model="email"
-            full-width
-            label="Email"
-            name="email"
-            placeholder="email@example.com"
-            type="email"
-            variant="secondary"
-          />
-          <TextField
-            v-model="password"
-            full-width
-            label="Password"
-            name="password"
-            placeholder="••••••••"
-            type="password"
-            variant="secondary"
-          />
+          <TextField name="email" type="email">
+            <Label>Email</Label>
+            <Input placeholder="email@example.com" variant="secondary" />
+          </TextField>
+          <TextField name="password" type="password">
+            <Label>Password</Label>
+            <Input placeholder="••••••••" variant="secondary" />
+          </TextField>
         </div>
       </CardContent>
       <CardFooter class="demo-card-form-footer">
         <Button class="demo-card-full-button" type="submit">Sign In</Button>
-        <Link href="#">Forgot password?</Link>
-        <span v-if="submitted" class="demo-card-meta-muted">Form submitted successfully.</span>
+        <Link class="text-sm" href="#">Forgot password?</Link>
       </CardFooter>
-    </form>
+    </Form>
   </Card>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Link, TextField } from '@rysinal/heroui-vue'
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Form, Input, Label, Link, TextField } from '@rysinal/heroui-vue'
 
-const email = ref('')
-const password = ref('')
-const submitted = ref(false)
+function submit() { window.alert('Form submitted successfully!') }
 </script>
 
 <style lang="less">
 .demo-card-form {
-  width: 32rem;
+  width: 28rem;
   max-width: 100%;
   text-align: left;
 }
@@ -75,8 +61,4 @@ const submitted = ref(false)
   width: 100%;
 }
 
-.demo-card-meta-muted {
-  color: var(--color-muted-foreground);
-  font-size: 0.75rem;
-}
 </style>

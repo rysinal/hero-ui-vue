@@ -114,6 +114,27 @@ describe('Autocomplete', () => {
     expect(document.activeElement).toBe(trigger)
   })
 
+  it('clears the search on the first Escape and closes on the second', async () => {
+    const wrapper = mount(FilterableAutocomplete, { attachTo: document.body })
+    const trigger = wrapper.get('[data-test="trigger"]').element as HTMLElement
+    await openPopover(trigger)
+    await typeInSearch('dela')
+    const search = document.querySelector<HTMLInputElement>('[data-slot="search-field-input"]')!
+    search.focus()
+
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flush()
+    expect(search.value).toBe('')
+    expect(countItems()).toBe(3)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(search)
+
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flush()
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('resolves the dot-notation API without leaking unresolved tags', () => {
     const wrapper = mount(DotNotationAutocomplete, { attachTo: document.body })
     const html = wrapper.html()

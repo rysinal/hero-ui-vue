@@ -103,7 +103,7 @@ import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, Close
 }
 
 .demo-card-meta-muted {
-  color: var(--color-muted-foreground);
+  color: var(--muted);
   font-size: 0.75rem;
 }
 

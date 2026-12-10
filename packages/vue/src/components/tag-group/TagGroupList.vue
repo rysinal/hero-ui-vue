@@ -13,6 +13,7 @@ const context = inject(TAG_GROUP_CONTEXT_KEY, null)
 const listClass = computed(() => composeTwClasses(props.class, context?.slots.value.list()))
 const selectionMode = computed(() => context?.selectionMode.value ?? 'none')
 const isNavigable = computed(() => context?.isNavigable.value === true)
+const describedBy = computed(() => [context?.descriptionId.value, context?.errorId.value].filter(Boolean).join(' ') || undefined)
 // A selectable list is a listbox (options); removable-but-not-selectable tags
 // keep react-aria's role=list (each tag is role=tag).
 const listRole = computed(() => {
@@ -39,6 +40,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 <template>
   <div
+    :aria-describedby="describedBy"
+    :aria-invalid="context?.isInvalid.value || undefined"
     :aria-labelledby="context?.labelId.value"
     :aria-multiselectable="selectionMode === 'multiple' ? 'true' : undefined"
     :class="listClass"

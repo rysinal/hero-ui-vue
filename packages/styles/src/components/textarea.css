@@ -6,7 +6,7 @@
 
   border-width: var(--border-width-field);
   border-color: var(--field-border);
-  --textarea-bg: var(--field);
+  --textarea-bg: var(--field-background, var(--default));
   --textarea-bg-hover: var(--field-hover);
   --textarea-bg-focus: var(--field-focus);
   background-color: var(--textarea-bg);

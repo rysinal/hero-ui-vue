@@ -1,10 +1,11 @@
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { ComputedRef, CSSProperties, InjectionKey } from 'vue'
 import type { colorSliderVariants } from '@rysinal/heroui-vue-styles'
 import type { Color, ColorChannel } from '../../utils'
 
 export interface ColorSliderContextValue {
   slots: ComputedRef<ReturnType<typeof colorSliderVariants>>
   value: ComputedRef<Color>
+  displayColor: ComputedRef<Color>
   channel: ComputedRef<ColorChannel>
   /** Channel value formatted for AT, e.g. "210°" or "80%". */
   channelValueText: ComputedRef<string>
@@ -18,8 +19,7 @@ export interface ColorSliderContextValue {
   isDragging: ComputedRef<boolean>
   /** Thumb position along the track, 0 to 1. */
   percent: ComputedRef<number>
-  /** Gradient showing the channel's range at the current colour. */
-  trackBackground: ComputedRef<string>
+  trackStyle: ComputedRef<CSSProperties>
   /** The track registers itself so the root can measure pointer positions. */
   registerTrack: (element: HTMLElement | null) => void
   onTrackPointerDown: (event: PointerEvent) => void

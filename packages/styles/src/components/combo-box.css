@@ -92,7 +92,7 @@
 
 /* Similar to popover content styles */
 .combo-box__popover {
-  @apply min-w-(--trigger-width) origin-(--trigger-anchor-point) scroll-py-1 overflow-y-auto overscroll-contain bg-overlay p-0 text-sm;
+  @apply min-w-(--trigger-width) origin-(--trigger-anchor-point) scroll-py-1 scrollbar overflow-y-auto overscroll-contain border-8 border-transparent bg-overlay p-0 text-sm;
   border-radius: min(32px, calc(var(--radius-2xl) + var(--spacing) * 1.5));
   box-shadow: var(--shadow-overlay);
   max-height: max(0px, var(--radix-popover-content-available-height, 100vh));
@@ -155,7 +155,7 @@
 
   /* Listbox styles */
   [data-slot="list-box"] {
-    @apply p-1.5 outline-none;
+    @apply p-0 outline-none;
   }
 
   [data-slot="list-box-item"] {

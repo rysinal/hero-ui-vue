@@ -84,6 +84,22 @@ const createDrawer = () =>
     { attachTo: document.body },
   )
 
+const pointer = (target: HTMLElement, type: string, clientX = 0) =>
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX }))
+
+const startDrawerDrag = async () => {
+  const wrapper = createDrawer()
+  await wrapper.get('[data-test="trigger"]').trigger('click')
+  await flushDrawerAnimation()
+  const dialog = document.querySelector<HTMLElement>('[data-test="dialog"]')!
+  const heading = dialog.querySelector<HTMLElement>('[data-test="heading"]')!
+  Object.defineProperty(dialog, 'offsetWidth', { value: 300 })
+  dialog.setPointerCapture = vi.fn()
+  pointer(heading, 'pointerdown')
+  pointer(heading, 'pointermove', 120)
+  return { dialog, heading }
+}
+
 describe('Drawer', () => {
   it('opens from a trigger and closes from a close target', async () => {
     const wrapper = createDrawer()
@@ -104,6 +120,34 @@ describe('Drawer', () => {
     document.querySelector<HTMLButtonElement>('[data-test="close"]')?.click()
     await flushDrawerAnimation()
 
+    expect(document.querySelector('[data-slot="drawer-backdrop"]')).toBeNull()
+  })
+
+  it('returns to rest on cancellation or loss of the drawer capture', async () => {
+    const { dialog, heading } = await startDrawerDrag()
+    expect(dialog.style.transform).toBe('translateX(120px)')
+
+    pointer(heading, 'lostpointercapture')
+    expect(dialog.style.transform).toBe('translateX(120px)')
+    pointer(dialog, 'pointercancel')
+    expect(dialog.style.transform).toBe('')
+    expect(dialog.style.transition).toContain('300ms')
+    expect(document.querySelector('[data-slot="drawer-backdrop"]')).not.toBeNull()
+
+    pointer(heading, 'pointerdown')
+    pointer(heading, 'pointermove', 120)
+    pointer(dialog, 'lostpointercapture')
+    expect(dialog.style.transform).toBe('')
+    expect(document.querySelector('[data-slot="drawer-backdrop"]')).not.toBeNull()
+  })
+
+  it('reenables the exit animation when a far drag closes the drawer', async () => {
+    const { dialog } = await startDrawerDrag()
+    expect(dialog.style.transition).toBe('none')
+    pointer(dialog, 'pointerup', 120)
+    expect(dialog.style.transform).toBe('translateX(120px)')
+    expect(dialog.style.transition).toBe('')
+    await flushDrawerAnimation()
     expect(document.querySelector('[data-slot="drawer-backdrop"]')).toBeNull()
   })
 

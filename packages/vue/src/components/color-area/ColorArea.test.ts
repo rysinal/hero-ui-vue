@@ -37,6 +37,19 @@ describe('ColorArea', () => {
     expect(style).toContain('top: 0%')
   })
 
+  it('uses distinct axes for the selected colour space, preserving explicit overrides', async () => {
+    const wrapper = mountArea({ colorSpace: 'rgb' })
+    const area = wrapper.get('[data-slot="color-area"]')
+    const slider = wrapper.get(thumb())
+    expect(slider.attributes('aria-label')).toBe('Red and Green')
+    const rgb = area.attributes('style')
+    await wrapper.setProps({ colorSpace: 'hsl' })
+    expect(slider.attributes('aria-label')).toBe('Hue and Saturation')
+    expect(area.attributes('style')).not.toBe(rgb)
+    await wrapper.setProps({ xChannel: 'lightness' })
+    expect(slider.attributes('aria-label')).toBe('Lightness and Hue')
+  })
+
   it('exposes the x channel numeric range to assistive tech', async () => {
     const wrapper = mount(BasicColorArea, { attachTo: document.body })
     await nextTick()

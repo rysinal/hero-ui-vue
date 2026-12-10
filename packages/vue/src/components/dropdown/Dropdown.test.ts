@@ -1,15 +1,13 @@
-import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import BasicDropdown from './__fixtures__/BasicDropdown.vue'
 import MultipleSelectableDropdown from './__fixtures__/MultipleSelectableDropdown.vue'
 import SelectableDropdown from './__fixtures__/SelectableDropdown.vue'
-import { Dropdown, DropdownItem, DropdownMenu, DropdownPopover, DropdownSubmenuTrigger, DropdownTrigger } from './index'
+import { Dropdown, DropdownItem, DropdownMenu, DropdownPopover, DropdownSection, DropdownSubmenuTrigger, DropdownTrigger } from './index'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 120))
 
-beforeEach(() => {
-  document.body.innerHTML = ''
-})
+enableAutoUnmount(afterEach)
 
 describe('Dropdown', () => {
   it('renders the menu and its items when open', async () => {
@@ -89,6 +87,89 @@ describe('Dropdown', () => {
     for (const item of document.querySelectorAll('[data-slot="menu-item"]')) {
       expect(item.getAttribute('role')).toBe('menuitem')
       expect(item.getAttribute('aria-checked')).toBeNull()
+    }
+  })
+
+  it('keeps single and multiple selections independent of each other and plain actions', async () => {
+    const action = vi.fn()
+    const wrapper = mount({
+      components: { Dropdown, DropdownItem, DropdownMenu, DropdownPopover, DropdownSection, DropdownTrigger },
+      data: () => ({ format: ['bold'], alignment: ['left'], action }),
+      template: `
+        <Dropdown default-open>
+          <DropdownTrigger><button>Actions</button></DropdownTrigger>
+          <DropdownPopover>
+            <DropdownMenu @action="action">
+              <DropdownSection title="Command">
+                <DropdownItem value="paste">Paste</DropdownItem>
+              </DropdownSection>
+              <DropdownSection v-model:selected-keys="format" selection-mode="multiple" title="Format">
+                <DropdownItem value="bold">Bold</DropdownItem>
+                <DropdownItem value="italic">Italic</DropdownItem>
+              </DropdownSection>
+              <DropdownSection v-model:selected-keys="alignment" selection-mode="single" title="Alignment">
+                <DropdownItem value="left">Left</DropdownItem>
+                <DropdownItem value="center">Center</DropdownItem>
+              </DropdownSection>
+            </DropdownMenu>
+          </DropdownPopover>
+        </Dropdown>
+      `,
+    }, { attachTo: document.body })
+    try {
+      await flush()
+      const item = (text: string) => [...document.querySelectorAll<HTMLElement>('[data-slot="menu-item"]')]
+        .find((element) => element.textContent?.trim() === text)!
+      expect(item('Paste').getAttribute('role')).toBe('menuitem')
+      expect(item('Bold').getAttribute('role')).toBe('menuitemcheckbox')
+      expect(item('Left').getAttribute('role')).toBe('menuitemradio')
+      item('Italic').click()
+      item('Center').click()
+      await wrapper.vm.$nextTick()
+      expect(wrapper.vm.format).toEqual(['bold', 'italic'])
+      expect(wrapper.vm.alignment).toEqual(['center'])
+      expect(item('Left').getAttribute('aria-checked')).toBe('false')
+      item('Paste').click()
+      expect(action).toHaveBeenLastCalledWith('paste')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('only opens a long-press trigger after a hold or the Alt keyboard shortcut', async () => {
+    const onOpenChange = vi.fn()
+    const wrapper = mount({
+      components: { Dropdown, DropdownTrigger },
+      data: () => ({ onOpenChange }),
+      template: `
+        <Dropdown trigger="longPress" :is-open="false" @open-change="onOpenChange">
+          <DropdownTrigger><button>Actions</button></DropdownTrigger>
+        </Dropdown>
+      `,
+    }, { attachTo: document.body })
+    vi.useFakeTimers()
+    try {
+      const trigger = wrapper.get('button')
+      trigger.element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      await vi.advanceTimersByTimeAsync(150)
+      trigger.element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
+      trigger.element.click()
+      await vi.advanceTimersByTimeAsync(500)
+      expect(onOpenChange).not.toHaveBeenCalled()
+      trigger.element.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }))
+      await wrapper.vm.$nextTick()
+      expect(onOpenChange).not.toHaveBeenCalled()
+      trigger.element.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown', altKey: true }))
+      await wrapper.vm.$nextTick()
+      expect(onOpenChange.mock.calls).toEqual([[true]])
+
+      onOpenChange.mockClear()
+      trigger.element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      await vi.advanceTimersByTimeAsync(500)
+      expect(onOpenChange.mock.calls).toEqual([[true]])
+    } finally {
+      wrapper.unmount()
+      vi.useRealTimers()
     }
   })
 

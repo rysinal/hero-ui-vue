@@ -134,7 +134,8 @@ demo-preview=../demos/toast-custom-styles.vue
 |------|-------------|
 | `toast(message, options?)` | Shows a toast and returns its key |
 | `toast.success` / `danger` / `warning` / `info` | Shorthand for the matching variant |
-| `toast.promise(promise, options)` | Loading toast, replaced by success or error |
+| `toast.promise(promise, options)` | Updates one loading toast in place when the promise settles |
+| `toast.update(key, message, options?)` | Changes a toast in place. Omit `timeout` to keep its countdown, or pass one to restart it. Adds a toast if the key is no longer present. |
 | `toast.close(key)` | Closes one toast |
 | `toast.clear()` | Closes all of them |
 | `toast.pauseAll()` / `resumeAll()` | Freezes and resumes the countdowns |
@@ -150,7 +151,7 @@ demo-preview=../demos/toast-custom-styles.vue
 
 ### ToastQueue
 
-Create your own queue when you need independent regions:
+Use one provider for the shared `toast` helper, or create separate queues for independent regions:
 
 ```ts
 const queue = new ToastQueue({ maxVisibleToasts: 2 })

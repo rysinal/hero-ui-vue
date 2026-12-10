@@ -1,23 +1,34 @@
 <template>
   <div class="demo-alert-dialog-actions">
     <AlertDialog v-for="size in sizes" :key="size">
-      <Button variant="secondary">{{ size.toUpperCase() }}</Button>
+      <Button variant="secondary">{{ sizeLabel(size) }}</Button>
 
       <AlertDialogBackdrop>
         <AlertDialogContainer :size="size">
           <AlertDialogDialog>
             <AlertDialogCloseTrigger />
             <AlertDialogHeader>
-              <AlertDialogIcon class="demo-alert-dialog-default-icon" status="default" />
-              <AlertDialogHeading>{{ size.toUpperCase() }} Alert Dialog</AlertDialogHeading>
+              <AlertDialogIcon class="bg-default text-foreground">
+                <Rocket class="size-5" />
+              </AlertDialogIcon>
+              <AlertDialogHeading>Size: {{ sizeLabel(size) }}</AlertDialogHeading>
             </AlertDialogHeader>
             <AlertDialogBody>
-              This alert dialog uses the {{ size }} size variant. On mobile it still adapts to the
-              viewport width.
+              <p v-if="size === 'cover'">
+                This alert dialog uses the <code>cover</code> size variant. It spans the full screen
+                with margins: 16px on mobile and 40px on desktop. Maintains rounded corners and
+                standard padding. Perfect for critical confirmations that need maximum width while
+                preserving alert dialog aesthetics.
+              </p>
+              <p v-else>
+                This alert dialog uses the <code>{{ size }}</code> size variant. On mobile devices,
+                all sizes adapt to near full-width for optimal viewing. On desktop, each size
+                provides a different maximum width to suit various content needs.
+              </p>
             </AlertDialogBody>
-            <AlertDialogFooter v-slot="{ close }">
-              <Button variant="secondary" @click="close">Cancel</Button>
-              <Button variant="primary" @click="close">Confirm</Button>
+            <AlertDialogFooter>
+              <Button slot="close" variant="tertiary">Cancel</Button>
+              <Button slot="close">Confirm</Button>
             </AlertDialogFooter>
           </AlertDialogDialog>
         </AlertDialogContainer>
@@ -27,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import { Rocket } from '@lucide/vue'
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -42,20 +54,14 @@ import {
   type AlertDialogSize,
 } from '@rysinal/heroui-vue'
 
-const sizes: AlertDialogSize[] = ['xs', 'sm', 'md', 'lg']
+const sizes: AlertDialogSize[] = ['xs', 'sm', 'md', 'lg', 'cover']
+const sizeLabel = (size: AlertDialogSize) => size.charAt(0).toUpperCase() + size.slice(1)
 </script>
 
 <style lang="less">
 .demo-alert-dialog-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-.demo-alert-dialog-default-icon {
-  background: var(--color-default);
-  color: var(--color-foreground);
+  gap: 1rem;
 }
 </style>

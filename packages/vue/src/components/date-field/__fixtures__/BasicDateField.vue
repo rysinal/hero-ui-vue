@@ -4,7 +4,8 @@ import { shallowRef } from 'vue'
 import { Label } from '../../label'
 import { DateField } from '../index'
 
-const value = shallowRef(new CalendarDate(2026, 9, 5))
+const props = defineProps<{ empty?: boolean }>()
+const value = shallowRef<CalendarDate | null>(props.empty ? null : new CalendarDate(2026, 9, 5))
 </script>
 
 <template>

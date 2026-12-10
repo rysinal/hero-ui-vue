@@ -1,14 +1,10 @@
 <template>
-  <div class="grid max-w-md gap-3">
-    <Surface class="rounded-3xl p-5">
-      <Text>Default surface keeps content on the same theme tokens as React HeroUI.</Text>
-    </Surface>
-    <Surface class="rounded-3xl p-5" variant="secondary">
-      <Text variant="muted">Secondary surface</Text>
-    </Surface>
-  </div>
+  <Surface class="flex w-80 max-w-full flex-col gap-3 rounded-3xl p-6">
+    <h3 class="text-base font-semibold text-foreground">Surface Content</h3>
+    <p class="text-sm text-muted">This is a default surface variant. It uses bg-surface styling.</p>
+  </Surface>
 </template>
 
 <script setup>
-import { Surface, Text } from '@rysinal/heroui-vue'
+import { Surface } from '@rysinal/heroui-vue'
 </script>

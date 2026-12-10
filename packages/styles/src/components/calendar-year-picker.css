@@ -97,7 +97,7 @@
  * are set via JS to match the sibling day grid element.
  * -------------------------------------------------------------------------- */
 .calendar-year-picker__year-grid {
-  @apply pointer-events-none absolute right-0 left-0 grid content-start gap-1 overflow-y-auto p-1 opacity-0;
+  @apply pointer-events-none absolute right-0 left-0 hidden content-start gap-1 overflow-y-auto p-1 opacity-0;
   grid-template-columns: repeat(3, 1fr);
 
   /* When closing: instant (no transition) */
@@ -139,7 +139,7 @@
 }
 
 .calendar-year-picker__year-grid[data-open="true"] {
-  @apply pointer-events-auto opacity-100;
+  @apply pointer-events-auto grid opacity-100;
 
   /* When opening: slight delay so the day grid starts fading out first */
   transition: opacity 200ms var(--ease-out) 50ms;

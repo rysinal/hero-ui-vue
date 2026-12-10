@@ -5,12 +5,12 @@ import { Label } from '../../label'
 import { RangeCalendar } from '../../range-calendar'
 import { DateRangePicker } from '../index'
 
-const props = defineProps<{ isDisabled?: boolean }>()
+const props = defineProps<{ isDisabled?: boolean; empty?: boolean }>()
 </script>
 
 <template>
   <DateRangePicker
-    :default-value="{ end: new CalendarDate(2026, 9, 12), start: new CalendarDate(2026, 9, 5) }"
+    :default-value="props.empty ? null : { end: new CalendarDate(2026, 9, 12), start: new CalendarDate(2026, 9, 5) }"
     :is-disabled="props.isDisabled ?? false"
     class="w-72"
     end-name="endDate"

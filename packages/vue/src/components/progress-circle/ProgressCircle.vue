@@ -2,6 +2,7 @@
 import { computed, provide, useSlots } from 'vue'
 import { progressCircleVariants } from '@rysinal/heroui-vue-styles'
 import { composeTwClasses, dataAttr } from '../../utils'
+import { formatProgressValue } from '../../utils/format-progress'
 import ProgressCircleTrack from './ProgressCircleTrack.vue'
 import { PROGRESS_CIRCLE_CONTEXT_KEY } from './context'
 
@@ -50,9 +51,9 @@ const percentage = computed(() => {
 // A bare percentage aria-valuenow on a circle gives AT nothing readable when a
 // custom format is in play; mirror the value text the way linear progress does.
 const valueText = computed(() => {
-  if (isIndeterminate.value || props.value === undefined) return undefined
+  if (percentage.value === undefined || props.value === undefined) return undefined
   if (props.valueLabel !== undefined) return props.valueLabel
-  return new Intl.NumberFormat(undefined, props.formatOptions).format(props.value)
+  return formatProgressValue(props.value, percentage.value, props.formatOptions)
 })
 const dashOffset = computed(() =>
   percentage.value === undefined

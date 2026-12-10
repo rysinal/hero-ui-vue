@@ -72,8 +72,8 @@ demo-preview=../demos/color-area-custom-styles.vue
 |------|------|---------|-------------|
 | `modelValue` | `string \| Color` | `undefined` | Current colour. Supports `v-model` |
 | `defaultValue` | `string \| Color` | `'rgb(255, 0, 0)'` | Initial colour |
-| `xChannel` | `ColorChannel` | `'saturation'` | Channel on the horizontal axis |
-| `yChannel` | `ColorChannel` | `'brightness'` | Channel on the vertical axis |
+| `xChannel` | `ColorChannel` | First available channel in `colorSpace`, otherwise `'saturation'` | Channel on the horizontal axis |
+| `yChannel` | `ColorChannel` | Next available channel in `colorSpace`, otherwise `'brightness'` | Channel on the vertical axis |
 | `showDots` | `boolean` | `false` | Overlays a dot grid |
 | `isDisabled` | `boolean` | `false` | Disables interaction |
 
