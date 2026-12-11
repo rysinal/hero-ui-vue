@@ -16,7 +16,9 @@
         <p>Left placement</p>
       </Tooltip.Content>
     </Tooltip>
-    <div />
+    <div class="flex items-center justify-center">
+      <span class="text-center text-sm text-muted">Hover buttons</span>
+    </div>
     <Tooltip :delay="0">
       <Button class="w-full" variant="tertiary">Right</Button>
       <Tooltip.Content placement="right" show-arrow>

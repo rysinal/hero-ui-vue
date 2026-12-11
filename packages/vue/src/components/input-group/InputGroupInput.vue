@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, useTemplateRef, watchEffect } from 'vue'
+import { useUncontrolledInput } from '../../composables/useUncontrolledInput'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { TEXT_FIELD_CONTEXT_KEY } from '../textfield/context'
 import { INPUT_GROUP_CONTEXT_KEY } from './context'
@@ -39,10 +40,12 @@ const finalIsRequired = computed(() => props.required ?? field?.isRequired.value
 const { interactionAttrs, interactionHandlers } = useInteractionStates(() => finalIsDisabled.value)
 
 const inputClass = computed(() => composeTwClasses(props.class, context?.slots.value.input()))
+const { value: inputValue, remember } = useUncontrolledInput(() => props.modelValue ?? field?.value.value)
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLInputElement
   const value = finalType.value === 'number' && target.value !== '' ? target.valueAsNumber : target.value
+  remember(value)
   field?.setValue(value)
   emit('update:modelValue', value)
   emit('input', event)
@@ -65,7 +68,7 @@ const handleInput = (event: Event) => {
     :readonly="field?.isReadOnly.value"
     :required="finalIsRequired"
     :type="finalType"
-    :value="finalType === 'file' ? undefined : props.modelValue ?? field?.value.value"
+    :value="finalType === 'file' ? undefined : inputValue"
     data-slot="input-group-input"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"

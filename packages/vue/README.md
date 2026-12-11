@@ -78,8 +78,8 @@ import { Button } from '@rysinal/heroui-vue'
 
 ### What's Next?
 
-- Documentation: https://hero-ui-vue.pages.dev
-- Components: https://hero-ui-vue.pages.dev/components/
+- [English component documentation](https://hero-ui-vue.pages.dev/components/)
+- [Simplified Chinese component documentation](https://hero-ui-vue.pages.dev/zh/components/)
 
 ## Packages
 

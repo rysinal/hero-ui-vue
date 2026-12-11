@@ -82,8 +82,8 @@ jobs:
         run: |
           STYLES_TARBALL="$(ls .release/rysinal-heroui-vue-styles-*.tgz)"
           VUE_TARBALL="$(ls .release/rysinal-heroui-vue-*.tgz | grep -v styles)"
-          tar -tzf "$STYLES_TARBALL" | grep -qx 'package/README.md'
-          tar -tzf "$VUE_TARBALL" | grep -qx 'package/README.md'
+          tar -xOzf "$STYLES_TARBALL" package/README.md package/dist/index.d.ts package/src/styles.css >/dev/null
+          tar -xOzf "$VUE_TARBALL" package/README.md package/dist/index.d.ts package/dist/index.js package/dist/index.cjs >/dev/null
 
       - name: Publish styles
         run: npm publish "$(ls .release/rysinal-heroui-vue-styles-*.tgz)" --access public --tag "$DIST_TAG"

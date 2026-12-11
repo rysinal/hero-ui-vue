@@ -1,9 +1,10 @@
 .demo-controls-frame {
   container-type: inline-size;
-  margin-block: 16px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 4px;
-  background: var(--color-background);
+  margin-block: 16px 32px;
+  border: 1px solid var(--docs-border);
+  border-radius: 20px;
+  padding: 6px;
+  background: var(--docs-surface);
   color: var(--color-foreground);
 }
 
@@ -12,6 +13,8 @@
   position: relative;
   display: grid;
   min-height: 340px;
+  border-radius: 14px;
+  background: var(--background);
 }
 
 .demo-controls-preview {
@@ -21,6 +24,10 @@
   min-width: 0;
   min-height: 340px;
   padding: 32px;
+}
+
+@layer base {
+  .demo-controls-preview > :deep(*) { min-width: 0; max-width: 100%; }
 }
 
 .demo-controls-panel {
@@ -34,8 +41,7 @@
 .demo-controls-panel[inert] { visibility: hidden; }
 
 .demo-controls-toggle,
-.demo-reset,
-.demo-controls-toolbar button {
+.demo-reset {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -53,8 +59,7 @@
 
 .demo-controls-toggle:hover,
 .demo-controls-toggle[aria-expanded='true'],
-.demo-reset:not(:disabled):hover,
-.demo-controls-toolbar button:hover {
+.demo-reset:not(:disabled):hover {
   background: var(--color-default);
   color: var(--color-foreground);
 }
@@ -63,7 +68,6 @@
   width: fit-content;
   min-height: 28px;
   gap: 6px;
-  margin-inline-start: -8px;
   padding-inline: 8px;
   font-size: 12px;
 }
@@ -71,7 +75,7 @@
 .demo-reset:disabled { opacity: 0.45; }
 
 .demo-control-label {
-  font-family: var(--vp-font-family-mono);
+  font-family: var(--docs-mono);
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
@@ -79,45 +83,31 @@
 }
 
 .demo-segmented {
-  gap: 2px;
   padding: 2px;
-  border-radius: 999px;
+  border-radius: 16px;
   background: var(--color-default);
 }
 
-.demo-segmented :deep(.toggle-button) {
+.demo-segmented.toggle-button-group > :deep(.toggle-button) {
+  --toggle-button-bg: transparent;
+  --toggle-button-bg-hover: transparent;
+  --toggle-button-bg-pressed: transparent;
+  --toggle-button-fg: var(--color-muted);
+  --toggle-button-bg-selected: var(--surface);
+  --toggle-button-bg-selected-hover: var(--toggle-button-bg-selected);
+  --toggle-button-bg-selected-pressed: var(--toggle-button-bg-selected);
+  --toggle-button-fg-selected: var(--color-foreground);
+  height: 28px;
   min-width: 0;
-  min-height: 28px;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-muted);
+  border-radius: 14px;
   font-size: 12px;
 }
 
-.demo-segmented :deep(.toggle-button[data-selected='true']) {
-  background: var(--color-default-hover);
-  color: var(--color-foreground);
+[data-theme='dark'] .demo-segmented.toggle-button-group > :deep(.toggle-button) {
+  --toggle-button-bg-selected: color-mix(in oklab, var(--default) 88%, var(--foreground));
 }
 
-.demo-controls-toolbar {
-  display: flex;
-  justify-content: center;
-  min-height: 38px;
-  border-top: 1px dashed var(--vp-c-divider);
-}
-
-.demo-controls-toolbar button { width: 30px; }
-
-.demo-controls-source {
-  overflow-x: auto;
-  margin: 0;
-  padding: 16px;
-  border-top: 1px solid var(--vp-c-divider);
-  background: var(--vp-code-block-bg);
-  font-size: 13px;
-}
-
-@container (width >= 480px) {
+@container (width >= 590px) {
   .demo-controls-stage { grid-template-areas: 'stage'; }
   .demo-controls-preview, .demo-controls-panel { grid-area: stage; }
   .demo-controls-preview { transition: padding-inline-end 300ms var(--ease-out); }
@@ -130,9 +120,9 @@
   .demo-controls-panel[inert] { opacity: 0; }
 }
 
-@container (width < 480px) {
-  .demo-controls-preview { min-height: 220px; padding: 24px; }
-  .demo-controls-stage { min-height: 220px; }
+@container (width < 590px) {
+  .demo-controls-preview { min-height: 288px; padding: 16px; }
+  .demo-controls-stage { min-height: 288px; }
   .demo-controls-panel[inert] { display: none; }
 }
 

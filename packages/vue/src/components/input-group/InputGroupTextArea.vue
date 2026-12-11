@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, useTemplateRef, watchEffect } from 'vue'
+import { useUncontrolledInput } from '../../composables/useUncontrolledInput'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { TEXT_FIELD_CONTEXT_KEY } from '../textfield/context'
 import { INPUT_GROUP_CONTEXT_KEY } from './context'
@@ -38,9 +39,11 @@ const finalIsRequired = computed(() => props.required ?? field?.isRequired.value
 const { interactionAttrs, interactionHandlers } = useInteractionStates(() => finalIsDisabled.value)
 
 const textareaClass = computed(() => composeTwClasses(props.class, context?.slots.value.input()))
+const { value: inputValue, remember } = useUncontrolledInput(() => props.modelValue ?? field?.value.value)
 
 const handleInput = (event: Event) => {
   const target = event.target as HTMLTextAreaElement
+  remember(target.value)
   field?.setValue(target.value)
   emit('update:modelValue', target.value)
   emit('input', event)
@@ -63,7 +66,7 @@ const handleInput = (event: Event) => {
     :readonly="field?.isReadOnly.value"
     :required="finalIsRequired"
     :rows="props.rows"
-    :value="props.modelValue ?? field?.value.value"
+    :value="inputValue"
     data-slot="input-group-textarea"
     v-bind="interactionAttrs"
     v-on="interactionHandlers"

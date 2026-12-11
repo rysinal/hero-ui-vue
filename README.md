@@ -105,7 +105,11 @@ import { Button } from '@rysinal/heroui-vue';
 
 ## Documentation
 
-Visit the [documentation site](https://hero-ui-vue.pages.dev) for usage, API references, and live examples. To test unreleased changes, open the preview link in the Cloudflare Pages check on the [`develop` commit](https://github.com/rysinal/hero-ui-vue/commits/develop/). Docs previews can contain components that are not yet in the published npm packages.
+Browse the [English documentation](https://hero-ui-vue.pages.dev/components/) or the [Simplified Chinese documentation](https://hero-ui-vue.pages.dev/zh/components/) for usage, API references, and live examples. To test unreleased changes, open the preview link in the Cloudflare Pages check on the [`develop` commit](https://github.com/rysinal/hero-ui-vue/commits/develop/). Docs previews can contain components that are not yet in the published npm packages.
+
+The docs are a static Vue and Vue Router app. Examples stay in `apps/docs/demos`, with copyable Vue source and interactive controls on supported examples. Use `pnpm docs:dev` for local editing and `pnpm docs:build` followed by `pnpm docs:preview` to review the static site. The build keeps the output path configured for Cloudflare Pages.
+
+Use the language switch in the docs header to switch between English and Simplified Chinese without losing the current section. Chinese pages are built from the same Markdown and examples, with translations in `apps/docs/locales/zh-CN`. Untranslated API details and example source remain in English.
 
 ## Component Coverage
 

@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@rysinal/heroui-vue": ["../../packages/vue/src/index.ts"],
+      "@rysinal/heroui-vue-styles": ["../../packages/styles/src/index.ts"]
+    },
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", "vite.config.ts", "scripts/docs-markdown.ts", "scripts/markdown-it-container.d.ts"]
+}

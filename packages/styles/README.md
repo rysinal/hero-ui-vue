@@ -51,7 +51,8 @@ import { buttonVariants } from '@rysinal/heroui-vue-styles'
 
 ## Links
 
-- Documentation: https://hero-ui-vue.pages.dev
+- [English component documentation](https://hero-ui-vue.pages.dev/components/)
+- [Simplified Chinese component documentation](https://hero-ui-vue.pages.dev/zh/components/)
 - Repository: https://github.com/rysinal/hero-ui-vue
 - Issues: https://github.com/rysinal/hero-ui-vue/issues
 

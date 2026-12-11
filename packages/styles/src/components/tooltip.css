@@ -14,10 +14,15 @@
 
 }
 
+/* The trigger can be an existing control with its own layout. */
+@layer base {
+  .tooltip__trigger {
+    @apply inline-block;
+  }
+}
+
 /* Tooltip trigger */
 .tooltip__trigger {
-  @apply inline-block;
-
   /**
    * Transitions
    * CRITICAL: motion-reduce must be AFTER transition for correct override specificity

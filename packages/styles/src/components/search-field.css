@@ -25,9 +25,13 @@
 }
 
 .search-field__group {
-  @apply relative inline-flex h-9 items-center overflow-hidden rounded-field border bg-field text-sm text-field-foreground shadow-field outline-none;
+  @apply relative inline-flex h-9 items-center overflow-hidden rounded-field border text-sm text-field-foreground shadow-field outline-none;
   border-width: var(--border-width-field);
   border-color: var(--color-field-border);
+  --search-field-group-bg: var(--color-field);
+  --search-field-group-bg-hover: var(--color-field-hover);
+  --search-field-group-bg-focus: var(--color-field-focus);
+  background-color: var(--search-field-group-bg);
 
   /**
    * Transitions
@@ -43,7 +47,7 @@
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      @apply bg-field-hover;
+      --search-field-group-bg: var(--search-field-group-bg-hover);
       border-color: var(--color-field-border-hover);
     }
   }
@@ -57,7 +61,7 @@
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
-    background-color: var(--color-field-focus);
+    --search-field-group-bg: var(--search-field-group-bg-focus);
     border-color: var(--color-field-border-invalid);
   }
 
@@ -93,6 +97,14 @@
   &:focus-visible {
     @apply outline-none;
   }
+
+  /* 用整组搜索框的底色覆盖浏览器自动填充色，焦点环仍由外层绘制。 */
+  &:is(:-webkit-autofill, :autofill) {
+    box-shadow: 0 0 0 1000px var(--search-field-group-bg) inset;
+    -webkit-text-fill-color: var(--field-foreground);
+    caret-color: var(--field-foreground);
+    transition: background-color 9999s ease-in-out;
+  }
 }
 
 .search-field__search-icon {
@@ -116,29 +128,20 @@
 
 .search-field--secondary .search-field__group {
   @apply shadow-none;
-  background-color: var(--search-field-group-bg);
 
   --search-field-group-bg: var(--color-default);
   --search-field-group-bg-hover: var(--color-default-hover);
   --search-field-group-bg-focus: var(--color-default);
 
-  @media (hover: hover) {
-    &:hover:not(:focus-within),
-    &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--search-field-group-bg-hover);
-    }
-  }
-
   &:focus-within,
   &[data-focus-within="true"] {
-    background-color: var(--search-field-group-bg-focus);
+    --search-field-group-bg: var(--search-field-group-bg-focus);
   }
 
   /* Invalid state */
   &[data-invalid="true"] {
     @apply status-invalid-field;
     border-color: var(--color-field-border-invalid);
-    background-color: var(--search-field-group-bg-focus);
   }
 
   [data-slot="search-field-input"] {

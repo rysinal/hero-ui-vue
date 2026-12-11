@@ -114,5 +114,5 @@ export function renderDemoSource(code: string, values: ControlValues) {
     return ` :${name}="${value}"`
   }).join('')
   // This reserved binding is the only part of the SFC that belongs to the preview host.
-  return decodeURI(code).replaceAll(' v-bind="$attrs"', attrs).trim()
+  return code.replaceAll(' v-bind="$attrs"', attrs).trim()
 }

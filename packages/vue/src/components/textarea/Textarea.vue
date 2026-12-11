@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, useAttrs, useTemplateRef, watchEffect } from 'vue'
 import { textAreaVariants } from '@rysinal/heroui-vue-styles'
+import { useUncontrolledInput } from '../../composables/useUncontrolledInput'
 import { composeTwClasses, dataAttr, useInteractionStates } from '../../utils'
 import { TEXT_FIELD_CONTEXT_KEY } from '../textfield/context'
 
@@ -57,7 +58,7 @@ const input = useTemplateRef<HTMLTextAreaElement>('input')
 const describedBy = () => [attrs['aria-describedby'], field?.describedBy.value].filter(Boolean).join(' ') || undefined
 if (field) watchEffect(() => input.value?.setCustomValidity(field.customValidity.value))
 
-const finalValue = computed(
+const { value: finalValue, remember } = useUncontrolledInput(
   () => props.modelValue ?? props.value ?? (field?.value.value as string | undefined),
 )
 const finalName = computed(() => props.name ?? field?.name.value)
@@ -85,6 +86,7 @@ const textareaClass = computed(() => {
 const handleInput = (event: Event) => {
   const target = event.target as HTMLTextAreaElement
 
+  remember(target.value)
   emit('update:modelValue', target.value)
   emit('update:value', target.value)
   field?.setValue(target.value)

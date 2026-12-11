@@ -2,10 +2,12 @@
 
 All notable changes to HeroUI Vue are documented here.
 
-## Unreleased
+## 0.0.6
 
 ### Added
 
+- Expanded Vue component coverage against HeroUI React 3.2.8, including date and color controls, form validation, ComboBox, Table, Toast, Sheet, and a standalone Menu.
+- Rebuilt the documentation as a static Vue site with English and Simplified Chinese routes, searchable sections, and copyable live Vue examples.
 - Documented the opt-in vibrant Chip palette and ListBox scrollbar modes.
 
 ### Fixed
@@ -15,6 +17,15 @@ All notable changes to HeroUI Vue are documented here.
 - Kept calendar grids inside date popovers and prevented multi-month ranges from jumping when selecting a visible date.
 - Linked error messages and descriptions to their tag list, including when the last selection is removed.
 - Inset native scrollbars in rounded cards, tables and option popovers, and constrained long dropdown menus to the available height.
+- Kept Tooltip button icons centered and contained selected segments in the docs control panels.
+- Matched SearchField autofill to the surrounding field color and preserved standalone Textarea and InputGroup values across rerenders.
+- Improved keyboard navigation, focus restoration, accessible field labels and validation feedback in component compositions.
+- Kept TypeScript declarations in the Vue package on repeated builds.
+
+### Packages
+
+- `@rysinal/heroui-vue@0.0.6`
+- `@rysinal/heroui-vue-styles@0.0.6`
 
 ## 0.0.5
 

@@ -30,4 +30,5 @@ it('ships interaction tokens and the alert dialog viewport fallback', async () =
 
   expect(css).toMatch(/\.alert-dialog__backdrop\s*\{[^}]*height:\s*var\(--visual-viewport-height,\s*100dvh\)/)
   expect(css).toMatch(/\.alert-dialog__container\s*\{[^}]*height:\s*100%/)
+  expect(css).toMatch(/box-shadow:\s*0 0 0 1000px var\(--search-field-group-bg\) inset/)
 })

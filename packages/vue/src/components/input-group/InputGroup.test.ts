@@ -10,6 +10,14 @@ import ComposedGroup from './__fixtures__/ComposedGroup.vue'
 
 enableAutoUnmount(afterEach)
 
+it.each([InputGroupInput, InputGroupTextArea])('preserves standalone input text across renders', async (part) => {
+  const wrapper = mount(part)
+  const input = wrapper.get<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+  await input.setValue('Design notes')
+  await wrapper.setProps({ placeholder: 'Updated placeholder' })
+  expect(input.element.value).toBe('Design notes')
+})
+
 it('keeps a cleared number input empty so required validation still runs', async () => {
   const wrapper = mount({
     components: { InputGroup, InputGroupInput, TextField },
